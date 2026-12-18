@@ -1,29 +1,53 @@
-import { CardOrcamento } from '@/entities/orcamento/ui/card-orcamento';
-import { getCategoria } from '@/shared/api/endpoints/categoria-cli';
-import { Suspense } from 'react';
+import { isMes, mesAtual } from '@/entities/orcamento/lib/utils';
+import { HeaderOrcamento } from '@/entities/orcamento/ui/header-orcamento';
+import { ResumoOrcamento } from '@/entities/orcamento/ui/resumo-orcamento';
+import { ModalEditarOrcamento } from '@/features/orcamento/modal-editar-orcamento';
+import { getOrcamentoDoMes } from '@/shared/api/endpoints/orcamento';
 
-export default async function Page() {
-    const categoriaT = await getCategoria('A');
-    const categoriaL = await getCategoria('L');
+type PageProps = {
+    searchParams: Promise<{ mes?: string }>;
+};
+
+export default async function Page({ searchParams }: PageProps) {
+    const params = await searchParams;
+    const mes = isMes(params.mes) ? params.mes : mesAtual();
+    // abrir o mês cria o Orçamento dele como cópia do mais recente anterior
+    const orcamento = await getOrcamentoDoMes(mes);
+
+    if (!orcamento) {
+        return (
+            <HeaderOrcamento mes={mes}>
+                <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
+                    <p className="text-sm text-muted-foreground">
+                        Você ainda não tem um orçamento para este mês.
+                    </p>
+                    <ModalEditarOrcamento
+                        key={mes}
+                        mes={mes}
+                        triggerLabel="Definir orçamento"
+                        triggerIcon="ph-plus-circle"
+                        className="flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-primary-foreground"
+                    />
+                </div>
+            </HeaderOrcamento>
+        );
+    }
 
     return (
-        <Suspense fallback={<p>Carregando...</p>}>
-            {/* <AnaliseCard /> */}
-            {/* <HeaderOrcamento totalGasto={227} totalLimite={300} /> */}
-            <div className="flex w-full flex-wrap items-start gap-6">
-                <CardOrcamento
-                    categoria={categoriaT}
-                    nome="Transporte"
-                    valorGasto={167}
-                    valorLimite={200}
+        <HeaderOrcamento
+            mes={mes}
+            acao={
+                <ModalEditarOrcamento
+                    key={mes}
+                    mes={mes}
+                    orcamento={orcamento}
+                    triggerLabel="Editar"
+                    triggerIcon="ph-pencil-simple"
+                    className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-muted-foreground hover:bg-accent"
                 />
-                <CardOrcamento
-                    categoria={categoriaL}
-                    nome="Lazer"
-                    valorGasto={60}
-                    valorLimite={100}
-                />
-            </div>
-        </Suspense>
+            }
+        >
+            <ResumoOrcamento orcamento={orcamento} />
+        </HeaderOrcamento>
     );
 }

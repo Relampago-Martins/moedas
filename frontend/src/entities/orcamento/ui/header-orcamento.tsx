@@ -1,43 +1,39 @@
 'use client';
-import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
-import { Flag01Icon, TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
-import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
-import { date2MesAno, incrementMonth } from '../lib/utils';
-import { DinTile } from './din-tile';
+import { AnimatePresence, motion } from 'motion/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { formatMes, shiftMes } from '../lib/utils';
 
 type HeaderOrcamentoProps = {
-    totalGasto: number;
-    totalLimite: number;
+    /** Mês selecionado, no formato `AAAA-MM`. */
+    mes: string;
+    /** Ação ao lado do mês (ex: editar o Orçamento). */
+    acao?: React.ReactNode;
+    children: React.ReactNode;
 };
-export function HeaderOrcamento({
-    totalGasto,
-    totalLimite,
-}: HeaderOrcamentoProps) {
-    const hoje = new Date();
-    const [data, setData] = useState<{ mes: number; ano: number }>({
-        mes: hoje.getMonth(),
-        ano: hoje.getFullYear(),
-    });
+
+/** Cabeçalho da tela de orçamento: navegação de mês (◀ dezembro/2026 ▶) e o conteúdo do mês. */
+export function HeaderOrcamento({ mes, acao, children }: HeaderOrcamentoProps) {
+    const pathname = usePathname();
+    const hrefMes = (increment: number) =>
+        `${pathname}?mes=${shiftMes(mes, increment)}`;
+
     return (
-        <Card>
-            <div className="flex flex-row items-center justify-between border-b px-4 py-0">
-                <Button
-                    variant={'ghost'}
-                    onClick={() =>
-                        setData((prev) =>
-                            incrementMonth(prev.mes, prev.ano, -1),
-                        )
-                    }
+        <Card className="gap-0 py-0">
+            <div className="flex flex-row items-center gap-1 border-b px-2 py-1">
+                <Link
+                    href={hrefMes(-1)}
+                    aria-label="Mês anterior"
+                    className="rounded-md p-2 hover:bg-accent"
                 >
                     <ChevronLeft className="h-5 w-5 text-muted-foreground" />
-                </Button>
+                </Link>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                        className="w-full bg-card px-2 text-center"
-                        key={`${data.mes}-${data.ano}`}
+                        className="w-full px-2 text-center"
+                        key={mes}
                         transition={{
                             type: 'spring',
                             duration: 0.2,
@@ -47,41 +43,19 @@ export function HeaderOrcamento({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
                     >
-                        {date2MesAno(data.mes, data.ano)}
+                        {formatMes(mes)}
                     </motion.div>
                 </AnimatePresence>
-                <Button
-                    variant={'ghost'}
-                    onClick={() =>
-                        setData((prev) => incrementMonth(prev.mes, prev.ano, 1))
-                    }
+                <Link
+                    href={hrefMes(1)}
+                    aria-label="Próximo mês"
+                    className="rounded-md p-2 hover:bg-accent"
                 >
                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                </Button>
+                </Link>
+                {acao}
             </div>
-            <div className="flex flex-wrap items-center gap-4 px-4 py-1 sm:justify-between sm:gap-4">
-                <div className="w-full sm:w-fit">
-                    <DinTile label="Restam" valor={totalLimite - totalGasto} />
-                </div>
-                <DinTile
-                    label="Total gasto"
-                    valor={totalGasto}
-                    icon={
-                        <div className="w-fit rounded-full bg-destructive p-1">
-                            <TradeDownIcon className="h-6 w-6 text-destructive-foreground" />
-                        </div>
-                    }
-                />
-                <DinTile
-                    label="Limite de gastos"
-                    valor={totalLimite}
-                    icon={
-                        <div className="w-fit rounded-full bg-border p-1">
-                            <Flag01Icon className="h-6 w-6 text-muted-foreground" />
-                        </div>
-                    }
-                />
-            </div>
+            {children}
         </Card>
     );
 }
