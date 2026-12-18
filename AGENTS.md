@@ -123,3 +123,20 @@ Ainda não há testes exigidos. Antes de entregar, rode pelo menos `yarn lint`, 
 
 O deploy é automático na Vercel a partir do repositório. Tudo que vai para `main` vai para
 produção, então mantenha `main` sempre com build passando.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear, workspace **Daily Work**, project **Pharus** (team `DAI`), via the
+Linear MCP connector. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+`wontfix`), created in the Daily Work workspace. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See
+`docs/agents/domain.md`.
