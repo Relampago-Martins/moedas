@@ -18,7 +18,7 @@ describe('excessoDosLimites', () => {
         expect(
             excessoDosLimites({ MERC: 900, LAZ: 0, TRAN: undefined }, 1000),
         ).toBeNull();
-        expect(excessoDosLimites({ MERC: 1000.01, LAZ: NaN }, 1000)).toEqual({
+        expect(excessoDosLimites({ MERC: 1000.01, LAZ: 0 }, 1000)).toEqual({
             soma: 1000.01,
             excesso: 0.01,
         });

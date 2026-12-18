@@ -96,7 +96,7 @@ export function ModalEditarOrcamento({
                 <LimitesCategoriaFields
                     control={form.control}
                     categorias={categorias}
-                    inputKey={String(open)}
+                    resetKey={String(open)}
                 />
                 <div className="flex flex-col-reverse gap-2 sm:flex-row">
                     <Button

@@ -141,7 +141,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
         """Cria o Orçamento com os Limites por categoria."""
         limites = validated_data.pop("limites_categoria", [])
         orcamento = super().create(validated_data)
-        self._salvar_limites(orcamento, limites)
+        orcamento.substituir_limites_categoria(self._pares(limites))
         return orcamento
 
     @transaction.atomic
@@ -150,12 +150,10 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
         limites = validated_data.pop("limites_categoria", None)
         orcamento = super().update(instance, validated_data)
         if limites is not None:
-            orcamento.limites_categoria.all().delete()
-            self._salvar_limites(orcamento, limites)
+            orcamento.substituir_limites_categoria(self._pares(limites))
         return orcamento
 
     @staticmethod
-    def _salvar_limites(orcamento: Orcamento, limites: list[dict]) -> None:
-        LimiteCategoria.objects.bulk_create(
-            LimiteCategoria(orcamento=orcamento, **limite) for limite in limites
-        )
+    def _pares(limites: list[dict]) -> list[tuple[str, Decimal]]:
+        """Pares (sigla da categoria, limite) dos limites validados."""
+        return [(limite["categoria"].pk, limite["limite"]) for limite in limites]

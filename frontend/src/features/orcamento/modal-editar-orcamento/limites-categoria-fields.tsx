@@ -17,15 +17,15 @@ type LimitesCategoriaFieldsProps = {
     control: Control<OrcamentoFormData>;
     /** Categorias de despesa que podem receber limite. */
     categorias: Categoria[];
-    /** Muda ao abrir o modal, para os campos mostrarem o valor salvo. */
-    inputKey: string;
+    /** Muda ao abrir o modal: remonta os campos para mostrarem o valor salvo. */
+    resetKey: string;
 };
 
 /** Um campo de Limite por categoria em R$ para cada categoria de despesa. */
 export function LimitesCategoriaFields({
     control,
     categorias,
-    inputKey,
+    resetKey,
 }: LimitesCategoriaFieldsProps) {
     return (
         <div className="flex flex-col gap-3">
@@ -58,17 +58,9 @@ export function LimitesCategoriaFields({
                                 <div className="flex w-36 flex-col">
                                     <FormControl>
                                         <CurrencyInput
-                                            key={inputKey}
+                                            key={resetKey}
                                             {...field}
                                             value={field.value ?? 0}
-                                            // campo apagado vira "sem limite"
-                                            onChange={(valor) =>
-                                                field.onChange(
-                                                    Number.isNaN(valor)
-                                                        ? undefined
-                                                        : valor,
-                                                )
-                                            }
                                             className="text-base"
                                         />
                                     </FormControl>

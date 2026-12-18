@@ -1,7 +1,7 @@
-import { Progress } from '@/shared/ui/progress';
 import { Flag01Icon, TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Orcamento } from '@/types/models/orcamento';
-import { COR_SITUACAO, labelRestam } from '../lib/situacao';
+import { labelRestam } from '../lib/situacao';
+import { BarraSituacao } from './barra-situacao';
 import { DinTile } from './din-tile';
 
 type ResumoOrcamentoProps = {
@@ -11,7 +11,6 @@ type ResumoOrcamentoProps = {
 /** Restam, Total gasto e Limite de gastos do mês, com a barra colorida pela Situação. */
 export function ResumoOrcamento({ orcamento }: ResumoOrcamentoProps) {
     const { restam, total_gasto, limite_gastos, situacao } = orcamento;
-    const percentualUsado = Math.min((total_gasto / limite_gastos) * 100, 100);
 
     return (
         <div className="flex flex-col gap-3 px-4 py-3">
@@ -41,11 +40,11 @@ export function ResumoOrcamento({ orcamento }: ResumoOrcamentoProps) {
                     }
                 />
             </div>
-            <Progress
-                value={percentualUsado}
-                className="h-2 bg-muted"
-                indicatorClassName={COR_SITUACAO[situacao]}
-                aria-label="Quanto do Limite de gastos já foi gasto"
+            <BarraSituacao
+                gasto={total_gasto}
+                limite={limite_gastos}
+                situacao={situacao}
+                label="Quanto do Limite de gastos já foi gasto"
             />
         </div>
     );

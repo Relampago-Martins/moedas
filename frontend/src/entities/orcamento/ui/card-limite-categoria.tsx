@@ -1,13 +1,7 @@
 import { numberToCurrency } from '@/shared/lib/utils';
-import { Progress } from '@/shared/ui/progress';
-import { LimiteCategoria, Situacao } from '@/types/models/orcamento';
-import { COR_SITUACAO, labelRestam } from '../lib/situacao';
-
-const LABEL_SITUACAO: Record<Situacao, string> = {
-    dentro: 'Dentro',
-    atencao: 'Atenção',
-    passou: 'Passou',
-};
+import { LimiteCategoria } from '@/types/models/orcamento';
+import { LABEL_SITUACAO, labelRestam } from '../lib/situacao';
+import { BarraSituacao } from './barra-situacao';
 
 type CardLimiteCategoriaProps = {
     limite: LimiteCategoria;
@@ -16,7 +10,6 @@ type CardLimiteCategoriaProps = {
 /** Gasto da categoria no mês contra o seu Limite por categoria, com a Situação. */
 export function CardLimiteCategoria({ limite }: CardLimiteCategoriaProps) {
     const { categoria, gasto, restam, situacao } = limite;
-    const percentualUsado = Math.min((gasto / limite.limite) * 100, 100);
 
     return (
         <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3">
@@ -48,11 +41,11 @@ export function CardLimiteCategoria({ limite }: CardLimiteCategoriaProps) {
                     {labelRestam(restam)} {numberToCurrency(Math.abs(restam))}
                 </span>
             </div>
-            <Progress
-                value={percentualUsado}
-                className="h-2 bg-muted"
-                indicatorClassName={COR_SITUACAO[situacao]}
-                aria-label={`Quanto do limite de ${categoria.nome} já foi gasto`}
+            <BarraSituacao
+                gasto={gasto}
+                limite={limite.limite}
+                situacao={situacao}
+                label={`Quanto do limite de ${categoria.nome} já foi gasto`}
             />
         </div>
     );

@@ -7,6 +7,13 @@ export const COR_SITUACAO: Record<Situacao, string> = {
     passou: 'bg-destructive-foreground',
 };
 
+/** Nome de cada Situação para o usuário. */
+export const LABEL_SITUACAO: Record<Situacao, string> = {
+    dentro: 'Dentro',
+    atencao: 'Atenção',
+    passou: 'Passou',
+};
+
 /** "Restam R$ X" ou "Passou R$ X". */
 export function labelRestam(restam: number) {
     return restam < 0 ? 'Passou' : 'Restam';

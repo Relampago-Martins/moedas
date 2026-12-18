@@ -105,7 +105,7 @@ class Orcamento(models.Model):
         """Retorna uma representação em string do objeto."""
         return f"Orçamento de {self.user.username} em {self.mes:%m/%Y}"
 
-    def _despesas_do_mes(self) -> models.QuerySet[Movimentacao]:
+    def despesas_do_mes(self) -> models.QuerySet[Movimentacao]:
         """Despesas do usuário com data dentro do mês."""
         return Movimentacao.objects.filter(
             user=self.user,
@@ -117,14 +117,14 @@ class Orcamento(models.Model):
     @cached_property
     def total_gasto(self) -> Decimal:
         """Soma das Despesas do usuário com data dentro do mês, com ou sem categoria."""
-        total = self._despesas_do_mes().aggregate(total=Sum("valor"))["total"]
+        total = self.despesas_do_mes().aggregate(total=Sum("valor"))["total"]
         return total or Decimal("0.00")
 
     def limites_com_gasto(self) -> list[LimiteCategoria]:
         """Limites por categoria com o gasto do mês, do maior percentual usado ao menor."""
         limites = list(self.limites_categoria.select_related("categoria"))
         gastos = dict(
-            self._despesas_do_mes()
+            self.despesas_do_mes()
             .filter(categoria__in=[limite.categoria_id for limite in limites])
             .values_list("categoria")
             .annotate(total=Sum("valor")),
@@ -133,11 +133,18 @@ class Orcamento(models.Model):
             limite.gasto = gastos.get(limite.categoria_id, Decimal("0.00"))
         return sorted(limites, key=lambda limite: limite.percentual_usado, reverse=True)
 
+    def substituir_limites_categoria(self, limites: typing.Iterable[tuple[str, Decimal]]) -> None:
+        """Troca os Limites por categoria do mês pelos pares (sigla da categoria, limite)."""
+        self.limites_categoria.all().delete()
+        LimiteCategoria.objects.bulk_create(
+            LimiteCategoria(orcamento=self, categoria_id=sigla, limite=limite)
+            for sigla, limite in limites
+        )
+
     def copiar_limites_categoria(self, origem: Orcamento) -> None:
         """Copia os Limites por categoria de outro Orçamento para este."""
-        LimiteCategoria.objects.bulk_create(
-            LimiteCategoria(orcamento=self, categoria_id=limite.categoria_id, limite=limite.limite)
-            for limite in origem.limites_categoria.all()
+        self.substituir_limites_categoria(
+            origem.limites_categoria.values_list("categoria_id", "limite"),
         )
 
     @property
@@ -167,9 +174,6 @@ class LimiteCategoria(models.Model):
         verbose_name="Limite por categoria",
     )
 
-    # preenchido por `Orcamento.limites_com_gasto`
-    gasto: Decimal
-
     class Meta:
         """Meta class para o modelo de limite por categoria."""
 
@@ -186,6 +190,16 @@ class LimiteCategoria(models.Model):
     def __str__(self) -> str:
         """Retorna uma representação em string do objeto."""
         return f"Limite de {self.categoria_id} em {self.orcamento}"
+
+    @cached_property
+    def gasto(self) -> Decimal:
+        """Despesas da categoria no mês; `Orcamento.limites_com_gasto` já preenche de uma vez."""
+        total = (
+            self.orcamento.despesas_do_mes()
+            .filter(categoria_id=self.categoria_id)
+            .aggregate(total=Sum("valor"))["total"]
+        )
+        return total or Decimal("0.00")
 
     @property
     def restam(self) -> Decimal:

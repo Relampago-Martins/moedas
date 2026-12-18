@@ -1,6 +1,6 @@
 'use server';
 
-import { Orcamento } from '@/types/models/orcamento';
+import { LimiteCategoriaPayload, Orcamento } from '@/types/models/orcamento';
 import { ApiClient } from '../api-client';
 
 type OrcamentoDoMes = { orcamento: Orcamento | null };
@@ -56,7 +56,7 @@ export async function getOrcamentoDoMes(mes: string) {
 /** O que o modal salva: os limites enviados substituem os do mês. */
 export type OrcamentoPayload = {
     limite_gastos: number;
-    limites_categoria: { categoria: string; limite: number }[];
+    limites_categoria: LimiteCategoriaPayload[];
 };
 
 export async function criarOrcamento(

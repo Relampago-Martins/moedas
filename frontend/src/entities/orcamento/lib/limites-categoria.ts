@@ -1,4 +1,6 @@
-/** Limite por categoria digitado no form, por sigla; vazio (0, NaN ou ausente) = sem limite. */
+import { LimiteCategoriaPayload } from '@/types/models/orcamento';
+
+/** Limite por categoria digitado no form, por sigla; 0 ou ausente = sem limite. */
 export type LimitesPorSigla = Record<string, number | undefined>;
 
 function preenchidos(limites: LimitesPorSigla): [string, number][] {
@@ -28,7 +30,9 @@ export function excessoDosLimites(
 }
 
 /** Limites por categoria no formato da API, só os preenchidos. */
-export function limitesParaApi(limites: LimitesPorSigla) {
+export function limitesParaApi(
+    limites: LimitesPorSigla,
+): LimiteCategoriaPayload[] {
     return preenchidos(limites).map(([categoria, limite]) => ({
         categoria,
         limite,

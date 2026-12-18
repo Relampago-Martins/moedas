@@ -17,6 +17,9 @@ export interface Orcamento {
     limites_categoria: LimiteCategoria[];
 }
 
+/** Limite por categoria como a API recebe: sigla da categoria e valor em R$. */
+export type LimiteCategoriaPayload = { categoria: string; limite: number };
+
 /** Limite por categoria do Orçamento, com o Gasto da categoria no mês. */
 export interface LimiteCategoria {
     categoria: Categoria;

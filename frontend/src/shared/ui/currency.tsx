@@ -19,13 +19,14 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
         );
 
         const handleChange = (event: React.FormEvent<HTMLInputElement>) => {
-            // Remove todos os caracteres não numéricos
-            const value = parseFloat(
-                event.currentTarget.value
-                    .replace('.', '')
-                    .replace(',', '')
-                    .replace(/\D/g, ''),
-            );
+            // Remove todos os caracteres não numéricos; campo apagado vira 0
+            const value =
+                parseFloat(
+                    event.currentTarget.value
+                        .replace('.', '')
+                        .replace(',', '')
+                        .replace(/\D/g, ''),
+                ) || 0;
             const result = formatador.format(value / DENOMINADOR_DECIMAL);
             const valorHidden = result.replaceAll('.', '').replaceAll(',', '.');
 
@@ -37,8 +38,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
             <>
                 <input
                     className={cn(
-                        `h-9 w-full rounded-none border-b border-primary bg-transparent py-1
-                        text-2xl focus:outline-hidden`,
+                        `h-9 w-full rounded-none border-b border-primary bg-transparent py-1 text-2xl focus:outline-hidden`,
                         className,
                     )}
                     inputMode="numeric"
