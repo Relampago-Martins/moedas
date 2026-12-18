@@ -10,12 +10,16 @@ type HeaderOrcamentoProps = {
     /** Mês selecionado, no formato `AAAA-MM`. */
     mes: string;
     /** Ação ao lado do mês (ex: editar o Orçamento). */
-    acao?: React.ReactNode;
+    action?: React.ReactNode;
     children: React.ReactNode;
 };
 
 /** Cabeçalho da tela de orçamento: navegação de mês (◀ dezembro/2026 ▶) e o conteúdo do mês. */
-export function HeaderOrcamento({ mes, acao, children }: HeaderOrcamentoProps) {
+export function HeaderOrcamento({
+    mes,
+    action,
+    children,
+}: HeaderOrcamentoProps) {
     const pathname = usePathname();
     const hrefMes = (increment: number) =>
         `${pathname}?mes=${shiftMes(mes, increment)}`;
@@ -25,6 +29,8 @@ export function HeaderOrcamento({ mes, acao, children }: HeaderOrcamentoProps) {
             <div className="flex flex-row items-center gap-1 border-b px-2 py-1">
                 <Link
                     href={hrefMes(-1)}
+                    // abrir um mês cria o Orçamento dele: só ao clicar
+                    prefetch={false}
                     aria-label="Mês anterior"
                     className="rounded-md p-2 hover:bg-accent"
                 >
@@ -48,12 +54,13 @@ export function HeaderOrcamento({ mes, acao, children }: HeaderOrcamentoProps) {
                 </AnimatePresence>
                 <Link
                     href={hrefMes(1)}
+                    prefetch={false}
                     aria-label="Próximo mês"
                     className="rounded-md p-2 hover:bg-accent"
                 >
                     <ChevronRight className="h-5 w-5 text-muted-foreground" />
                 </Link>
-                {acao}
+                {action}
             </div>
             {children}
         </Card>

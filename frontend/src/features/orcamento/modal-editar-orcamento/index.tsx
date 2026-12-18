@@ -65,7 +65,7 @@ export function ModalEditarOrcamento({
         onSaved: () => setOpen(false),
     });
     const { isSubmitting } = form.formState;
-    const TITULO = orcamento ? 'Editar orçamento' : 'Definir orçamento';
+    const titulo = orcamento ? 'Editar orçamento' : 'Definir orçamento';
 
     const content = (
         <Form {...form}>
@@ -118,7 +118,7 @@ export function ModalEditarOrcamento({
                 </DrawerTrigger>
                 <DrawerContent className="bg-popover">
                     <DrawerHeader className="px-0 text-left">
-                        <DrawerTitle>{TITULO}</DrawerTitle>
+                        <DrawerTitle>{titulo}</DrawerTitle>
                         <DrawerDescription>{DESCRICAO}</DrawerDescription>
                     </DrawerHeader>
                     <div className="pb-6">{content}</div>
@@ -147,7 +147,7 @@ export function ModalEditarOrcamento({
                         <i className="ph ph-crosshair text-2xl" />
                     </ExpandableDialogIcon>
                     <div className="flex flex-col gap-1">
-                        <ExpandableDialogTitle>{TITULO}</ExpandableDialogTitle>
+                        <ExpandableDialogTitle>{titulo}</ExpandableDialogTitle>
                         <ExpandableDialogDescription>
                             {DESCRICAO}
                         </ExpandableDialogDescription>

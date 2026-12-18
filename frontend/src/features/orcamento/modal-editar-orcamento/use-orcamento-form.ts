@@ -41,10 +41,12 @@ export function useOrcamentoForm({
 
     const save = async ({ limite_gastos }: OrcamentoFormData) => {
         try {
-            if (orcamento) {
-                await atualizarOrcamento(orcamento.id, limite_gastos);
-            } else {
-                await criarOrcamento(mes, limite_gastos);
+            const result = orcamento
+                ? await atualizarOrcamento(orcamento.id, limite_gastos)
+                : await criarOrcamento(mes, limite_gastos);
+            if (!result.ok) {
+                toast.error(result.error);
+                return;
             }
             toast.success('Orçamento salvo!');
             onSaved();

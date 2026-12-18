@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: PageProps) {
     return (
         <HeaderOrcamento
             mes={mes}
-            acao={
+            action={
                 <ModalEditarOrcamento
                     key={mes}
                     mes={mes}
