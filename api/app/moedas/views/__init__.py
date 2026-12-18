@@ -8,7 +8,6 @@ from moedas.views.views import (
     DespesaViewSet,
     GoogleLogin,
     MovimentacaoViewSet,
-    OrcamentoMensalViewSet,
     ReceitaViewSet,
 )
 
@@ -20,7 +19,6 @@ __all__ = [
     "DespesaViewSet",
     "GoogleLogin",
     "MovimentacaoViewSet",
-    "OrcamentoMensalViewSet",
     "OrcamentoViewSet",
     "ReceitaViewSet",
 ]

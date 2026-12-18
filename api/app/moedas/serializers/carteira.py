@@ -2,16 +2,17 @@ from __future__ import annotations
 
 import calendar
 from datetime import datetime
-from random import choice
 from typing import TYPE_CHECKING
 
 from django.db.models import Q
 
-from moedas.models.estrategia import OrcamentoMensal
+from moedas.models import Orcamento
+from moedas.serializers.orcamento import OrcamentoDoMesSerializer
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
 from django.db.models import Sum
+from django.utils import timezone
 from django.utils.timezone import datetime
 from rest_framework import serializers
 
@@ -51,13 +52,6 @@ class CarteiraSerializer(serializers.Serializer):
             self.user,
             *self.get_periodo_anterior(self.periodo_after, self.periodo_before),
         )
-        try:
-            percentual_gastos = (
-                carteira_periodo["total_despesas"] / carteira_periodo["total_receitas"]
-            )
-        except ZeroDivisionError:
-            percentual_gastos = 1
-
         return {
             "saldo": carteira_periodo["saldo"],
             "diff_percentual": self._get_diff_percentual(
@@ -67,16 +61,7 @@ class CarteiraSerializer(serializers.Serializer):
             "total_despesas": carteira_periodo["total_despesas"],
             "total_receitas": carteira_periodo["total_receitas"],
             "economia": carteira_periodo["economia"],
-            "orcamento": {
-                "limite_gastos": self.get_limite_gastos(),
-                "percentual_gastos": round(
-                    percentual_gastos,
-                    2,
-                ),
-                "mensagem": self.get_mensagem_orcamento(
-                    percentual_gastos,
-                ),
-            },
+            "orcamento": self.get_orcamento_do_mes_atual(),
         }
 
     def get_carteira_periodo(
@@ -209,52 +194,10 @@ class CarteiraSerializer(serializers.Serializer):
             return round(percentual, 2)
         return 0
 
-    def get_mensagem_orcamento(self, percentual_gasto: float) -> str:
-        """Retorna uma mensagem de economia."""
-        orcamento = OrcamentoMensal.objects.filter(user=self.user).first()
-
-        desempenho = ""
-        if orcamento:
-            desempenho: str = orcamento.get_desempenho_orcamento(percentual_gasto)
-
-        mensagens_desempenho = {
-            "economico": [
-                "Você gastou menos do que o previsto. Parabéns!",
-                "Excelente! Seus gastos ficaram abaixo do orçamento.",
-                "Muito bem, sobrou dinheiro no fim do mês.",
-            ],
-            "limite": [
-                "Você usou exatamente o que planejou. Equilíbrio alcançado.",
-                "Seu orçamento foi seguido à risca. Boa gestão!",
-                "No limite, mas sem ultrapassar. Mantenha o foco.",
-            ],
-            "passou_do_limite": [
-                "Você ultrapassou um pouco o orçamento. Atenção nos próximos dias.",
-                "Gastos ligeiramente acima do ideal. Pequenos ajustes já ajudam.",
-                "Quase lá! Com um pouco mais de controle, você volta ao plano.",
-            ],
-            "gastou_muito": [
-                "Os gastos passaram bastante do ideal. Hora de reavaliar prioridades.",
-                "Seu orçamento foi comprometido. Cuidado com os excessos.",
-                "Gastos elevados este mês. Tente compensar no próximo.",
-            ],
-            "gastou_tudo": [
-                "Você extrapolou totalmente o orçamento. É importante revisar seus hábitos.",
-                "Todos os recursos planejados foram usados. Vamos repensar o próximo mês?",
-                "Gastos acima de 100%. Um novo plano pode ajudar a retomar o controle.",
-            ],
-        }
-
-        possiveis_mensagnes: list = mensagens_desempenho.get(
-            desempenho,
-            ["Estratégia não encontrada."],
-        )
-
-        return choice(possiveis_mensagnes)
-
-    def get_limite_gastos(self) -> float:
-        """Retorna o limite de economia."""
-        orcamento = OrcamentoMensal.objects.filter(user=self.user).first()
-        if orcamento:
-            return orcamento.limite_gastos
-        return 0.0
+    def get_orcamento_do_mes_atual(self) -> dict | None:
+        """Orçamento do mês atual, sem criar um novo; só a tela de orçamento cria."""
+        orcamento = Orcamento.objects.filter(
+            user=self.user,
+            mes=timezone.localdate().replace(day=1),
+        ).first()
+        return OrcamentoDoMesSerializer(orcamento).data if orcamento else None

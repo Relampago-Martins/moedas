@@ -20,7 +20,6 @@ from moedas.filters import (
     ReceitaFilter,
 )
 from moedas.models import Categoria, Despesa, Movimentacao, Receita
-from moedas.models.estrategia import OrcamentoMensal
 
 
 # Create your views here.
@@ -179,16 +178,3 @@ class CarteiraView(views.APIView):
             carteira_serializer.data,
             status=200,
         )
-
-
-class OrcamentoMensalViewSet(viewsets.ModelViewSet):
-    """ViewSet para Estratégia de economia."""
-
-    queryset = OrcamentoMensal.objects.all()
-    serializer_class = moedas_serializers.OrcamentoSerializer
-
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
-
-    def get_queryset(self):
-        return self.queryset.filter(user=self.request.user)
