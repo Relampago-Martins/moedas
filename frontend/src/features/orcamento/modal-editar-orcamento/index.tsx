@@ -9,8 +9,6 @@ import {
     ExpandableDialogHeader,
     ExpandableDialogIcon,
     ExpandableDialogTitle,
-    ExpandableDialogTrigger,
-    ExpandableDialogTriggerText,
 } from '@/shared/ui/custom/expandable-dialog';
 import {
     Drawer,
@@ -18,7 +16,6 @@ import {
     DrawerDescription,
     DrawerHeader,
     DrawerTitle,
-    DrawerTrigger,
 } from '@/shared/ui/drawer';
 import {
     Form,
@@ -30,45 +27,63 @@ import {
 } from '@/shared/ui/form';
 import { Categoria } from '@/types/models/categoria';
 import { Orcamento } from '@/types/models/orcamento';
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { type UseFormReturn } from 'react-hook-form';
 import { useMediaQuery } from 'react-responsive';
+import {
+    EditarOrcamentoProvider,
+    origemId,
+    useEditarOrcamento,
+} from './editar-orcamento-context';
 import { LimitesCategoriaFields } from './limites-categoria-fields';
+import { type OrcamentoFormData } from './orcamento.schema';
 import { useOrcamentoForm } from './use-orcamento-form';
+
+export { AbrirEditarOrcamento } from './abrir-editar-orcamento';
 
 const DESCRICAO =
     'Quanto você pode gastar neste mês. Mudar aqui não altera os outros meses.';
 
-type ModalEditarOrcamentoProps = {
+type EditarOrcamentoProps = {
     /** Mês `AAAA-MM` do Orçamento. */
     mes: string;
     /** Orçamento do mês; sem ele, o modal cria o Orçamento. */
     orcamento?: Orcamento;
     /** Categorias de despesa que podem receber Limite por categoria. */
     categorias: Categoria[];
-    /** Texto do botão que abre o modal. */
-    triggerLabel: string;
-    /** Classe do ícone Phosphor do botão (ex: `ph-pencil-simple`). */
-    triggerIcon: string;
-    className?: string;
+    /** Conteúdo da tela; os `AbrirEditarOrcamento` dentro dele abrem o modal. */
+    children: React.ReactNode;
 };
 
-/** Dialog that grows from its trigger on desktop, bottom drawer on mobile. */
-export function ModalEditarOrcamento({
+/** Modal "Editar orçamento" da tela, aberto por qualquer `AbrirEditarOrcamento`. */
+export function EditarOrcamento({
+    mes,
+    children,
+    ...props
+}: EditarOrcamentoProps) {
+    return (
+        <EditarOrcamentoProvider mes={mes}>
+            {children}
+            <ModalEditarOrcamento mes={mes} {...props} />
+        </EditarOrcamentoProvider>
+    );
+}
+
+/** Dialog that grows from the button that opened it on desktop, bottom drawer on mobile. */
+function ModalEditarOrcamento({
     mes,
     orcamento,
     categorias,
-    triggerLabel,
-    triggerIcon,
-    className,
-}: ModalEditarOrcamentoProps) {
+}: Omit<EditarOrcamentoProps, 'children'>) {
     const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
-    const [open, setOpen] = useState(false);
+    const { open, sigla, setOpen } = useEditarOrcamento();
     const { form, onSubmit } = useOrcamentoForm({
         open,
         mes,
         orcamento,
         onSaved: () => setOpen(false),
     });
+    useFocarCategoria(form, open, sigla);
     const { isSubmitting } = form.formState;
     const titulo = orcamento ? 'Editar orçamento' : 'Definir orçamento';
 
@@ -122,10 +137,6 @@ export function ModalEditarOrcamento({
     if (isMobile) {
         return (
             <Drawer open={open} onOpenChange={setOpen} repositionInputs={false}>
-                <DrawerTrigger className={className}>
-                    <i className={`ph ${triggerIcon} text-2xl`} />
-                    <span className="font-normal">{triggerLabel}</span>
-                </DrawerTrigger>
                 <DrawerContent className="bg-popover">
                     <DrawerHeader className="px-0 text-left">
                         <DrawerTitle>{titulo}</DrawerTitle>
@@ -139,18 +150,10 @@ export function ModalEditarOrcamento({
 
     return (
         <ExpandableDialog
-            id={`orcamento-${mes}`}
+            id={origemId(mes, sigla)}
             open={open}
             onOpenChange={setOpen}
         >
-            <ExpandableDialogTrigger className={className}>
-                <ExpandableDialogIcon className="size-7 bg-transparent">
-                    <i className={`ph ${triggerIcon} text-2xl`} />
-                </ExpandableDialogIcon>
-                <ExpandableDialogTriggerText className="font-normal">
-                    {triggerLabel}
-                </ExpandableDialogTriggerText>
-            </ExpandableDialogTrigger>
             <ExpandableDialogContent>
                 <ExpandableDialogHeader className="flex-row items-start gap-3">
                     <ExpandableDialogIcon>
@@ -167,4 +170,22 @@ export function ModalEditarOrcamento({
             </ExpandableDialogContent>
         </ExpandableDialog>
     );
+}
+
+/**
+ * Põe o foco no Limite por categoria da `sigla` ao abrir. Espera um frame: o
+ * modal foca o primeiro campo ao montar, depois dos efeitos dos filhos.
+ */
+function useFocarCategoria(
+    form: UseFormReturn<OrcamentoFormData>,
+    open: boolean,
+    sigla?: string,
+) {
+    useEffect(() => {
+        if (!open || !sigla) return;
+        const frame = requestAnimationFrame(() =>
+            form.setFocus(`limites_categoria.${sigla}`),
+        );
+        return () => cancelAnimationFrame(frame);
+    }, [form, open, sigla]);
 }

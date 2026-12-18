@@ -15,6 +15,8 @@ export interface Orcamento {
     situacao: Situacao;
     /** Ordenados do maior percentual do limite já usado ao menor. */
     limites_categoria: LimiteCategoria[];
+    /** Categorias com Gasto no mês e sem limite, do maior gasto ao menor. */
+    sem_limite: GastoSemLimite[];
 }
 
 /** Limite por categoria como a API recebe: sigla da categoria e valor em R$. */
@@ -28,4 +30,10 @@ export interface LimiteCategoria {
     /** Negativo quando o Gasto passou do limite. */
     restam: number;
     situacao: Situacao;
+}
+
+/** Gasto do mês em uma categoria de despesa que não tem Limite por categoria. */
+export interface GastoSemLimite {
+    categoria: Categoria;
+    gasto: number;
 }
