@@ -51,7 +51,8 @@ export function SideBar() {
                         icon={
                             <i className="ph ph-crosshair ml-1 flex text-xl" />
                         }
-                        component={<Link href="/orcamento" />}
+                        // abrir a tela de orçamento cria o mês: só ao clicar
+                        component={<Link href="/orcamento" prefetch={false} />}
                     >
                         Orçamento
                     </NavBarItem>

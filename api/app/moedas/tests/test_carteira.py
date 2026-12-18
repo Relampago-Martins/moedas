@@ -1,21 +1,18 @@
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from moedas.models import Despesa
+from moedas.models.orcamento import mes_atual
 
 URL = reverse("carteira")
 URL_ORCAMENTOS = reverse("orcamentos-list")
 URL_DO_MES = reverse("orcamentos-do-mes")
-
-
-def mes_atual() -> date:
-    """Primeiro dia do mês atual."""
-    return timezone.localdate().replace(day=1)
+URL_ENDPOINT_ANTIGO = f"/{settings.ROOT_URL}orcamento/"
 
 
 class CarteiraOrcamentoTests(APITestCase):
@@ -81,5 +78,5 @@ class CarteiraOrcamentoTests(APITestCase):
 
     def test_endpoint_antigo_foi_removido(self) -> None:
         """O endpoint do modelo antigo em % não existe mais."""
-        resp = self.client.get(URL.replace("carteira/", "orcamento/"))
+        resp = self.client.get(URL_ENDPOINT_ANTIGO)
         self.assertEqual(resp.status_code, 404)

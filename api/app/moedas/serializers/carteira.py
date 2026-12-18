@@ -7,12 +7,12 @@ from typing import TYPE_CHECKING
 from django.db.models import Q
 
 from moedas.models import Orcamento
+from moedas.models.orcamento import mes_atual
 from moedas.serializers.orcamento import OrcamentoDoMesSerializer
 
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
 from django.db.models import Sum
-from django.utils import timezone
 from django.utils.timezone import datetime
 from rest_framework import serializers
 
@@ -196,8 +196,5 @@ class CarteiraSerializer(serializers.Serializer):
 
     def get_orcamento_do_mes_atual(self) -> dict | None:
         """Orçamento do mês atual, sem criar um novo; só a tela de orçamento cria."""
-        orcamento = Orcamento.objects.filter(
-            user=self.user,
-            mes=timezone.localdate().replace(day=1),
-        ).first()
+        orcamento = Orcamento.objects.filter(user=self.user, mes=mes_atual()).first()
         return OrcamentoDoMesSerializer(orcamento).data if orcamento else None

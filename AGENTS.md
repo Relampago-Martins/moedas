@@ -76,7 +76,7 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 ## Idioma
 
 - **Português:** nomes de domínio (models, campos, entidades e features como `Despesa`,
-  `ContaBancaria`, `OrcamentoMensal`, `saldo`, `conta-bancaria`) e todo texto que chega ao usuário
+  `ContaBancaria`, `Orcamento`, `saldo`, `conta-bancaria`) e todo texto que chega ao usuário
   (labels, mensagens de erro, toasts, validações).
 - **Inglês:** todo o resto (nomes de funções genéricas, hooks, utilitários, variáveis técnicas).
 - Mensagens de commit em pt-BR (veja abaixo).
@@ -93,7 +93,8 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 - **Categoria** tem `tipo` (despesa ou receita). Categorias com `is_base` são padrão do sistema.
 - **Estrategia** divide a renda em percentuais fixos (gastos, investimentos, dívidas, reserva). A
   ideia é virar um modelo flexível com quantos percentuais o usuário quiser.
-- **OrcamentoMensal** guarda limite de gastos e salário de um mês.
+- **Orcamento** existe um por mês, com o Limite de gastos e os Limites por categoria em R$. Só a
+  tela de orçamento cria um mês (cópia do anterior); o dashboard só lê. Veja a ADR 0001.
 - Todo dado é do usuário logado: querysets sempre filtram por `request.user`.
 - Valores monetários são `Decimal` (`max_digits=10, decimal_places=2`), nunca `float`.
 - Fuso e idioma: `America/Sao_Paulo` e `pt-br`.

@@ -8,6 +8,7 @@ from functools import cached_property
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models import Sum
+from django.utils import timezone
 
 from moedas.models.movimentacao import Movimentacao
 
@@ -33,6 +34,11 @@ def situacao_do_limite(gasto: Decimal, limite: Decimal) -> Situacao:
     if gasto >= limite * LIMIAR_ATENCAO:
         return Situacao.ATENCAO
     return Situacao.DENTRO
+
+
+def mes_atual() -> date:
+    """Primeiro dia do mês atual, no fuso do projeto."""
+    return timezone.localdate().replace(day=1)
 
 
 def _proximo_mes(mes: date) -> date:
