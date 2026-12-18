@@ -83,7 +83,7 @@ function ModalEditarOrcamento({
         orcamento,
         onSaved: () => setOpen(false),
     });
-    useFocarCategoria(form, open, sigla);
+    useFocusCategoriaOnOpen(form, open, sigla);
     const { isSubmitting } = form.formState;
     const titulo = orcamento ? 'Editar orçamento' : 'Definir orçamento';
 
@@ -176,7 +176,7 @@ function ModalEditarOrcamento({
  * Põe o foco no Limite por categoria da `sigla` ao abrir. Espera um frame: o
  * modal foca o primeiro campo ao montar, depois dos efeitos dos filhos.
  */
-function useFocarCategoria(
+function useFocusCategoriaOnOpen(
     form: UseFormReturn<OrcamentoFormData>,
     open: boolean,
     sigla?: string,

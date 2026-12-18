@@ -16,7 +16,7 @@ export interface Orcamento {
     /** Ordenados do maior percentual do limite já usado ao menor. */
     limites_categoria: LimiteCategoria[];
     /** Categorias com Gasto no mês e sem limite, do maior gasto ao menor. */
-    sem_limite: GastoSemLimite[];
+    gastos_sem_limite: GastoSemLimite[];
 }
 
 /** Limite por categoria como a API recebe: sigla da categoria e valor em R$. */

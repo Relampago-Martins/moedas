@@ -5,8 +5,8 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
 
-from moedas.models import Categoria, LimiteCategoria, Orcamento
-from moedas.models.orcamento import Situacao
+from moedas.models import LimiteCategoria, Orcamento
+from moedas.models.orcamento import Situacao, categorias_limitaveis
 from moedas.serializers.categoria import CategoriaSerializer
 
 FORMATO_MES = "%Y-%m"
@@ -56,7 +56,7 @@ class LimiteCategoriaSerializer(serializers.ModelSerializer):
     """Limite por categoria: escreve a sigla da categoria e lê o card com o gasto do mês."""
 
     categoria = serializers.PrimaryKeyRelatedField(
-        queryset=Categoria.objects.filter(is_base=True, tipo="D"),
+        queryset=categorias_limitaveis(),
         error_messages={"does_not_exist": "Categoria de despesa inválida."},
     )
     limite = serializers.DecimalField(
@@ -106,7 +106,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
     restam = _valor_em_reais()
     situacao = serializers.ChoiceField(choices=Situacao.choices, read_only=True)
     limites_categoria = LimiteCategoriaSerializer(many=True, required=False)
-    sem_limite = GastoSemLimiteSerializer(many=True, read_only=True, source="gastos_sem_limite")
+    gastos_sem_limite = GastoSemLimiteSerializer(many=True, read_only=True)
 
     class Meta:
         """Meta class para o serializer."""
@@ -120,7 +120,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
             "restam",
             "situacao",
             "limites_categoria",
-            "sem_limite",
+            "gastos_sem_limite",
         ]
 
     def validate_mes(self, mes: date) -> date:

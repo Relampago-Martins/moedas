@@ -60,7 +60,7 @@ class SemLimiteTests(APITestCase):
         self.assertEqual(resp.status_code, 200, resp.data)
         return [
             (item["categoria"]["sigla"], item["gasto"])
-            for item in resp.data["orcamento"]["sem_limite"]
+            for item in resp.data["orcamento"]["gastos_sem_limite"]
         ]
 
     def test_lista_categorias_com_gasto_e_sem_limite(self) -> None:
@@ -78,6 +78,17 @@ class SemLimiteTests(APITestCase):
             [("SAU", Decimal("80.00")), ("LAZ", Decimal("35.50"))],
         )
 
+    def test_so_categorias_que_podem_receber_limite(self) -> None:
+        """Categoria fora das base de despesa não entra: o modal não teria o campo dela."""
+        receita = Categoria.objects.create(sigla="SAL", nome="Salário", is_base=True, tipo="R")
+        propria = Categoria.objects.create(sigla="PROP", nome="Própria", is_base=False)
+        self.definir("2026-12", {})
+        self.gastar("10.00", date(2026, 12, 3), receita)
+        self.gastar("20.00", date(2026, 12, 3), propria)
+        self.gastar("30.00", date(2026, 12, 3), self.lazer)
+
+        self.assertEqual(self.sem_limite("2026-12"), [("LAZ", Decimal("30.00"))])
+
     def test_traz_a_categoria_completa(self) -> None:
         """Cada item traz nome, ícone e cor da categoria para a lista."""
         self.definir("2026-12", {})
@@ -85,7 +96,7 @@ class SemLimiteTests(APITestCase):
 
         resp = self.client.get(URL_DO_MES, {"mes": "2026-12"})
 
-        [item] = resp.data["orcamento"]["sem_limite"]
+        [item] = resp.data["orcamento"]["gastos_sem_limite"]
         self.assertEqual(item["categoria"]["nome"], "Lazer")
         self.assertIn("icone", item["categoria"])
         self.assertIn("principal", item["categoria"]["cor"])
@@ -119,6 +130,6 @@ class SemLimiteTests(APITestCase):
         )
 
         self.assertEqual(resp.status_code, 200, resp.data)
-        self.assertEqual(resp.data["sem_limite"], [])
+        self.assertEqual(resp.data["gastos_sem_limite"], [])
         [card] = resp.data["limites_categoria"]
         self.assertEqual(card["categoria"]["sigla"], "LAZ")

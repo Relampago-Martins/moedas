@@ -32,7 +32,9 @@ export default async function Page({ searchParams }: PageProps) {
                             Você ainda não tem um orçamento para este mês.
                         </p>
                         <AbrirEditarOrcamento className="flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-primary-foreground">
-                            <i className="ph ph-plus-circle text-2xl" />
+                            <span className="flex size-7 items-center justify-center">
+                                <i className="ph ph-plus-circle text-2xl" />
+                            </span>
                             <span className="text-sm">Definir orçamento</span>
                         </AbrirEditarOrcamento>
                     </div>
@@ -52,7 +54,9 @@ export default async function Page({ searchParams }: PageProps) {
                 mes={mes}
                 action={
                     <AbrirEditarOrcamento className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-muted-foreground hover:bg-accent">
-                        <i className="ph ph-pencil-simple text-2xl" />
+                        <span className="flex size-7 items-center justify-center">
+                            <i className="ph ph-pencil-simple text-2xl" />
+                        </span>
                         <span className="text-sm">Editar</span>
                     </AbrirEditarOrcamento>
                 }
@@ -65,6 +69,7 @@ export default async function Page({ searchParams }: PageProps) {
                         <AbrirEditarOrcamento
                             key={limite.categoria.sigla}
                             sigla={limite.categoria.sigla}
+                            aria-label={`Editar o limite de ${limite.categoria.nome}`}
                             className="block w-full rounded-lg text-left hover:opacity-90"
                         >
                             <CardLimiteCategoria limite={limite} />
@@ -73,8 +78,8 @@ export default async function Page({ searchParams }: PageProps) {
                 </div>
             )}
             <SecaoSemLimite
-                itens={orcamento.sem_limite}
-                renderAcao={({ categoria }) => (
+                items={orcamento.gastos_sem_limite}
+                renderAction={({ categoria }) => (
                     <AbrirEditarOrcamento
                         sigla={categoria.sigla}
                         aria-label={`Definir limite para ${categoria.nome}`}

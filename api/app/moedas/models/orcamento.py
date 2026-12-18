@@ -44,6 +44,11 @@ def situacao_do_limite(gasto: Decimal, limite: Decimal) -> Situacao:
     return Situacao.DENTRO
 
 
+def categorias_limitaveis() -> models.QuerySet[Categoria]:
+    """Categorias que podem receber Limite por categoria: as base de despesa."""
+    return Categoria.objects.filter(is_base=True, tipo="D")
+
+
 def mes_atual() -> date:
     """Primeiro dia do mês atual, no fuso do projeto."""
     return timezone.localdate().replace(day=1)
@@ -151,7 +156,7 @@ class Orcamento(models.Model):
         """Categorias de despesa com Gasto no mês e sem Limite por categoria, do maior gasto."""
         gastos = (
             self.despesas_do_mes()
-            .filter(categoria__is_base=True, categoria__tipo="D")
+            .filter(categoria__in=categorias_limitaveis())
             .exclude(categoria__in=self.limites_categoria.values("categoria"))
             .values_list("categoria")
             .annotate(total=Sum("valor"))
