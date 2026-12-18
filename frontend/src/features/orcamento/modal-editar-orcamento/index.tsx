@@ -28,9 +28,11 @@ import {
     FormLabel,
     FormMessage,
 } from '@/shared/ui/form';
+import { Categoria } from '@/types/models/categoria';
 import { Orcamento } from '@/types/models/orcamento';
 import { useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
+import { LimitesCategoriaFields } from './limites-categoria-fields';
 import { useOrcamentoForm } from './use-orcamento-form';
 
 const DESCRICAO =
@@ -41,6 +43,8 @@ type ModalEditarOrcamentoProps = {
     mes: string;
     /** Orçamento do mês; sem ele, o modal cria o Orçamento. */
     orcamento?: Orcamento;
+    /** Categorias de despesa que podem receber Limite por categoria. */
+    categorias: Categoria[];
     /** Texto do botão que abre o modal. */
     triggerLabel: string;
     /** Classe do ícone Phosphor do botão (ex: `ph-pencil-simple`). */
@@ -52,6 +56,7 @@ type ModalEditarOrcamentoProps = {
 export function ModalEditarOrcamento({
     mes,
     orcamento,
+    categorias,
     triggerLabel,
     triggerIcon,
     className,
@@ -87,6 +92,11 @@ export function ModalEditarOrcamento({
                             <FormMessage />
                         </FormItem>
                     )}
+                />
+                <LimitesCategoriaFields
+                    control={form.control}
+                    categorias={categorias}
+                    inputKey={String(open)}
                 />
                 <div className="flex flex-col-reverse gap-2 sm:flex-row">
                     <Button

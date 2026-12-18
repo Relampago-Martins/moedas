@@ -8,7 +8,8 @@
         "start": "next start",
         "lint": "eslint .",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "test": "vitest run"
     },
     "dependencies": {
         "@hookform/resolvers": "^5.0.1",
@@ -73,7 +74,9 @@
         "prettier": "^3",
         "prettier-plugin-tailwindcss": "^0.8.1",
         "tailwindcss": "^4.3.4",
-        "typescript": "^5"
+        "typescript": "^5",
+        "vite": "^8.4.4",
+        "vitest": "^5.1.2"
     },
     "engines": {
         "node": "26.x"

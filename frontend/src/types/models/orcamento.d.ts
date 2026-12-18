@@ -1,3 +1,5 @@
+import { Categoria } from './categoria';
+
 /** Quanto de um limite já virou Gasto no mês. */
 export type Situacao = 'dentro' | 'atencao' | 'passou';
 
@@ -9,6 +11,18 @@ export interface Orcamento {
     limite_gastos: number;
     total_gasto: number;
     /** Negativo quando o Gasto passou do Limite de gastos. */
+    restam: number;
+    situacao: Situacao;
+    /** Ordenados do maior percentual do limite já usado ao menor. */
+    limites_categoria: LimiteCategoria[];
+}
+
+/** Limite por categoria do Orçamento, com o Gasto da categoria no mês. */
+export interface LimiteCategoria {
+    categoria: Categoria;
+    limite: number;
+    gasto: number;
+    /** Negativo quando o Gasto passou do limite. */
     restam: number;
     situacao: Situacao;
 }

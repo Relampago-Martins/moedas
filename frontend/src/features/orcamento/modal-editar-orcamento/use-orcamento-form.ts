@@ -4,10 +4,14 @@ import {
     atualizarOrcamento,
     criarOrcamento,
 } from '@/shared/api/endpoints/orcamento';
+import {
+    limitesParaApi,
+    type LimitesPorSigla,
+} from '@/entities/orcamento/lib/limites-categoria';
 import { Orcamento } from '@/types/models/orcamento';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { OrcamentoSchema, type OrcamentoFormData } from './orcamento.schema';
@@ -29,21 +33,31 @@ export function useOrcamentoForm({
     onSaved,
 }: UseOrcamentoFormProps) {
     const router = useRouter();
-    const limiteAtual = orcamento?.limite_gastos ?? 0;
+    const valoresSalvos = useMemo(
+        () => ({
+            limite_gastos: orcamento?.limite_gastos ?? 0,
+            limites_categoria: limitesSalvos(orcamento),
+        }),
+        [orcamento],
+    );
     const form = useForm<OrcamentoFormData>({
         resolver: zodResolver(OrcamentoSchema),
-        defaultValues: { limite_gastos: limiteAtual },
+        defaultValues: valoresSalvos,
     });
 
     useEffect(() => {
-        if (open) form.reset({ limite_gastos: limiteAtual });
-    }, [open, limiteAtual, form]);
+        if (open) form.reset(valoresSalvos);
+    }, [open, valoresSalvos, form]);
 
-    const save = async ({ limite_gastos }: OrcamentoFormData) => {
+    const save = async (data: OrcamentoFormData) => {
+        const payload = {
+            limite_gastos: data.limite_gastos,
+            limites_categoria: limitesParaApi(data.limites_categoria),
+        };
         try {
             const result = orcamento
-                ? await atualizarOrcamento(orcamento.id, limite_gastos)
-                : await criarOrcamento(mes, limite_gastos);
+                ? await atualizarOrcamento(orcamento.id, payload)
+                : await criarOrcamento(mes, payload);
             if (!result.ok) {
                 toast.error(result.error);
                 return;
@@ -59,4 +73,13 @@ export function useOrcamentoForm({
     };
 
     return { form, onSubmit: form.handleSubmit(save) };
+}
+
+function limitesSalvos(orcamento?: Orcamento): LimitesPorSigla {
+    return Object.fromEntries(
+        (orcamento?.limites_categoria ?? []).map(({ categoria, limite }) => [
+            categoria.sigla,
+            limite,
+        ]),
+    );
 }

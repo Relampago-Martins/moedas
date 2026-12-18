@@ -12,13 +12,24 @@ export type SaveOrcamentoResult =
 const ERRO_PADRAO =
     'Não foi possível salvar o orçamento. Tente novamente mais tarde.';
 
-/** First validation message of a DRF 400 body (`{campo: ["msg"]}`). */
+/**
+ * First validation message of a DRF 400 body, also inside nested lists
+ * (`{campo: ["msg"]}`, `{lista: [{}, {campo: ["msg"]}]}`).
+ */
+function firstMessage(body: unknown): string | undefined {
+    if (typeof body === 'string') return body;
+    if (!body || typeof body !== 'object') return undefined;
+    for (const value of Object.values(body)) {
+        const message = firstMessage(value);
+        if (message) return message;
+    }
+    return undefined;
+}
+
 function firstError(body: unknown): string {
+    // a top-level string is not DRF validation (ex: HTML of a 500)
     if (!body || typeof body !== 'object') return ERRO_PADRAO;
-    const [messages] = Object.values(body);
-    return Array.isArray(messages) && typeof messages[0] === 'string'
-        ? messages[0]
-        : ERRO_PADRAO;
+    return firstMessage(body) ?? ERRO_PADRAO;
 }
 
 function toResult(
@@ -42,24 +53,30 @@ export async function getOrcamentoDoMes(mes: string) {
     return resp.data.orcamento;
 }
 
+/** O que o modal salva: os limites enviados substituem os do mês. */
+export type OrcamentoPayload = {
+    limite_gastos: number;
+    limites_categoria: { categoria: string; limite: number }[];
+};
+
 export async function criarOrcamento(
     mes: string,
-    limite_gastos: number,
+    payload: OrcamentoPayload,
 ): Promise<SaveOrcamentoResult> {
     const resp = await ApiClient.getInstance().post<Orcamento>('/orcamentos/', {
         mes,
-        limite_gastos,
+        ...payload,
     });
     return toResult(resp, 201);
 }
 
 export async function atualizarOrcamento(
     id: number,
-    limite_gastos: number,
+    payload: OrcamentoPayload,
 ): Promise<SaveOrcamentoResult> {
     const resp = await ApiClient.getInstance().patch<Orcamento>(
         `/orcamentos/${id}/`,
-        { limite_gastos },
+        payload,
     );
     return toResult(resp, 200);
 }
