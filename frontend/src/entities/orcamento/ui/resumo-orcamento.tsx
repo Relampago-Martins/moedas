@@ -1,6 +1,6 @@
 import { Flag01Icon, TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Orcamento } from '@/types/models/orcamento';
-import { labelRestam } from '../lib/situacao';
+import { restam } from '../lib/situacao';
 import { BarraSituacao } from './barra-situacao';
 import { DinTile } from './din-tile';
 
@@ -10,16 +10,13 @@ type ResumoOrcamentoProps = {
 
 /** Restam, Total gasto e Limite de gastos do mês, com a barra colorida pela Situação. */
 export function ResumoOrcamento({ orcamento }: ResumoOrcamentoProps) {
-    const { restam, total_gasto, limite_gastos, situacao } = orcamento;
+    const { total_gasto, limite_gastos, situacao } = orcamento;
 
     return (
         <div className="flex flex-col gap-3 px-4 py-3">
             <div className="flex flex-wrap items-center gap-4 sm:justify-between">
                 <div className="w-full sm:w-fit">
-                    <DinTile
-                        label={labelRestam(restam)}
-                        valor={Math.abs(restam)}
-                    />
+                    <DinTile {...restam(orcamento.restam)} />
                 </div>
                 <DinTile
                     label="Total gasto"

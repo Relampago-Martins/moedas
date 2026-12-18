@@ -1,6 +1,6 @@
 import { numberToCurrency } from '@/shared/lib/utils';
 import { LimiteCategoria } from '@/types/models/orcamento';
-import { LABEL_SITUACAO, labelRestam } from '../lib/situacao';
+import { LABEL_SITUACAO, restam } from '../lib/situacao';
 import { BarraSituacao } from './barra-situacao';
 
 type CardLimiteCategoriaProps = {
@@ -9,7 +9,8 @@ type CardLimiteCategoriaProps = {
 
 /** Gasto da categoria no mês contra o seu Limite por categoria, com a Situação. */
 export function CardLimiteCategoria({ limite }: CardLimiteCategoriaProps) {
-    const { categoria, gasto, restam, situacao } = limite;
+    const { categoria, gasto, situacao } = limite;
+    const restante = restam(limite.restam);
 
     return (
         <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3">
@@ -38,7 +39,7 @@ export function CardLimiteCategoria({ limite }: CardLimiteCategoriaProps) {
                     </span>
                 </span>
                 <span className="text-muted-foreground">
-                    {labelRestam(restam)} {numberToCurrency(Math.abs(restam))}
+                    {restante.label} {numberToCurrency(restante.valor)}
                 </span>
             </div>
             <BarraSituacao

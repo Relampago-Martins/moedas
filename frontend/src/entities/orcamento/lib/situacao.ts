@@ -14,7 +14,7 @@ export const LABEL_SITUACAO: Record<Situacao, string> = {
     passou: 'Passou',
 };
 
-/** "Restam R$ X" ou "Passou R$ X". */
-export function labelRestam(restam: number) {
-    return restam < 0 ? 'Passou' : 'Restam';
+/** "Restam R$ X" ou "Passou R$ X": o rótulo e o valor sem sinal. */
+export function restam(valor: number) {
+    return { label: valor < 0 ? 'Passou' : 'Restam', valor: Math.abs(valor) };
 }
