@@ -1,6 +1,7 @@
 """Views do app moedas."""
 
 from moedas.views.banco import BancoViewSet, ContaBancariaViewSet
+from moedas.views.orcamento import OrcamentoViewSet
 from moedas.views.views import (
     CarteiraView,
     CategoriaViewSet,
@@ -20,5 +21,6 @@ __all__ = [
     "GoogleLogin",
     "MovimentacaoViewSet",
     "OrcamentoMensalViewSet",
+    "OrcamentoViewSet",
     "ReceitaViewSet",
 ]

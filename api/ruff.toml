@@ -12,3 +12,7 @@ ignore = [
 ]
 
 fixable = ["ALL"]
+[lint.per-file-ignores]
+"**/tests/*.py" = [
+    "PT009", # Django TestCase usa assertEqual e afins, não assert puro
+]

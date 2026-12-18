@@ -1,0 +1,124 @@
+from __future__ import annotations
+
+import typing
+from datetime import date
+from decimal import Decimal
+from functools import cached_property
+
+from django.core.validators import MinValueValidator
+from django.db import models
+from django.db.models import Sum
+
+from moedas.models.movimentacao import Movimentacao
+
+if typing.TYPE_CHECKING:
+    from django.contrib.auth.models import User
+
+
+LIMIAR_ATENCAO = Decimal("0.80")
+
+
+class Situacao(models.TextChoices):
+    """Quanto de um limite já virou Gasto no mês."""
+
+    DENTRO = "dentro", "Dentro"
+    ATENCAO = "atencao", "Atenção"
+    PASSOU = "passou", "Passou"
+
+
+def situacao_do_limite(gasto: Decimal, limite: Decimal) -> Situacao:
+    """Dentro abaixo de 80% do limite, Atenção de 80% a 100%, Passou acima de 100%."""
+    if gasto > limite:
+        return Situacao.PASSOU
+    if gasto >= limite * LIMIAR_ATENCAO:
+        return Situacao.ATENCAO
+    return Situacao.DENTRO
+
+
+def _proximo_mes(mes: date) -> date:
+    """Primeiro dia do mês seguinte."""
+    return date(mes.year + mes.month // 12, mes.month % 12 + 1, 1)
+
+
+class OrcamentoManager(models.Manager["Orcamento"]):
+    """Manager do Orçamento."""
+
+    def do_mes(self, user: User, mes: date) -> Orcamento | None:
+        """Orçamento do mês, criado como cópia do mais recente anterior se ainda não existir.
+
+        Retorna `None` quando o usuário não tem nenhum Orçamento anterior ao mês.
+        """
+        orcamentos = self.filter(user=user)
+        orcamento = orcamentos.filter(mes=mes).first()
+        if orcamento:
+            return orcamento
+
+        anterior = orcamentos.filter(mes__lt=mes).order_by("-mes").first()
+        if not anterior:
+            return None
+
+        orcamento, _ = self.get_or_create(
+            user=user,
+            mes=mes,
+            defaults={"limite_gastos": anterior.limite_gastos},
+        )
+        return orcamento
+
+
+class Orcamento(models.Model):
+    """Plano de quanto o usuário pode gastar em um mês específico, em R$.
+
+    Existe no máximo um por usuário por mês. Um mês novo nasce como cópia do Orçamento mais
+    recente anterior (veja `docs/adr/0001-orcamento-mensal-em-reais-separado-da-estrategia.md`).
+    """
+
+    user = models.ForeignKey(
+        "auth.User",
+        on_delete=models.CASCADE,
+        related_name="orcamentos",
+    )
+    mes = models.DateField(help_text="Primeiro dia do mês do orçamento")
+    limite_gastos = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="Limite de gastos",
+    )
+
+    objects = OrcamentoManager()
+
+    class Meta:
+        """Meta class para o modelo de orçamento."""
+
+        db_table = "orcamento"
+        verbose_name = "Orçamento"
+        verbose_name_plural = "Orçamentos"
+        ordering: typing.ClassVar = ["user", "-mes"]
+        constraints: typing.ClassVar = [
+            models.UniqueConstraint(fields=["user", "mes"], name="orcamento_unico_por_mes"),
+        ]
+
+    def __str__(self) -> str:
+        """Retorna uma representação em string do objeto."""
+        return f"Orçamento de {self.user.username} em {self.mes:%m/%Y}"
+
+    @cached_property
+    def total_gasto(self) -> Decimal:
+        """Soma das Despesas do usuário com data dentro do mês, com ou sem categoria."""
+        total = Movimentacao.objects.filter(
+            user=self.user,
+            tipo="D",
+            data__gte=self.mes,
+            data__lt=_proximo_mes(self.mes),
+        ).aggregate(total=Sum("valor"))["total"]
+        return total or Decimal("0.00")
+
+    @property
+    def restam(self) -> Decimal:
+        """Quanto ainda cabe no Limite de gastos; negativo quando passou."""
+        return self.limite_gastos - self.total_gasto
+
+    @property
+    def situacao(self) -> Situacao:
+        """Situação do Limite de gastos no mês."""
+        return situacao_do_limite(self.total_gasto, self.limite_gastos)
