@@ -31,6 +31,12 @@ mês. É opcional e independente do **Limite de gastos**: a soma dos limites por
 ficar abaixo do total.
 _Avoid_: meta, teto da categoria, orçamento da categoria
 
+**Gasto sem limite**:
+O **Gasto** do mês em uma categoria de despesa que não tem **Limite por categoria** no
+**Orçamento**. Mostra para onde vai o dinheiro fora do orçado. Despesas sem categoria não entram:
+contam só no **Gasto** do mês inteiro.
+_Avoid_: gasto fora do orçamento, categoria sem orçamento
+
 **Situação**:
 Quanto de um limite já virou **Gasto** no mês, em três faixas: **Dentro** (menos de 80%),
 **Atenção** (de 80% a 100%) e **Passou** (acima de 100%). Passar do limite não impede registrar
