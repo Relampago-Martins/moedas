@@ -10,6 +10,7 @@ from django.db import models, transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from moedas.models.categoria import Categoria
 from moedas.models.movimentacao import Movimentacao
 
 if typing.TYPE_CHECKING:
@@ -17,6 +18,13 @@ if typing.TYPE_CHECKING:
 
 
 LIMIAR_ATENCAO = Decimal("0.80")
+
+
+class GastoSemLimite(typing.NamedTuple):
+    """Gasto do mês em uma categoria de despesa que não tem Limite por categoria."""
+
+    categoria: Categoria
+    gasto: Decimal
 
 
 class Situacao(models.TextChoices):
@@ -138,6 +146,19 @@ class Orcamento(models.Model):
         for limite in limites:
             limite.gasto = gastos.get(limite.categoria_id, Decimal("0.00"))
         return sorted(limites, key=lambda limite: limite.percentual_usado, reverse=True)
+
+    def gastos_sem_limite(self) -> list[GastoSemLimite]:
+        """Categorias de despesa com Gasto no mês e sem Limite por categoria, do maior gasto."""
+        gastos = (
+            self.despesas_do_mes()
+            .filter(categoria__is_base=True, categoria__tipo="D")
+            .exclude(categoria__in=self.limites_categoria.values("categoria"))
+            .values_list("categoria")
+            .annotate(total=Sum("valor"))
+        )
+        categorias = Categoria.objects.in_bulk([sigla for sigla, _ in gastos])
+        itens = [GastoSemLimite(categorias[sigla], total) for sigla, total in gastos]
+        return sorted(itens, key=lambda item: item.gasto, reverse=True)
 
     def substituir_limites_categoria(self, limites: typing.Iterable[tuple[str, Decimal]]) -> None:
         """Troca os Limites por categoria do mês pelos pares (sigla da categoria, limite)."""

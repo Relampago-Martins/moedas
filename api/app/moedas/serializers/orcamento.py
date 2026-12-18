@@ -84,6 +84,13 @@ class LimiteCategoriaSerializer(serializers.ModelSerializer):
         return data
 
 
+class GastoSemLimiteSerializer(serializers.Serializer):
+    """Categoria de despesa com Gasto no mês e sem Limite por categoria."""
+
+    categoria = CategoriaSerializer(read_only=True)
+    gasto = _valor_em_reais()
+
+
 class OrcamentoDoMesSerializer(serializers.ModelSerializer):
     """Serializer para o Orçamento do mês."""
 
@@ -99,6 +106,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
     restam = _valor_em_reais()
     situacao = serializers.ChoiceField(choices=Situacao.choices, read_only=True)
     limites_categoria = LimiteCategoriaSerializer(many=True, required=False)
+    sem_limite = GastoSemLimiteSerializer(many=True, read_only=True, source="gastos_sem_limite")
 
     class Meta:
         """Meta class para o serializer."""
@@ -112,6 +120,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
             "restam",
             "situacao",
             "limites_categoria",
+            "sem_limite",
         ]
 
     def validate_mes(self, mes: date) -> date:
