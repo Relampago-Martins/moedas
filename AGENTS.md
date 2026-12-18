@@ -45,6 +45,7 @@ Frontend (em `frontend/`):
 yarn dev            # servidor de desenvolvimento
 yarn build          # build de produção
 yarn lint           # ESLint
+yarn test           # Vitest (testes unitários)
 yarn format:check   # Prettier (yarn format para corrigir)
 ```
 
@@ -56,6 +57,16 @@ Backend (em `api/`, via Docker):
 # dentro do container: ./run.sh (migra e sobe runserver se DEBUG=True, gunicorn caso contrário)
 ruff check app && ruff format app
 ```
+
+Testes do backend sem abrir shell (de `api/`; `DEBUG=True` usa SQLite):
+
+```bash
+docker run --rm -v $PWD/app:/var/app -w /var/app -e DEBUG=True -e SECRET_KEY=test \
+    moedas:$(<VERSION) python manage.py test moedas
+```
+
+O `ruff.toml` tem `fix = true`: `ruff check app` reescreve arquivos antigos que nada têm a ver com
+a mudança. Rode `ruff check --no-fix` apontando só para os arquivos alterados.
 
 Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `DEBUG`,
 `ALLOWED_HOSTS`, `ROOT_URL`, `DB_*`, `GOOGLE_CALLBACK_URL`, `GOOGLE_CLIENT_ID`,
@@ -106,8 +117,14 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 
 ## Testes
 
-Ainda não há testes exigidos. Antes de entregar, rode pelo menos `yarn lint`, `yarn build` e
-`ruff check` nas partes que mudaram.
+Comportamento novo ou corrigido chega com teste:
+
+- **Backend:** testes da API por HTTP (`APITestCase`) em `api/app/moedas/tests/test_<assunto>.py`,
+  exercitando os endpoints como o front usa, sem chamar internals.
+- **Frontend:** Vitest para lógica pura (cálculos, transformações de dados), em `<arquivo>.test.ts`
+  ao lado do arquivo testado. Componentes React ainda não têm testes.
+
+Antes de entregar, rode os testes, `yarn lint`, `yarn build` e `ruff check` nas partes que mudaram.
 
 ## Git
 
