@@ -1,0 +1,43 @@
+# Pharus
+
+Ferramenta pessoal de finanças: registra o dinheiro que entra e sai e organiza o futuro financeiro
+do usuário com orçamentos, caixinhas e anotações.
+
+## Movimentações
+
+**Despesa**:
+Uma **Movimentação** de saída de dinheiro do usuário.
+_Avoid_: gasto (quando se refere ao registro), saída
+
+**Gasto**:
+O total de **Despesas** com data dentro de um período. Transferências e investimentos não são
+gasto.
+_Avoid_: consumo, saída
+
+## Planejamento
+
+**Orçamento**:
+O plano de quanto o usuário pode gastar em um mês específico, em R$. Cada mês tem o seu; um mês
+novo parte de uma cópia do **Orçamento** do mês anterior.
+_Avoid_: orçamento mensal (redundante), limite
+
+**Limite de gastos**:
+O valor máximo, em R$, de **Gasto** que o **Orçamento** permite no mês inteiro.
+_Avoid_: teto, limite geral, percentual de gastos
+
+**Limite por categoria**:
+O valor máximo, em R$, de **Gasto** em uma categoria de despesa que o **Orçamento** permite no
+mês. É opcional e independente do **Limite de gastos**: a soma dos limites por categoria pode
+ficar abaixo do total.
+_Avoid_: meta, teto da categoria, orçamento da categoria
+
+**Situação**:
+Quanto de um limite já virou **Gasto** no mês, em três faixas: **Dentro** (menos de 80%),
+**Atenção** (de 80% a 100%) e **Passou** (acima de 100%). Passar do limite não impede registrar
+**Despesas**.
+_Avoid_: desempenho, econômico, gastou muito
+
+**Estratégia**:
+A divisão da renda do usuário em percentuais (gastos, investimentos, reserva...). É separada do
+**Orçamento**: no máximo sugere o valor inicial do **Limite de gastos**.
+_Avoid_: plano financeiro, divisão
