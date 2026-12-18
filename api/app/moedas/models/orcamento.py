@@ -6,7 +6,7 @@ from decimal import Decimal
 from functools import cached_property
 
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Sum
 
 from moedas.models.movimentacao import Movimentacao
@@ -57,11 +57,14 @@ class OrcamentoManager(models.Manager["Orcamento"]):
         if not anterior:
             return None
 
-        orcamento, _ = self.get_or_create(
-            user=user,
-            mes=mes,
-            defaults={"limite_gastos": anterior.limite_gastos},
-        )
+        with transaction.atomic():
+            orcamento, criado = self.get_or_create(
+                user=user,
+                mes=mes,
+                defaults={"limite_gastos": anterior.limite_gastos},
+            )
+            if criado:
+                orcamento.copiar_limites_categoria(anterior)
         return orcamento
 
 
@@ -102,16 +105,40 @@ class Orcamento(models.Model):
         """Retorna uma representação em string do objeto."""
         return f"Orçamento de {self.user.username} em {self.mes:%m/%Y}"
 
-    @cached_property
-    def total_gasto(self) -> Decimal:
-        """Soma das Despesas do usuário com data dentro do mês, com ou sem categoria."""
-        total = Movimentacao.objects.filter(
+    def _despesas_do_mes(self) -> models.QuerySet[Movimentacao]:
+        """Despesas do usuário com data dentro do mês."""
+        return Movimentacao.objects.filter(
             user=self.user,
             tipo="D",
             data__gte=self.mes,
             data__lt=_proximo_mes(self.mes),
-        ).aggregate(total=Sum("valor"))["total"]
+        )
+
+    @cached_property
+    def total_gasto(self) -> Decimal:
+        """Soma das Despesas do usuário com data dentro do mês, com ou sem categoria."""
+        total = self._despesas_do_mes().aggregate(total=Sum("valor"))["total"]
         return total or Decimal("0.00")
+
+    def limites_com_gasto(self) -> list[LimiteCategoria]:
+        """Limites por categoria com o gasto do mês, do maior percentual usado ao menor."""
+        limites = list(self.limites_categoria.select_related("categoria"))
+        gastos = dict(
+            self._despesas_do_mes()
+            .filter(categoria__in=[limite.categoria_id for limite in limites])
+            .values_list("categoria")
+            .annotate(total=Sum("valor")),
+        )
+        for limite in limites:
+            limite.gasto = gastos.get(limite.categoria_id, Decimal("0.00"))
+        return sorted(limites, key=lambda limite: limite.percentual_usado, reverse=True)
+
+    def copiar_limites_categoria(self, origem: Orcamento) -> None:
+        """Copia os Limites por categoria de outro Orçamento para este."""
+        LimiteCategoria.objects.bulk_create(
+            LimiteCategoria(orcamento=self, categoria_id=limite.categoria_id, limite=limite.limite)
+            for limite in origem.limites_categoria.all()
+        )
 
     @property
     def restam(self) -> Decimal:
@@ -122,3 +149,55 @@ class Orcamento(models.Model):
     def situacao(self) -> Situacao:
         """Situação do Limite de gastos no mês."""
         return situacao_do_limite(self.total_gasto, self.limite_gastos)
+
+
+class LimiteCategoria(models.Model):
+    """Valor máximo de Gasto em uma categoria de despesa que o Orçamento permite no mês."""
+
+    orcamento = models.ForeignKey(
+        Orcamento,
+        on_delete=models.CASCADE,
+        related_name="limites_categoria",
+    )
+    categoria = models.ForeignKey("moedas.Categoria", on_delete=models.CASCADE)
+    limite = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        verbose_name="Limite por categoria",
+    )
+
+    # preenchido por `Orcamento.limites_com_gasto`
+    gasto: Decimal
+
+    class Meta:
+        """Meta class para o modelo de limite por categoria."""
+
+        db_table = "orcamento_limite_categoria"
+        verbose_name = "Limite por categoria"
+        verbose_name_plural = "Limites por categoria"
+        constraints: typing.ClassVar = [
+            models.UniqueConstraint(
+                fields=["orcamento", "categoria"],
+                name="limite_unico_por_categoria",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Retorna uma representação em string do objeto."""
+        return f"Limite de {self.categoria_id} em {self.orcamento}"
+
+    @property
+    def restam(self) -> Decimal:
+        """Quanto ainda cabe no limite da categoria; negativo quando passou."""
+        return self.limite - self.gasto
+
+    @property
+    def percentual_usado(self) -> Decimal:
+        """Fração do limite que já virou Gasto (1 = 100%)."""
+        return self.gasto / self.limite
+
+    @property
+    def situacao(self) -> Situacao:
+        """Situação do limite da categoria no mês."""
+        return situacao_do_limite(self.gasto, self.limite)

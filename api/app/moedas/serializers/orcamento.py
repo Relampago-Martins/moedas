@@ -2,10 +2,12 @@ import typing
 from datetime import date, datetime
 from decimal import Decimal
 
+from django.db import transaction
 from rest_framework import serializers
 
-from moedas.models import Orcamento
+from moedas.models import Categoria, LimiteCategoria, Orcamento
 from moedas.models.orcamento import Situacao
+from moedas.serializers.categoria import CategoriaSerializer
 
 FORMATO_MES = "%Y-%m"
 
@@ -31,6 +33,57 @@ class MesField(serializers.Field):
         return parse_mes(data)
 
 
+def _valor_em_reais(**kwargs: object) -> serializers.DecimalField:
+    """Campo de R$ só leitura, devolvido como número."""
+    return serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        coerce_to_string=False,
+        read_only=True,
+        **kwargs,
+    )
+
+
+class LimitesCategoriaListSerializer(serializers.ListSerializer):
+    """Lê os Limites por categoria já com o gasto do mês e ordenados pelo percentual usado."""
+
+    def get_attribute(self, instance: Orcamento) -> list[LimiteCategoria]:
+        """Usa os limites com gasto em vez do related manager."""
+        return instance.limites_com_gasto()
+
+
+class LimiteCategoriaSerializer(serializers.ModelSerializer):
+    """Limite por categoria: escreve a sigla da categoria e lê o card com o gasto do mês."""
+
+    categoria = serializers.PrimaryKeyRelatedField(
+        queryset=Categoria.objects.filter(is_base=True, tipo="D"),
+        error_messages={"does_not_exist": "Categoria de despesa inválida."},
+    )
+    limite = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        coerce_to_string=False,
+        min_value=Decimal("0.01"),
+        error_messages={"min_value": "O Limite por categoria precisa ser maior que zero."},
+    )
+    gasto = _valor_em_reais()
+    restam = _valor_em_reais()
+    situacao = serializers.ChoiceField(choices=Situacao.choices, read_only=True)
+
+    class Meta:
+        """Meta class para o serializer."""
+
+        model = LimiteCategoria
+        fields: typing.ClassVar = ["categoria", "limite", "gasto", "restam", "situacao"]
+        list_serializer_class = LimitesCategoriaListSerializer
+
+    def to_representation(self, instance: LimiteCategoria) -> dict:
+        """Mostra a categoria completa em vez da sigla."""
+        data = super().to_representation(instance)
+        data["categoria"] = CategoriaSerializer(instance.categoria).data
+        return data
+
+
 class OrcamentoDoMesSerializer(serializers.ModelSerializer):
     """Serializer para o Orçamento do mês."""
 
@@ -42,19 +95,10 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
         min_value=Decimal("0.01"),
         error_messages={"min_value": "O Limite de gastos precisa ser maior que zero."},
     )
-    total_gasto = serializers.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        coerce_to_string=False,
-        read_only=True,
-    )
-    restam = serializers.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        coerce_to_string=False,
-        read_only=True,
-    )
+    total_gasto = _valor_em_reais()
+    restam = _valor_em_reais()
     situacao = serializers.ChoiceField(choices=Situacao.choices, read_only=True)
+    limites_categoria = LimiteCategoriaSerializer(many=True, required=False)
 
     class Meta:
         """Meta class para o serializer."""
@@ -67,6 +111,7 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
             "total_gasto",
             "restam",
             "situacao",
+            "limites_categoria",
         ]
 
     def validate_mes(self, mes: date) -> date:
@@ -82,3 +127,35 @@ class OrcamentoDoMesSerializer(serializers.ModelSerializer):
             msg = "Já existe um Orçamento para este mês."
             raise serializers.ValidationError(msg)
         return mes
+
+    def validate_limites_categoria(self, limites: list[dict]) -> list[dict]:
+        """Cada categoria aparece no máximo uma vez."""
+        siglas = [limite["categoria"].pk for limite in limites]
+        if len(siglas) != len(set(siglas)):
+            msg = "Cada categoria pode ter só um limite."
+            raise serializers.ValidationError(msg)
+        return limites
+
+    @transaction.atomic
+    def create(self, validated_data: dict) -> Orcamento:
+        """Cria o Orçamento com os Limites por categoria."""
+        limites = validated_data.pop("limites_categoria", [])
+        orcamento = super().create(validated_data)
+        self._salvar_limites(orcamento, limites)
+        return orcamento
+
+    @transaction.atomic
+    def update(self, instance: Orcamento, validated_data: dict) -> Orcamento:
+        """Edita o Orçamento; se vierem limites, eles substituem os do mês."""
+        limites = validated_data.pop("limites_categoria", None)
+        orcamento = super().update(instance, validated_data)
+        if limites is not None:
+            orcamento.limites_categoria.all().delete()
+            self._salvar_limites(orcamento, limites)
+        return orcamento
+
+    @staticmethod
+    def _salvar_limites(orcamento: Orcamento, limites: list[dict]) -> None:
+        LimiteCategoria.objects.bulk_create(
+            LimiteCategoria(orcamento=orcamento, **limite) for limite in limites
+        )
