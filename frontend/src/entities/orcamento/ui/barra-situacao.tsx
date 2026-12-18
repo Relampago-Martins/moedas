@@ -1,6 +1,6 @@
 import { Progress } from '@/shared/ui/progress';
 import { Situacao } from '@/types/models/orcamento';
-import { COR_SITUACAO } from '../lib/situacao';
+import { COR_SITUACAO, percentualUsado } from '../lib/situacao';
 
 type BarraSituacaoProps = {
     gasto: number;
@@ -19,7 +19,7 @@ export function BarraSituacao({
 }: BarraSituacaoProps) {
     return (
         <Progress
-            value={Math.min((gasto / limite) * 100, 100)}
+            value={Math.min(percentualUsado(gasto, limite), 100)}
             className="h-2 bg-muted"
             indicatorClassName={COR_SITUACAO[situacao]}
             aria-label={label}

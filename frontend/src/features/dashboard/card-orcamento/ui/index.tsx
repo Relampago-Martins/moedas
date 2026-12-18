@@ -1,6 +1,7 @@
 import {
     COR_SITUACAO,
     LABEL_SITUACAO,
+    percentualUsado,
     restam,
 } from '@/entities/orcamento/lib/situacao';
 import { BarraSituacao } from '@/entities/orcamento/ui/barra-situacao';
@@ -46,6 +47,10 @@ export async function CardOrcamento({ className, params }: CardOrcamentoProps) {
 /** Restam, Situação, Total gasto e Limite de gastos num formato que cabe no card. */
 function ResumoCompacto({ orcamento }: { orcamento: Orcamento }) {
     const restante = restam(orcamento.restam);
+    const usado = percentualUsado(
+        orcamento.total_gasto,
+        orcamento.limite_gastos,
+    );
     return (
         <>
             <div className="flex items-end justify-between gap-2">
@@ -76,7 +81,12 @@ function ResumoCompacto({ orcamento }: { orcamento: Orcamento }) {
             <div className="flex justify-between text-sm">
                 <div className="flex flex-col">
                     <span className="text-muted-foreground">Total gasto</span>
-                    {numberToCurrency(orcamento.total_gasto)}
+                    <span>
+                        {numberToCurrency(orcamento.total_gasto)}{' '}
+                        <span className="text-muted-foreground">
+                            ({usado}%)
+                        </span>
+                    </span>
                 </div>
                 <div className="flex flex-col text-right">
                     <span className="text-muted-foreground">

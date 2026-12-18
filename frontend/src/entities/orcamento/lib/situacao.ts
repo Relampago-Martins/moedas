@@ -18,3 +18,8 @@ export const LABEL_SITUACAO: Record<Situacao, string> = {
 export function restam(valor: number) {
     return { label: valor < 0 ? 'Passou' : 'Restam', valor: Math.abs(valor) };
 }
+
+/** Quanto do limite já virou Gasto, em % inteiro; passa de 100 quando o gasto passa do limite. */
+export function percentualUsado(gasto: number, limite: number) {
+    return Math.round((gasto / limite) * 100);
+}
