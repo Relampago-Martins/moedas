@@ -1,12 +1,17 @@
-import { hojeEmSaoPaulo, ritmoDoMes } from '@/entities/orcamento/lib/ritmo';
+import {
+    hojeEmSaoPaulo,
+    projecaoDoMes,
+    ritmoDoMes,
+} from '@/entities/orcamento/lib/ritmo';
 import { isMes, mesAtual } from '@/entities/orcamento/lib/utils';
+import { CarrosselRitmo } from '@/entities/orcamento/ui/carrossel-ritmo';
 import { CardLimiteCategoria } from '@/entities/orcamento/ui/card-limite-categoria';
 import { CardNovoLimite } from '@/entities/orcamento/ui/card-novo-limite';
 import { HeaderOrcamento } from '@/entities/orcamento/ui/header-orcamento';
 import { ResumoOrcamento } from '@/entities/orcamento/ui/resumo-orcamento';
 import {
     AbrirModalOrcamento,
-    BotaoPendencias,
+    AvisoPendencias,
     DestaqueOrcamento,
     GerenciarOrcamento,
 } from '@/features/orcamento/gerenciar-orcamento';
@@ -59,7 +64,14 @@ export default async function Page({ searchParams }: PageProps) {
         );
     }
 
-    const ritmo = ritmoDoMes(mes, orcamento.restam, hojeEmSaoPaulo());
+    const hoje = hojeEmSaoPaulo();
+    const ritmo = ritmoDoMes(mes, orcamento.restam, hoje);
+    const projecao = projecaoDoMes(
+        mes,
+        orcamento.total_gasto,
+        orcamento.limite_gastos,
+        hoje,
+    );
     const limites = orcamento.limites_categoria;
 
     return (
@@ -70,32 +82,28 @@ export default async function Page({ searchParams }: PageProps) {
             categorias={categorias}
         >
             <DestaqueOrcamento alvo="limite-gastos" className="rounded-lg">
-                <HeaderOrcamento
-                    mes={mes}
-                    action={
-                        <>
-                            <BotaoPendencias
-                                items={orcamento.gastos_sem_limite}
-                            />
+                <HeaderOrcamento mes={mes}>
+                    <ResumoOrcamento
+                        orcamento={orcamento}
+                        editar={
                             <AbrirModalOrcamento
                                 modal={{ tipo: 'limite-gastos' }}
                                 aria-label="Editar o Limite de gastos"
-                                className="flex h-10 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                                className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted text-foreground transition-colors hover:bg-accent"
                             >
                                 <i
                                     aria-hidden
                                     className="ph ph-pencil-simple text-xl"
                                 />
-                                <span className="hidden text-sm sm:inline">
-                                    Editar
-                                </span>
                             </AbrirModalOrcamento>
-                        </>
-                    }
-                >
-                    <ResumoOrcamento orcamento={orcamento} ritmo={ritmo} />
+                        }
+                    />
                 </HeaderOrcamento>
             </DestaqueOrcamento>
+
+            {ritmo && projecao && (
+                <CarrosselRitmo ritmo={ritmo} projecao={projecao} />
+            )}
 
             <section
                 aria-labelledby="limites-por-categoria"
@@ -107,6 +115,7 @@ export default async function Page({ searchParams }: PageProps) {
                 >
                     Limites por categoria
                 </h2>
+                <AvisoPendencias items={orcamento.gastos_sem_limite} />
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {limites.map((limite) => (
                         <li key={limite.categoria.sigla}>

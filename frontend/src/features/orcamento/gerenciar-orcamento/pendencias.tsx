@@ -12,23 +12,32 @@ import { useModalAberto } from './use-modal-aberto';
 const plural = (n: number) => (n === 1 ? 'categoria' : 'categorias');
 
 /**
- * Sininho com quantas categorias tiveram Gasto sem limite no mês. Some quando
- * não há nenhuma.
+ * Aviso no topo dos Limites por categoria com quantas categorias tiveram
+ * Gasto sem limite no mês; abre a lista. Some quando não há nenhuma.
  */
-export function BotaoPendencias({ items }: { items: GastoSemLimite[] }) {
+export function AvisoPendencias({ items }: { items: GastoSemLimite[] }) {
     if (items.length === 0) return null;
     const n = items.length;
 
     return (
         <AbrirModalOrcamento
             modal={{ tipo: 'pendencias' }}
-            aria-label={`${n} ${plural(n)} com gasto sem limite`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex w-full items-center gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-left transition-colors hover:bg-amber-500/15 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
         >
-            <i className="ph ph-bell text-2xl" />
-            <span className="absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-amber-500 px-1 text-[0.6875rem] leading-4.5 font-semibold text-white tabular-nums">
+            <i
+                aria-hidden
+                className="ph ph-bell text-xl text-amber-600 dark:text-amber-400"
+            />
+            <span className="text-sm font-medium">
+                {n} {plural(n)} sem limite
+            </span>
+            <span className="flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-xs leading-5 font-semibold text-white tabular-nums">
                 {n}
             </span>
+            <i
+                aria-hidden
+                className="ph ph-caret-right ml-auto text-muted-foreground"
+            />
         </AbrirModalOrcamento>
     );
 }

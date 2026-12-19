@@ -32,3 +32,33 @@ export function ritmoDoMes(
         restam > 0 ? Math.floor(toCentavos(restam) / diasRestantes) / 100 : 0;
     return { diasRestantes, porDia };
 }
+
+export type Projecao = {
+    /** Quanto o mês fecha gastando, se o gasto diário continuar igual. */
+    gastoProjetado: number;
+    /** Limite de gastos menos o gasto projetado; negativo quando passa. */
+    saldo: number;
+};
+
+/**
+ * Onde o mês fecha se o gasto médio por dia até hoje (contando hoje) se
+ * mantiver. `null` quando `hoje` não é do `mes`.
+ */
+export function projecaoDoMes(
+    mes: string,
+    totalGasto: number,
+    limiteGastos: number,
+    hoje: string,
+): Projecao | null {
+    if (!hoje.startsWith(`${mes}-`)) return null;
+    const [ano, mesNumero] = mes.split('-').map(Number);
+    const diasNoMes = new Date(ano, mesNumero, 0).getDate();
+    const diaDeHoje = Number(hoje.slice(8, 10));
+    const projetadoCentavos = Math.round(
+        (toCentavos(totalGasto) / diaDeHoje) * diasNoMes,
+    );
+    return {
+        gastoProjetado: projetadoCentavos / 100,
+        saldo: (toCentavos(limiteGastos) - projetadoCentavos) / 100,
+    };
+}
