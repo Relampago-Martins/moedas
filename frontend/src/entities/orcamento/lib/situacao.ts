@@ -30,3 +30,16 @@ export function restam(valor: number) {
 export function percentualUsado(gasto: number, limite: number) {
     return Math.round((gasto / limite) * 100);
 }
+
+/** Abaixo disto do limite é Dentro; igual ao `LIMIAR_ATENCAO` da API. */
+const LIMIAR_ATENCAO = 0.8;
+
+/**
+ * Situação de um gasto contra um limite, a mesma regra da API: para prévias
+ * de um valor que ainda não foi salvo.
+ */
+export function situacaoDe(gasto: number, limite: number): Situacao {
+    if (gasto > limite) return 'passou';
+    if (gasto >= limite * LIMIAR_ATENCAO) return 'atencao';
+    return 'dentro';
+}

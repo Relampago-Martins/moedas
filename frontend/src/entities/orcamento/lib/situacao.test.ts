@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { percentualUsado, restam } from './situacao';
+import { percentualUsado, restam, situacaoDe } from './situacao';
 
 describe('restam', () => {
     it('mostra "Restam" com quanto ainda cabe no limite', () => {
@@ -23,5 +23,20 @@ describe('percentualUsado', () => {
 
     it('passa de 100% quando o gasto passa do limite', () => {
         expect(percentualUsado(1250, 1000)).toBe(125);
+    });
+});
+
+describe('situacaoDe', () => {
+    it('é Dentro abaixo de 80% do limite', () => {
+        expect(situacaoDe(79.99, 100)).toBe('dentro');
+    });
+
+    it('é Atenção de 80% até o limite exato', () => {
+        expect(situacaoDe(80, 100)).toBe('atencao');
+        expect(situacaoDe(100, 100)).toBe('atencao');
+    });
+
+    it('é Passou acima do limite', () => {
+        expect(situacaoDe(100.01, 100)).toBe('passou');
     });
 });

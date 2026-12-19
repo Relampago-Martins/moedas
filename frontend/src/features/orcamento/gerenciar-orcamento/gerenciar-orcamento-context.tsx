@@ -7,7 +7,9 @@ import {
     useMemo,
     useRef,
     useState,
+    useTransition,
 } from 'react';
+import { useRouter } from 'next/navigation';
 
 /** Qual modal da tela de orçamento está aberto. */
 export type ModalOrcamento =
@@ -30,6 +32,14 @@ type GerenciarOrcamentoContextValue = {
     /** Troca o modal aberto por outro, sem mudar quem recebe o foco depois. */
     trocar: (modal: ModalOrcamento) => void;
     fechar: () => void;
+    /**
+     * Fecha o modal depois de salvar e recarrega a tela. Com um `alvo`, o item
+     * salvo é destacado assim que os dados novos chegam.
+     */
+    concluir: (alvo: AlvoDestaque | null) => void;
+    /** Item salvo que deve rolar até a vista e piscar, ou `null`. */
+    destaque: AlvoDestaque | null;
+    limparDestaque: () => void;
 };
 
 const GerenciarOrcamentoContext =
@@ -51,6 +61,22 @@ export function origemId(mes: string, modal: ModalOrcamento) {
     return `orcamento-${mes}-${modal.tipo}${sigla}`;
 }
 
+/**
+ * Item da tela que pode ser destacado: o Limite de gastos (no cabeçalho) ou o
+ * card do Limite por categoria de uma sigla.
+ */
+export type AlvoDestaque = 'limite-gastos' | `limite-${string}`;
+
+export const alvoLimite = (sigla: string): AlvoDestaque => `limite-${sigla}`;
+
+/** Item da tela que o modal está editando, se ele já sabe qual é. */
+export function alvoDoModal(modal: ModalOrcamento | null): AlvoDestaque | null {
+    if (!modal) return null;
+    if (modal.tipo === 'limite-gastos') return 'limite-gastos';
+    if (modal.tipo === 'editar-limite') return alvoLimite(modal.sigla);
+    return null;
+}
+
 export function mesmoModal(a: ModalOrcamento | null, b: ModalOrcamento) {
     return !!a && origemId('', a) === origemId('', b);
 }
@@ -70,6 +96,11 @@ export function GerenciarOrcamentoProvider({
     const [open, setOpen] = useState(false);
     const aberto = open ? ultimo : null;
     const opener = useRef<HTMLElement | null>(null);
+    const router = useRouter();
+    const [recarregando, startTransition] = useTransition();
+    const [alvo, setAlvo] = useState<AlvoDestaque | null>(null);
+    // o alvo espera o refresh terminar: antes disso o card ainda não mudou
+    const destaque = recarregando ? null : alvo;
 
     const trocar = useCallback((modal: ModalOrcamento) => {
         setUltimo(modal);
@@ -83,18 +114,52 @@ export function GerenciarOrcamentoProvider({
         [trocar],
     );
     const fechar = useCallback(() => setOpen(false), []);
+    const concluir = useCallback(
+        (salvo: AlvoDestaque | null) => {
+            // o item destacado recebe o foco; não devolve ao botão que abriu
+            if (salvo) opener.current = null;
+            setAlvo(salvo);
+            setOpen(false);
+            startTransition(() => router.refresh());
+        },
+        [router],
+    );
+    const limparDestaque = useCallback(() => setAlvo(null), []);
 
     // Sem um Trigger do Radix/vaul, ninguém devolve o foco ao botão que abriu.
     useEffect(() => {
         if (aberto || !opener.current) return;
         const botao = opener.current;
-        const frame = requestAnimationFrame(() => botao.focus());
+        const frame = requestAnimationFrame(() => {
+            // ao remover um limite, o card que abriu o modal sai da tela
+            if (botao.isConnected) botao.focus();
+        });
         return () => cancelAnimationFrame(frame);
     }, [aberto]);
 
     const value = useMemo(
-        () => ({ mes, aberto, ultimo, abrir, trocar, fechar }),
-        [mes, aberto, ultimo, abrir, trocar, fechar],
+        () => ({
+            mes,
+            aberto,
+            ultimo,
+            abrir,
+            trocar,
+            fechar,
+            concluir,
+            destaque,
+            limparDestaque,
+        }),
+        [
+            mes,
+            aberto,
+            ultimo,
+            abrir,
+            trocar,
+            fechar,
+            concluir,
+            destaque,
+            limparDestaque,
+        ],
     );
 
     return (

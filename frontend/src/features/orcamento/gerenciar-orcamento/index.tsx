@@ -7,6 +7,7 @@ import { ModalLimiteGastos } from './modal-limite-gastos';
 import { ModalPendencias } from './pendencias';
 
 export { AbrirModalOrcamento } from './abrir-modal-orcamento';
+export { DestaqueOrcamento } from './destaque-orcamento';
 export { BotaoPendencias } from './pendencias';
 
 type GerenciarOrcamentoProps = {

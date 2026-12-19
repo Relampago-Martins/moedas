@@ -2,6 +2,7 @@
 import { excessoDosLimites } from '@/entities/orcamento/lib/limites-categoria';
 import { nomeDoMes } from '@/entities/orcamento/lib/utils';
 import { IconeCategoria } from '@/entities/orcamento/ui/icone-categoria';
+import { PreviaLimite } from '@/entities/orcamento/ui/previa-limite';
 import { numberToCurrency } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { CurrencyInput } from '@/shared/ui/currency';
@@ -204,6 +205,7 @@ function FormLimite({
         defaultValues: { limite: salvo?.limite ?? 0 },
     });
     const { isSubmitting } = form.formState;
+    const limiteDigitado = useWatch({ control: form.control, name: 'limite' });
 
     useEffect(() => {
         // espera o modal focar o primeiro elemento dele
@@ -259,6 +261,11 @@ function FormLimite({
                             <FormMessage />
                         </FormItem>
                     )}
+                />
+                <PreviaLimite
+                    gasto={gasto}
+                    limite={limiteDigitado}
+                    label={`Quanto do novo limite de ${categoria.nome} já foi gasto`}
                 />
                 <AvisoSomaLimites
                     control={form.control}

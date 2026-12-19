@@ -9,9 +9,12 @@ import {
     type SaveOrcamentoResult,
 } from '@/shared/api/endpoints/orcamento';
 import { Orcamento } from '@/types/models/orcamento';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { useGerenciarOrcamento } from './gerenciar-orcamento-context';
+import {
+    alvoLimite,
+    useGerenciarOrcamento,
+    type AlvoDestaque,
+} from './gerenciar-orcamento-context';
 
 const ERRO_PADRAO =
     'Não foi possível salvar o orçamento. Tente novamente mais tarde.';
@@ -31,12 +34,13 @@ export function limitesSalvos(orcamento?: Orcamento): LimitesPorSigla {
  * vão junto como estão, porque a API substitui a lista inteira.
  */
 export function useSalvarOrcamento(orcamento?: Orcamento) {
-    const router = useRouter();
-    const { mes, fechar } = useGerenciarOrcamento();
+    const { mes, concluir } = useGerenciarOrcamento();
 
+    /** `alvo`: o item que a tela destaca depois de salvar; nenhum ao remover. */
     async function executar(
         request: () => Promise<SaveOrcamentoResult>,
         sucesso: string,
+        alvo: AlvoDestaque | null,
     ) {
         try {
             const result = await request();
@@ -45,14 +49,17 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                 return;
             }
             toast.success(sucesso);
-            fechar();
-            router.refresh();
+            concluir(alvo);
         } catch {
             toast.error(ERRO_PADRAO);
         }
     }
 
-    function salvarLimites(limites: LimitesPorSigla, sucesso: string) {
+    function salvarLimites(
+        limites: LimitesPorSigla,
+        sucesso: string,
+        alvo: AlvoDestaque | null,
+    ) {
         if (!orcamento) return Promise.resolve();
         return executar(
             () =>
@@ -60,6 +67,7 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                     limites_categoria: limitesParaApi(limites),
                 }),
             sucesso,
+            alvo,
         );
     }
 
@@ -74,16 +82,19 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                               limites_categoria: [],
                           }),
                 orcamento ? 'Limite de gastos salvo!' : 'Orçamento criado!',
+                'limite-gastos',
             ),
         salvarLimiteCategoria: (sigla: string, nome: string, limite: number) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: limite },
                 `Limite de ${nome} salvo!`,
+                alvoLimite(sigla),
             ),
         removerLimiteCategoria: (sigla: string, nome: string) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: undefined },
                 `Limite de ${nome} removido.`,
+                null,
             ),
     };
 }

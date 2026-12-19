@@ -1,4 +1,5 @@
 'use client';
+import { PreviaLimite } from '@/entities/orcamento/ui/previa-limite';
 import { Button } from '@/shared/ui/button';
 import { CurrencyInput } from '@/shared/ui/currency';
 import {
@@ -12,7 +13,7 @@ import {
 import { Orcamento } from '@/types/models/orcamento';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useGerenciarOrcamento } from './gerenciar-orcamento-context';
 import { ModalOrcamentoShell } from './modal-orcamento-shell';
 import {
@@ -32,6 +33,10 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
         defaultValues: { limite_gastos: orcamento?.limite_gastos ?? 0 },
     });
     const { isSubmitting } = form.formState;
+    const limiteDigitado = useWatch({
+        control: form.control,
+        name: 'limite_gastos',
+    });
 
     useEffect(() => {
         if (open) form.reset({ limite_gastos: orcamento?.limite_gastos ?? 0 });
@@ -70,6 +75,13 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
                             </FormItem>
                         )}
                     />
+                    {orcamento && (
+                        <PreviaLimite
+                            gasto={orcamento.total_gasto}
+                            limite={limiteDigitado}
+                            label="Quanto do novo Limite de gastos já foi gasto"
+                        />
+                    )}
                     <BotoesModal
                         onCancelar={fechar}
                         salvando={isSubmitting}
