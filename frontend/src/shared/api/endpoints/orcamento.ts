@@ -53,15 +53,18 @@ export async function getOrcamentoDoMes(mes: string) {
     return resp.data.orcamento;
 }
 
-/** O que o modal salva: os limites enviados substituem os do mês. */
+/**
+ * O que a tela salva. Os limites enviados substituem todos os do mês; sem
+ * eles, os Limites por categoria ficam como estão.
+ */
 export type OrcamentoPayload = {
-    limite_gastos: number;
-    limites_categoria: LimiteCategoriaPayload[];
+    limite_gastos?: number;
+    limites_categoria?: LimiteCategoriaPayload[];
 };
 
 export async function criarOrcamento(
     mes: string,
-    payload: OrcamentoPayload,
+    payload: OrcamentoPayload & { limite_gastos: number },
 ): Promise<SaveOrcamentoResult> {
     const resp = await ApiClient.getInstance().post<Orcamento>('/orcamentos/', {
         mes,

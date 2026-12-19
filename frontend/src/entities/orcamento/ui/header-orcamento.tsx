@@ -1,20 +1,19 @@
 'use client';
 import { Card } from '@/shared/ui/card';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { formatMes, shiftMes } from '../lib/utils';
+import { nomeDoMes, shiftMes } from '../lib/utils';
 
 type HeaderOrcamentoProps = {
     /** Mês selecionado, no formato `AAAA-MM`. */
     mes: string;
-    /** Ação ao lado do mês (ex: editar o Orçamento). */
+    /** Ações à direita do mês (ex: pendências e editar). */
     action?: React.ReactNode;
     children: React.ReactNode;
 };
 
-/** Cabeçalho da tela de orçamento: navegação de mês (◀ dezembro/2026 ▶) e o conteúdo do mês. */
+/** Cabeçalho da tela de orçamento: navegação de mês e o resumo do mês. */
 export function HeaderOrcamento({
     mes,
     action,
@@ -23,44 +22,54 @@ export function HeaderOrcamento({
     const pathname = usePathname();
     const hrefMes = (increment: number) =>
         `${pathname}?mes=${shiftMes(mes, increment)}`;
+    const nome = nomeDoMes(mes);
 
     return (
-        <Card className="gap-0 py-0">
-            <div className="flex flex-row items-center gap-1 border-b px-2 py-1">
+        <Card className="gap-0 overflow-hidden py-0">
+            <div className="flex items-center gap-1 border-b px-2 py-1.5">
                 <Link
                     href={hrefMes(-1)}
                     // abrir um mês cria o Orçamento dele: só ao clicar
                     prefetch={false}
                     aria-label="Mês anterior"
-                    className="rounded-md p-2 hover:bg-accent"
+                    className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                    <ChevronLeft className="h-5 w-5 text-muted-foreground" />
+                    <i className="ph ph-caret-left text-xl" />
                 </Link>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                        className="w-full px-2 text-center"
+                        className="flex flex-1 flex-col items-center leading-tight"
                         key={mes}
                         transition={{
                             type: 'spring',
                             duration: 0.2,
                             bounce: 0,
                         }}
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
+                        exit={{ opacity: 0, y: 6 }}
                     >
-                        {formatMes(mes)}
+                        <span className="text-xs text-muted-foreground">
+                            {mes.slice(0, 4)}
+                        </span>
+                        <span className="text-lg font-medium capitalize">
+                            {nome}
+                        </span>
                     </motion.div>
                 </AnimatePresence>
                 <Link
                     href={hrefMes(1)}
                     prefetch={false}
                     aria-label="Próximo mês"
-                    className="rounded-md p-2 hover:bg-accent"
+                    className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                    <i className="ph ph-caret-right text-xl" />
                 </Link>
-                {action}
+                {action && (
+                    <div className="ml-1 flex items-center gap-1 border-l pl-2">
+                        {action}
+                    </div>
+                )}
             </div>
             {children}
         </Card>

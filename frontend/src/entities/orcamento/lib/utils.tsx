@@ -31,3 +31,11 @@ export function formatMes(mes: string): string {
     });
     return `${nome}/${ano}`;
 }
+
+/** Nome do mês `AAAA-MM`, minúsculo. ex: '2026-12' => 'dezembro' */
+export function nomeDoMes(mes: string): string {
+    const [ano, mesNumero] = mes.split('-').map(Number);
+    return new Date(ano, mesNumero - 1).toLocaleString('pt-BR', {
+        month: 'long',
+    });
+}
