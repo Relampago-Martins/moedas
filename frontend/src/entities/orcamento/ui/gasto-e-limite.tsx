@@ -27,7 +27,7 @@ function Valor({ label, valor, className }: ValorProps) {
     return (
         <div className={cn('flex flex-col gap-0.5 px-4', className)}>
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-xl font-semibold tabular-nums">
+            <dd className="text-base font-semibold tabular-nums">
                 {numberToCurrency(valor)}
             </dd>
         </div>
