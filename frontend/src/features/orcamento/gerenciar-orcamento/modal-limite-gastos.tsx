@@ -106,16 +106,11 @@ export function BotoesModal({
     rotulo,
 }: BotoesModalProps) {
     return (
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button
-                type="button"
-                variant="outline"
-                className="sm:w-32"
-                onClick={onCancelar}
-            >
+        <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" onClick={onCancelar}>
                 Cancelar
             </Button>
-            <Button type="submit" className="sm:flex-1" disabled={salvando}>
+            <Button type="submit" disabled={salvando}>
                 {salvando ? 'Salvando...' : rotulo}
             </Button>
         </div>
