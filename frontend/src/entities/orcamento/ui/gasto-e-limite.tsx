@@ -11,37 +11,25 @@ type GastoELimiteProps = {
 export function GastoELimite({ gasto, limite }: GastoELimiteProps) {
     return (
         <dl className="grid grid-cols-2 rounded-lg bg-muted py-3">
-            <Valor icone="ph-coins" label="Gastos no mês" valor={gasto} />
-            <Valor
-                icone="ph-target"
-                label="Limite atual"
-                valor={limite}
-                className="border-l"
-            />
+            <Valor label="Gastos no mês" valor={gasto} />
+            <Valor label="Limite atual" valor={limite} className="border-l" />
         </dl>
     );
 }
 
 type ValorProps = {
-    icone: string;
     label: string;
     valor: number;
     className?: string;
 };
 
-function Valor({ icone, label, valor, className }: ValorProps) {
+function Valor({ label, valor, className }: ValorProps) {
     return (
-        <div className={cn('flex justify-center gap-3 px-4', className)}>
-            <i
-                aria-hidden
-                className={cn('ph mt-0.5 text-xl text-muted-foreground', icone)}
-            />
-            <div className="flex flex-col gap-0.5">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                    {numberToCurrency(valor)}
-                </dd>
-            </div>
+        <div className={cn('flex flex-col gap-0.5 px-4', className)}>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-xl font-semibold tabular-nums">
+                {numberToCurrency(valor)}
+            </dd>
         </div>
     );
 }
