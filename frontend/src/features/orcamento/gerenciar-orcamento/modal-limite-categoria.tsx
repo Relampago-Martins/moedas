@@ -270,9 +270,16 @@ function FormLimite({
                                     className="h-14 rounded-lg border border-input px-4 focus:border-primary focus:ring-1 focus:ring-primary"
                                 />
                             </FormControl>
-                            <FormDescription>
-                                O limite vale apenas para {nomeDoMes(mes)}.
-                                Alterar aqui não afeta os outros meses.
+                            <FormDescription className="flex gap-2">
+                                <i
+                                    aria-hidden
+                                    className="ph ph-info mt-0.5 text-base"
+                                />
+                                <span>
+                                    Este limite vale apenas para{' '}
+                                    {nomeDoMes(mes)}. Alterações não afetam os
+                                    outros meses.
+                                </span>
                             </FormDescription>
                             <FormMessage />
                         </FormItem>
@@ -289,15 +296,17 @@ function FormLimite({
                     rotulo={editando ? 'Salvar limite' : 'Criar limite'}
                 />
                 {editando && (
-                    <RemoverLimite
-                        nome={categoria.nome}
-                        onRemover={() =>
-                            removerLimiteCategoria(
-                                categoria.sigla,
-                                categoria.nome,
-                            )
-                        }
-                    />
+                    <div className="flex flex-col border-t pt-3">
+                        <RemoverLimite
+                            nome={categoria.nome}
+                            onRemover={() =>
+                                removerLimiteCategoria(
+                                    categoria.sigla,
+                                    categoria.nome,
+                                )
+                            }
+                        />
+                    </div>
                 )}
             </form>
         </Form>

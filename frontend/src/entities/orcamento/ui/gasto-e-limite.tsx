@@ -1,4 +1,4 @@
-import { numberToCurrency } from '@/shared/lib/utils';
+import { cn, numberToCurrency } from '@/shared/lib/utils';
 
 type GastoELimiteProps = {
     /** Gasto da categoria no mês. */
@@ -11,18 +11,37 @@ type GastoELimiteProps = {
 export function GastoELimite({ gasto, limite }: GastoELimiteProps) {
     return (
         <dl className="grid grid-cols-2 rounded-lg bg-muted py-3">
-            <div className="flex flex-col gap-0.5 px-4">
-                <dt className="text-sm text-muted-foreground">Gastos no mês</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                    {numberToCurrency(gasto)}
-                </dd>
-            </div>
-            <div className="flex flex-col gap-0.5 border-l px-4">
-                <dt className="text-sm text-muted-foreground">Limite atual</dt>
-                <dd className="text-xl font-semibold tabular-nums">
-                    {numberToCurrency(limite)}
-                </dd>
-            </div>
+            <Valor icone="ph-coins" label="Gastos no mês" valor={gasto} />
+            <Valor
+                icone="ph-target"
+                label="Limite atual"
+                valor={limite}
+                className="border-l"
+            />
         </dl>
+    );
+}
+
+type ValorProps = {
+    icone: string;
+    label: string;
+    valor: number;
+    className?: string;
+};
+
+function Valor({ icone, label, valor, className }: ValorProps) {
+    return (
+        <div className={cn('flex gap-3 px-4', className)}>
+            <i
+                aria-hidden
+                className={cn('ph mt-0.5 text-xl text-muted-foreground', icone)}
+            />
+            <div className="flex flex-col gap-0.5">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="text-xl font-semibold tabular-nums">
+                    {numberToCurrency(valor)}
+                </dd>
+            </div>
+        </div>
     );
 }

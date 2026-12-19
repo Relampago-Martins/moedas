@@ -55,7 +55,7 @@ export function ModalOrcamentoShell({
             >
                 <DrawerContent className="bg-popover">
                     <DrawerHeader className="flex items-center gap-4 px-0 text-left">
-                        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-foreground text-primary [&_i]:text-2xl [&>span]:size-full">
+                        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-foreground text-primary [&_i]:text-2xl [&>span]:size-full [&>span]:rounded-2xl">
                             {icone}
                         </span>
                         <div className="flex flex-col gap-1">
