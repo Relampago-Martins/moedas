@@ -7,6 +7,13 @@ export const COR_SITUACAO: Record<Situacao, string> = {
     passou: 'bg-destructive-foreground',
 };
 
+/** Fundo e texto do selo de cada Situação. */
+export const SELO_SITUACAO: Record<Situacao, string> = {
+    dentro: 'bg-success text-success-foreground',
+    atencao: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+    passou: 'bg-destructive text-destructive-foreground',
+};
+
 /** Nome de cada Situação para o usuário. */
 export const LABEL_SITUACAO: Record<Situacao, string> = {
     dentro: 'Dentro',

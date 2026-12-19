@@ -2,37 +2,41 @@
 import { cn } from '@/shared/lib/utils';
 import { ExpandableDialogOrigin } from '@/shared/ui/custom/expandable-dialog';
 import { useMediaQuery } from 'react-responsive';
-import { origemId, useEditarOrcamento } from './editar-orcamento-context';
+import {
+    mesmoModal,
+    origemId,
+    useGerenciarOrcamento,
+    type ModalOrcamento,
+} from './gerenciar-orcamento-context';
 
-type AbrirEditarOrcamentoProps = React.ComponentProps<'button'> & {
-    /** Categoria cujo Limite por categoria recebe o foco ao abrir. */
-    sigla?: string;
+type AbrirModalOrcamentoProps = React.ComponentProps<'button'> & {
+    modal: ModalOrcamento;
 };
 
-/** Botão que abre o modal "Editar orçamento"; o modal cresce a partir dele. */
-export function AbrirEditarOrcamento({
-    sigla,
+/** Botão que abre um modal da tela de orçamento; no desktop o modal cresce dele. */
+export function AbrirModalOrcamento({
+    modal,
     className,
     children,
     ...props
-}: AbrirEditarOrcamentoProps) {
-    const { mes, open, sigla: siglaAberta, abrir } = useEditarOrcamento();
+}: AbrirModalOrcamentoProps) {
+    const { mes, aberto, abrir } = useGerenciarOrcamento();
     // no mobile o modal é um drawer e não sai do botão
     const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
-    const abertoDaqui = open && siglaAberta === sigla;
+    const abertoDaqui = mesmoModal(aberto, modal);
 
     return (
         <button
             type="button"
             aria-haspopup="dialog"
             aria-expanded={abertoDaqui}
-            onClick={(event) => abrir(sigla, event.currentTarget)}
+            onClick={(event) => abrir(modal, event.currentTarget)}
             className={cn('relative cursor-pointer', className)}
             {...props}
         >
             {children}
             <ExpandableDialogOrigin
-                id={origemId(mes, sigla)}
+                id={origemId(mes, modal)}
                 open={abertoDaqui && !isMobile}
             />
         </button>
