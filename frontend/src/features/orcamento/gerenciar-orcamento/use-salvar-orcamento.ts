@@ -9,9 +9,12 @@ import {
     type SaveOrcamentoResult,
 } from '@/shared/api/endpoints/orcamento';
 import { Orcamento } from '@/types/models/orcamento';
-import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { useGerenciarOrcamento } from './gerenciar-orcamento-context';
+import {
+    alvoLimite,
+    useGerenciarOrcamento,
+    type AlvoDestaque,
+} from './gerenciar-orcamento-context';
 
 const ERRO_PADRAO =
     'Não foi possível salvar o orçamento. Tente novamente mais tarde.';
@@ -27,16 +30,21 @@ export function limitesSalvos(orcamento?: Orcamento): LimitesPorSigla {
 }
 
 /**
+ * O que a tela mostra depois de salvar: o item salvo destacado (o destaque já
+ * é o feedback, sem toast) ou, quando não sobra item para mostrar, um toast.
+ */
+type Feedback = { destacar: AlvoDestaque } | { aviso: string };
+
+/**
  * Ações da tela de orçamento. Cada uma muda uma coisa só: os outros limites
  * vão junto como estão, porque a API substitui a lista inteira.
  */
 export function useSalvarOrcamento(orcamento?: Orcamento) {
-    const router = useRouter();
-    const { mes, fechar } = useGerenciarOrcamento();
+    const { mes, concluir } = useGerenciarOrcamento();
 
     async function executar(
         request: () => Promise<SaveOrcamentoResult>,
-        sucesso: string,
+        feedback: Feedback,
     ) {
         try {
             const result = await request();
@@ -44,22 +52,21 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                 toast.error(result.error);
                 return;
             }
-            toast.success(sucesso);
-            fechar();
-            router.refresh();
+            if ('aviso' in feedback) toast.success(feedback.aviso);
+            concluir('destacar' in feedback ? feedback.destacar : null);
         } catch {
             toast.error(ERRO_PADRAO);
         }
     }
 
-    function salvarLimites(limites: LimitesPorSigla, sucesso: string) {
+    function salvarLimites(limites: LimitesPorSigla, feedback: Feedback) {
         if (!orcamento) return Promise.resolve();
         return executar(
             () =>
                 atualizarOrcamento(orcamento.id, {
                     limites_categoria: limitesParaApi(limites),
                 }),
-            sucesso,
+            feedback,
         );
     }
 
@@ -73,17 +80,17 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                               limite_gastos,
                               limites_categoria: [],
                           }),
-                orcamento ? 'Limite de gastos salvo!' : 'Orçamento criado!',
+                { destacar: 'limite-gastos' },
             ),
-        salvarLimiteCategoria: (sigla: string, nome: string, limite: number) =>
+        salvarLimiteCategoria: (sigla: string, limite: number) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: limite },
-                `Limite de ${nome} salvo!`,
+                { destacar: alvoLimite(sigla) },
             ),
         removerLimiteCategoria: (sigla: string, nome: string) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: undefined },
-                `Limite de ${nome} removido.`,
+                { aviso: `Limite de ${nome} removido.` },
             ),
     };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hojeEmSaoPaulo, ritmoDoMes } from './ritmo';
+import { hojeEmSaoPaulo, projecaoDoMes, ritmoDoMes } from './ritmo';
 
 describe('ritmoDoMes', () => {
     it('conta hoje entre os dias que faltam', () => {
@@ -31,5 +31,25 @@ describe('hojeEmSaoPaulo', () => {
         expect(hojeEmSaoPaulo(new Date('2027-01-01T01:00:00Z'))).toBe(
             '2026-12-31',
         );
+    });
+});
+
+describe('projecaoDoMes', () => {
+    it('projeta o gasto médio por dia até o fim do mês', () => {
+        // 1.000 em 10 dias = 100/dia, 31 dias = 3.100
+        expect(projecaoDoMes('2026-12', 1000, 5000, '2026-12-10')).toEqual({
+            gastoProjetado: 3100,
+            saldo: 1900,
+        });
+    });
+
+    it('fica negativo quando o ritmo passa do limite', () => {
+        expect(projecaoDoMes('2026-12', 3000, 5000, '2026-12-10')?.saldo).toBe(
+            -4300,
+        );
+    });
+
+    it('não projeta fora do mês de hoje', () => {
+        expect(projecaoDoMes('2026-11', 1000, 5000, '2026-12-10')).toBeNull();
     });
 });

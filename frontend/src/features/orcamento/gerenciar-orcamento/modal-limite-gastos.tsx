@@ -1,9 +1,12 @@
 'use client';
+import { nomeDoMes } from '@/entities/orcamento/lib/utils';
+import { GastoELimite } from '@/entities/orcamento/ui/gasto-e-limite';
 import { Button } from '@/shared/ui/button';
 import { CurrencyInput } from '@/shared/ui/currency';
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -25,7 +28,7 @@ import { useSalvarOrcamento } from './use-salvar-orcamento';
 /** Modal pequeno com só o Limite de gastos; sem Orçamento no mês, cria o Orçamento. */
 export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
     const { open } = useModalAberto('limite-gastos');
-    const { fechar } = useGerenciarOrcamento();
+    const { mes, fechar } = useGerenciarOrcamento();
     const { salvarLimiteGastos } = useSalvarOrcamento(orcamento);
     const form = useForm<LimiteGastosFormData>({
         resolver: zodResolver(LimiteGastosSchema),
@@ -42,7 +45,7 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
             open={open}
             origem={{ tipo: 'limite-gastos' }}
             titulo={orcamento ? 'Limite de gastos' : 'Definir orçamento'}
-            descricao="Quanto você pode gastar neste mês. Mudar aqui não altera os outros meses."
+            descricao="Defina quanto você pode gastar neste mês."
             icone={<i className="ph ph-crosshair text-2xl" />}
         >
             <Form {...form}>
@@ -50,14 +53,24 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
                     onSubmit={form.handleSubmit((data) =>
                         salvarLimiteGastos(data.limite_gastos),
                     )}
-                    className="flex flex-col gap-6"
+                    className="flex flex-col gap-5"
                 >
+                    {orcamento && (
+                        <GastoELimite
+                            gasto={orcamento.total_gasto}
+                            limite={orcamento.limite_gastos}
+                        />
+                    )}
                     <FormField
                         control={form.control}
                         name="limite_gastos"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Limite de gastos</FormLabel>
+                                <FormLabel>
+                                    {orcamento
+                                        ? 'Novo limite'
+                                        : 'Limite de gastos'}
+                                </FormLabel>
                                 <FormControl>
                                     {/* remonta ao abrir para mostrar o valor salvo */}
                                     <CurrencyInput
@@ -66,6 +79,17 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
                                         placeholder="R$ 0,00"
                                     />
                                 </FormControl>
+                                <FormDescription className="flex gap-2">
+                                    <i
+                                        aria-hidden
+                                        className="ph ph-info mt-0.5 text-base"
+                                    />
+                                    <span>
+                                        Este limite vale apenas para{' '}
+                                        {nomeDoMes(mes)}. Alterações não afetam
+                                        os outros meses.
+                                    </span>
+                                </FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
@@ -94,16 +118,11 @@ export function BotoesModal({
     rotulo,
 }: BotoesModalProps) {
     return (
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
-            <Button
-                type="button"
-                variant="outline"
-                className="sm:w-32"
-                onClick={onCancelar}
-            >
+        <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" onClick={onCancelar}>
                 Cancelar
             </Button>
-            <Button type="submit" className="sm:flex-1" disabled={salvando}>
+            <Button type="submit" disabled={salvando}>
                 {salvando ? 'Salvando...' : rotulo}
             </Button>
         </div>

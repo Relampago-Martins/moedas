@@ -7,7 +7,8 @@ import { ModalLimiteGastos } from './modal-limite-gastos';
 import { ModalPendencias } from './pendencias';
 
 export { AbrirModalOrcamento } from './abrir-modal-orcamento';
-export { BotaoPendencias } from './pendencias';
+export { DestaqueOrcamento } from './destaque-orcamento';
+export { AvisoPendencias } from './pendencias';
 
 type GerenciarOrcamentoProps = {
     /** Mês `AAAA-MM` do Orçamento. */

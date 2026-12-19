@@ -28,7 +28,7 @@ type ModalOrcamentoShellProps = {
     origem: ModalOrcamento;
     titulo: string;
     descricao: React.ReactNode;
-    /** Ícone do cabeçalho no desktop. */
+    /** Ícone do cabeçalho, ao lado do título. */
     icone: React.ReactNode;
     children: React.ReactNode;
 };
@@ -54,9 +54,14 @@ export function ModalOrcamentoShell({
                 repositionInputs={false}
             >
                 <DrawerContent className="bg-popover">
-                    <DrawerHeader className="px-0 text-left">
-                        <DrawerTitle>{titulo}</DrawerTitle>
-                        <DrawerDescription>{descricao}</DrawerDescription>
+                    <DrawerHeader className="flex items-center gap-4 px-0 text-left">
+                        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary-foreground text-primary [&_i]:text-2xl [&>span]:size-full [&>span]:rounded-2xl">
+                            {icone}
+                        </span>
+                        <div className="flex flex-col gap-1">
+                            <DrawerTitle>{titulo}</DrawerTitle>
+                            <DrawerDescription>{descricao}</DrawerDescription>
+                        </div>
                     </DrawerHeader>
                     <div className="pb-6">{children}</div>
                 </DrawerContent>

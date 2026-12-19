@@ -32,8 +32,8 @@
     --success: #dcfce7;
     --success-foreground: #15803d;
 
-    --border: #a3a3a3;
-    --input: #a3a3a3;
+    --border: #cbd5e1;
+    --input: #cbd5e1;
     --ring: #fc420f9d;
 
     --radius: 0.5rem;
@@ -118,6 +118,19 @@
 
     --animate-accordion-down: accordion-down 0.2s ease-out;
     --animate-accordion-up: accordion-up 0.2s ease-out;
+    /* item salvo na tela de orçamento: aparece firme e apaga devagar */
+    --animate-destaque-salvo: destaque-salvo 2.4s cubic-bezier(0.16, 1, 0.3, 1)
+        forwards;
+
+    @keyframes destaque-salvo {
+        0%,
+        35% {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
 
     @keyframes accordion-down {
         from {

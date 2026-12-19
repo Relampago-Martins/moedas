@@ -1,6 +1,7 @@
 'use client';
 import { excessoDosLimites } from '@/entities/orcamento/lib/limites-categoria';
 import { nomeDoMes } from '@/entities/orcamento/lib/utils';
+import { GastoELimite } from '@/entities/orcamento/ui/gasto-e-limite';
 import { IconeCategoria } from '@/entities/orcamento/ui/icone-categoria';
 import { numberToCurrency } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -8,6 +9,7 @@ import { CurrencyInput } from '@/shared/ui/currency';
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -43,67 +45,52 @@ export function ModalLimiteCategoria({
     categorias,
 }: ModalLimiteCategoriaProps) {
     const { open, modal } = useModalAberto('novo-limite', 'editar-limite');
-    const { mes } = useGerenciarOrcamento();
+    // cada abertura começa do zero, já com a categoria de quem abriu
+    const abertura = `${open}-${modal?.tipo}-${modal?.sigla ?? ''}`;
+    const [escolha, setEscolha] = useState<{
+        abertura: string;
+        sigla?: string;
+    }>({ abertura });
     if (!modal) return null;
     const editando = modal.tipo === 'editar-limite';
-    const nome = categorias.find((c) => c.sigla === modal.sigla)?.nome;
+    const sigla = escolha.abertura === abertura ? escolha.sigla : modal.sigla;
+    const categoria = categorias.find((c) => c.sigla === sigla);
+    const escolher = (nova?: string) => setEscolha({ abertura, sigla: nova });
 
     return (
         <ModalOrcamentoShell
             open={open}
             origem={modal}
             titulo={
-                editando
-                    ? `Limite de ${nome ?? ''}`
+                categoria
+                    ? `Limite de ${categoria.nome}`
                     : 'Novo limite por categoria'
             }
-            descricao={`Quanto você pode gastar numa categoria em ${nomeDoMes(mes)}. Mudar aqui não altera os outros meses.`}
-            icone={<i className="ph ph-tag text-2xl" />}
+            descricao="Defina quanto você pode gastar nesta categoria."
+            icone={
+                categoria ? (
+                    <IconeCategoria categoria={categoria} />
+                ) : (
+                    <i className="ph ph-tag text-2xl" />
+                )
+            }
         >
-            {/* cada abertura começa do zero, já com a categoria de quem abriu */}
-            <ConteudoLimiteCategoria
-                key={`${open}-${modal.tipo}-${modal.sigla ?? ''}`}
-                orcamento={orcamento}
-                categorias={categorias}
-                inicial={modal.sigla}
-                editando={editando}
-            />
+            {categoria ? (
+                <FormLimite
+                    key={`${abertura}-${categoria.sigla}`}
+                    orcamento={orcamento}
+                    categoria={categoria}
+                    editando={editando}
+                    onTrocar={editando ? undefined : () => escolher()}
+                />
+            ) : (
+                <EscolherCategoria
+                    orcamento={orcamento}
+                    categorias={categorias}
+                    onEscolher={escolher}
+                />
+            )}
         </ModalOrcamentoShell>
-    );
-}
-
-type ConteudoLimiteCategoriaProps = ModalLimiteCategoriaProps & {
-    /** Categoria já escolhida por quem abriu o modal. */
-    inicial?: string;
-    editando: boolean;
-};
-
-function ConteudoLimiteCategoria({
-    orcamento,
-    categorias,
-    inicial,
-    editando,
-}: ConteudoLimiteCategoriaProps) {
-    const [escolhida, setEscolhida] = useState(inicial);
-    const categoria = categorias.find((c) => c.sigla === escolhida);
-
-    if (!categoria) {
-        return (
-            <EscolherCategoria
-                orcamento={orcamento}
-                categorias={categorias}
-                onEscolher={setEscolhida}
-            />
-        );
-    }
-    return (
-        <FormLimite
-            key={categoria.sigla}
-            orcamento={orcamento}
-            categoria={categoria}
-            editando={editando}
-            onTrocar={editando ? undefined : () => setEscolhida(undefined)}
-        />
     );
 }
 
@@ -187,7 +174,7 @@ function FormLimite({
     editando,
     onTrocar,
 }: FormLimiteProps) {
-    const { fechar } = useGerenciarOrcamento();
+    const { mes, fechar } = useGerenciarOrcamento();
     const { salvarLimiteCategoria, removerLimiteCategoria } =
         useSalvarOrcamento(orcamento);
     const salvo = orcamento.limites_categoria.find(
@@ -215,33 +202,20 @@ function FormLimite({
         <Form {...form}>
             <form
                 onSubmit={form.handleSubmit((data) =>
-                    salvarLimiteCategoria(
-                        categoria.sigla,
-                        categoria.nome,
-                        data.limite,
-                    ),
+                    salvarLimiteCategoria(categoria.sigla, data.limite),
                 )}
                 className="flex flex-col gap-5"
             >
-                <div className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5">
-                    <IconeCategoria categoria={categoria} />
-                    <div className="flex flex-1 flex-col">
-                        <span className="text-sm font-medium">
-                            {categoria.nome}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                            {numberToCurrency(gasto)} gastos neste mês
-                        </span>
-                    </div>
+                <div className="flex flex-col gap-1.5">
+                    <GastoELimite gasto={gasto} limite={salvo?.limite} />
                     {onTrocar && (
-                        <Button
+                        <button
                             type="button"
-                            variant="ghost"
-                            size="sm"
                             onClick={onTrocar}
+                            className="self-end text-sm text-primary hover:underline"
                         >
-                            Trocar
-                        </Button>
+                            Trocar categoria
+                        </button>
                     )}
                 </div>
                 <FormField
@@ -249,13 +223,26 @@ function FormLimite({
                     name="limite"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Limite no mês</FormLabel>
+                            <FormLabel>
+                                {editando ? 'Novo limite' : 'Limite'}
+                            </FormLabel>
                             <FormControl>
                                 <CurrencyInput
                                     {...field}
                                     placeholder="R$ 0,00"
                                 />
                             </FormControl>
+                            <FormDescription className="flex gap-2">
+                                <i
+                                    aria-hidden
+                                    className="ph ph-info mt-0.5 text-base"
+                                />
+                                <span>
+                                    Este limite vale apenas para{' '}
+                                    {nomeDoMes(mes)}. Alterações não afetam os
+                                    outros meses.
+                                </span>
+                            </FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
@@ -271,15 +258,17 @@ function FormLimite({
                     rotulo={editando ? 'Salvar limite' : 'Criar limite'}
                 />
                 {editando && (
-                    <RemoverLimite
-                        nome={categoria.nome}
-                        onRemover={() =>
-                            removerLimiteCategoria(
-                                categoria.sigla,
-                                categoria.nome,
-                            )
-                        }
-                    />
+                    <div className="flex flex-col border-t pt-3">
+                        <RemoverLimite
+                            nome={categoria.nome}
+                            onRemover={() =>
+                                removerLimiteCategoria(
+                                    categoria.sigla,
+                                    categoria.nome,
+                                )
+                            }
+                        />
+                    </div>
                 )}
             </form>
         </Form>
