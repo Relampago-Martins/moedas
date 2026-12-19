@@ -29,7 +29,7 @@ export function CarrosselRitmo({ ritmo, projecao }: CarrosselRitmoProps) {
         <section
             aria-roledescription="carrossel"
             aria-label="Ritmo do mês"
-            className="flex flex-col gap-2 rounded-lg border bg-card shadow-xs"
+            className="relative rounded-lg bg-card"
         >
             <div
                 ref={trilho}
@@ -50,7 +50,7 @@ export function CarrosselRitmo({ ritmo, projecao }: CarrosselRitmoProps) {
                     </div>
                 ))}
             </div>
-            <div className="flex justify-center gap-1.5 pb-3">
+            <div className="absolute right-4 bottom-2 flex gap-1">
                 {slides.map((_, i) => (
                     <button
                         key={i}
@@ -59,10 +59,10 @@ export function CarrosselRitmo({ ritmo, projecao }: CarrosselRitmoProps) {
                         aria-current={i === atual}
                         onClick={() => irPara(i)}
                         className={cn(
-                            'h-1.5 rounded-full transition-all',
+                            'h-1 rounded-full transition-all',
                             i === atual
-                                ? 'w-4 bg-primary'
-                                : 'w-1.5 bg-muted-foreground/30',
+                                ? 'w-3 bg-primary'
+                                : 'w-1 bg-muted-foreground/30',
                         )}
                     />
                 ))}
@@ -80,10 +80,10 @@ type SlideProps = {
 
 function Slide({ icone, corIcone, titulo, children }: SlideProps) {
     return (
-        <div className="flex h-full items-center gap-4 px-5 pt-4 sm:px-6">
-            <i aria-hidden className={cn('ph text-3xl', icone, corIcone)} />
-            <div className="flex flex-col gap-0.5 border-l pl-4">
-                <span className="font-semibold">{titulo}</span>
+        <div className="flex h-full items-center gap-3 px-4 py-3">
+            <i aria-hidden className={cn('ph text-2xl', icone, corIcone)} />
+            <div className="flex flex-col">
+                <span className="text-sm font-semibold">{titulo}</span>
                 <span className="text-sm text-muted-foreground">
                     {children}
                 </span>
