@@ -31,7 +31,7 @@ type ValorProps = {
 
 function Valor({ icone, label, valor, className }: ValorProps) {
     return (
-        <div className={cn('flex gap-3 px-4', className)}>
+        <div className={cn('flex justify-center gap-3 px-4', className)}>
             <i
                 aria-hidden
                 className={cn('ph mt-0.5 text-xl text-muted-foreground', icone)}

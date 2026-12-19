@@ -267,7 +267,6 @@ function FormLimite({
                                 <CurrencyInput
                                     {...field}
                                     placeholder="R$ 0,00"
-                                    className="h-14 rounded-lg border border-input px-4 focus:border-primary focus:ring-1 focus:ring-primary"
                                 />
                             </FormControl>
                             <FormDescription className="flex gap-2">
