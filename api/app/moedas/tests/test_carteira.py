@@ -6,7 +6,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
-from moedas.models import Despesa
+from moedas.models import Despesa, Receita
 from moedas.models.orcamento import mes_atual
 
 URL = reverse("carteira")
@@ -80,3 +80,58 @@ class CarteiraOrcamentoTests(APITestCase):
         """O endpoint do modelo antigo em % não existe mais."""
         resp = self.client.get(URL_ENDPOINT_ANTIGO)
         self.assertEqual(resp.status_code, 404)
+
+
+class CarteiraSemPeriodoTests(APITestCase):
+    """Sem período, os totais da carteira são só do mês atual."""
+
+    def setUp(self) -> None:
+        """Loga um usuário."""
+        self.user = User.objects.create_user("bia")
+        self.client.force_authenticate(self.user)
+
+    def movimentar(self, tipo: str, valor: str, data: date) -> None:
+        """Registra uma Despesa ("D") ou Receita ("R")."""
+        modelo = Despesa if tipo == "D" else Receita
+        extra = {"forma_pagamento": "pix"} if tipo == "D" else {}
+        modelo.objects.create(
+            user=self.user,
+            descricao="Movimentação",
+            valor=Decimal(valor),
+            data=data,
+            **extra,
+        )
+
+    def carteira(self) -> dict:
+        """Carteira pedida sem período."""
+        resp = self.client.get(URL)
+        self.assertEqual(resp.status_code, 200)
+        return resp.data
+
+    def test_totais_ignoram_meses_anteriores(self) -> None:
+        """Movimentações do mês anterior e do ano passado ficam fora dos totais."""
+        mes_anterior = mes_atual() - timedelta(days=1)
+        ano_passado = mes_atual().replace(year=mes_atual().year - 1)
+        self.movimentar("D", "100.00", mes_atual())
+        self.movimentar("D", "40.00", mes_anterior)
+        self.movimentar("D", "25.00", ano_passado)
+        self.movimentar("R", "500.00", mes_atual())
+        self.movimentar("R", "300.00", mes_anterior)
+
+        carteira = self.carteira()
+
+        self.assertEqual(carteira["total_despesas"], Decimal("100.00"))
+        self.assertEqual(carteira["total_receitas"], Decimal("500.00"))
+        self.assertEqual(carteira["economia"], Decimal("400.00"))
+
+    def test_saldo_continua_acumulando_meses_anteriores(self) -> None:
+        """O saldo segue somando tudo até o mês atual, inclusive meses de anos passados."""
+        mes_seguinte_ano_passado = (mes_atual() + timedelta(days=32)).replace(
+            day=1,
+            year=mes_atual().year - 1,
+        )
+        self.movimentar("R", "500.00", mes_atual())
+        self.movimentar("D", "40.00", mes_atual() - timedelta(days=1))
+        self.movimentar("R", "60.00", mes_seguinte_ano_passado)
+
+        self.assertEqual(self.carteira()["saldo"], Decimal("520.00"))

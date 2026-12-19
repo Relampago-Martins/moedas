@@ -13,7 +13,6 @@ from moedas.serializers.orcamento import OrcamentoDoMesSerializer
 if TYPE_CHECKING:
     from django.contrib.auth.models import User
 from django.db.models import Sum
-from django.utils.timezone import datetime
 from rest_framework import serializers
 
 
@@ -37,6 +36,8 @@ class CarteiraSerializer(serializers.Serializer):
         """Inicializa o serializer."""
         super().__init__(*args, **kwargs)
         self.user = user
+        if not periodo_after and not periodo_before:
+            periodo_after, periodo_before = self._get_periodo_mes_atual()
         self.periodo_after = periodo_after
         self.periodo_before = periodo_before
         self._data = self.get_carteira_data()
@@ -125,28 +126,6 @@ class CarteiraSerializer(serializers.Serializer):
 
         OBS: não suporta períodos que abrangem mais de um mês.
         """
-        if not periodo_after and not periodo_before:
-            mes_atual = datetime.now().date()
-
-            if mes_atual.month == 1:
-                _, ultimo_dia = calendar.monthrange(mes_atual.year - 1, 12)
-                mes_passado = mes_atual.replace(
-                    day=ultimo_dia,
-                    month=12,
-                    year=mes_atual.year - 1,
-                )
-            else:
-                _, ultimo_dia = calendar.monthrange(mes_atual.year, mes_atual.month - 1)
-                mes_passado = mes_atual.replace(
-                    day=ultimo_dia,
-                    month=mes_atual.month - 1,
-                )
-
-            return (
-                mes_passado.replace(day=1).strftime("%Y-%m-%d"),
-                mes_passado.strftime("%Y-%m-%d"),
-            )
-
         if periodo_after and periodo_before:
             mes = datetime.strptime(periodo_after, "%Y-%m-%d").date()
 
@@ -177,13 +156,16 @@ class CarteiraSerializer(serializers.Serializer):
             qs &= Q(data__gte=periodo_after)
         if periodo_before:
             qs &= Q(data__lte=periodo_before)
-        if not periodo_after and not periodo_before:
-            hoje = datetime.now().date()
-            qs &= Q(
-                data__month__lte=hoje.month,
-                data__year__lte=hoje.year,
-            )
         return qs
+
+    def _get_periodo_mes_atual(self) -> tuple[str, str]:
+        """Primeiro e último dia do mês atual (fuso do projeto), no formato YYYY-MM-DD."""
+        inicio = mes_atual()
+        _, ultimo_dia = calendar.monthrange(inicio.year, inicio.month)
+        return (
+            inicio.strftime("%Y-%m-%d"),
+            inicio.replace(day=ultimo_dia).strftime("%Y-%m-%d"),
+        )
 
     def _get_diff_percentual(self, saldo_atual: float, saldo_anterior: float) -> float:
         """Retorna a diferença percentual do saldo em relação ao mês anterior."""
