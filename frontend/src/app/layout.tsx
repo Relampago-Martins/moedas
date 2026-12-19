@@ -4,6 +4,9 @@ import ReactQueryProvider from '@/shared/ui/react-query-provider';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
+import '@phosphor-icons/web/bold';
+import '@phosphor-icons/web/regular';
+import '@phosphor-icons/web/thin';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -24,21 +27,6 @@ export default function RootLayout({
                     name="viewport"
                     content="width=device-width, initial-scale=1.0"
                 />
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
-                ></link>
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"
-                ></link>
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/thin/style.css"
-                ></link>
                 {/* <link rel="icon" href="/favicon.ico" /> */}
             </head>
             <body className={poppins.className}>
