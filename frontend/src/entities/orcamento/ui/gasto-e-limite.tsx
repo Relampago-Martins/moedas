@@ -1,13 +1,13 @@
 import { cn, numberToCurrency } from '@/shared/lib/utils';
 
 type GastoELimiteProps = {
-    /** Gasto da categoria no mês. */
+    /** Quanto já foi gasto no mês (na categoria ou no total). */
     gasto: number;
-    /** Limite por categoria salvo hoje; ausente ao criar um limite. */
+    /** Limite salvo hoje; ausente ao criar um limite. */
     limite?: number;
 };
 
-/** Gastos no mês e Limite atual lado a lado, no topo do modal de editar limite. */
+/** Gastos no mês e Limite atual lado a lado, no topo dos modais de limite. */
 export function GastoELimite({ gasto, limite }: GastoELimiteProps) {
     return (
         <dl className="grid grid-cols-2 rounded-lg bg-muted py-3">

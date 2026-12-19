@@ -1,10 +1,12 @@
 'use client';
-import { PreviaLimite } from '@/entities/orcamento/ui/previa-limite';
+import { nomeDoMes } from '@/entities/orcamento/lib/utils';
+import { GastoELimite } from '@/entities/orcamento/ui/gasto-e-limite';
 import { Button } from '@/shared/ui/button';
 import { CurrencyInput } from '@/shared/ui/currency';
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -13,7 +15,7 @@ import {
 import { Orcamento } from '@/types/models/orcamento';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useGerenciarOrcamento } from './gerenciar-orcamento-context';
 import { ModalOrcamentoShell } from './modal-orcamento-shell';
 import {
@@ -26,17 +28,13 @@ import { useSalvarOrcamento } from './use-salvar-orcamento';
 /** Modal pequeno com só o Limite de gastos; sem Orçamento no mês, cria o Orçamento. */
 export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
     const { open } = useModalAberto('limite-gastos');
-    const { fechar } = useGerenciarOrcamento();
+    const { mes, fechar } = useGerenciarOrcamento();
     const { salvarLimiteGastos } = useSalvarOrcamento(orcamento);
     const form = useForm<LimiteGastosFormData>({
         resolver: zodResolver(LimiteGastosSchema),
         defaultValues: { limite_gastos: orcamento?.limite_gastos ?? 0 },
     });
     const { isSubmitting } = form.formState;
-    const limiteDigitado = useWatch({
-        control: form.control,
-        name: 'limite_gastos',
-    });
 
     useEffect(() => {
         if (open) form.reset({ limite_gastos: orcamento?.limite_gastos ?? 0 });
@@ -47,7 +45,7 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
             open={open}
             origem={{ tipo: 'limite-gastos' }}
             titulo={orcamento ? 'Limite de gastos' : 'Definir orçamento'}
-            descricao="Quanto você pode gastar neste mês. Mudar aqui não altera os outros meses."
+            descricao="Defina quanto você pode gastar neste mês."
             icone={<i className="ph ph-crosshair text-2xl" />}
         >
             <Form {...form}>
@@ -55,14 +53,24 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
                     onSubmit={form.handleSubmit((data) =>
                         salvarLimiteGastos(data.limite_gastos),
                     )}
-                    className="flex flex-col gap-6"
+                    className="flex flex-col gap-5"
                 >
+                    {orcamento && (
+                        <GastoELimite
+                            gasto={orcamento.total_gasto}
+                            limite={orcamento.limite_gastos}
+                        />
+                    )}
                     <FormField
                         control={form.control}
                         name="limite_gastos"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Limite de gastos</FormLabel>
+                                <FormLabel>
+                                    {orcamento
+                                        ? 'Novo limite'
+                                        : 'Limite de gastos'}
+                                </FormLabel>
                                 <FormControl>
                                     {/* remonta ao abrir para mostrar o valor salvo */}
                                     <CurrencyInput
@@ -71,17 +79,21 @@ export function ModalLimiteGastos({ orcamento }: { orcamento?: Orcamento }) {
                                         placeholder="R$ 0,00"
                                     />
                                 </FormControl>
+                                <FormDescription className="flex gap-2">
+                                    <i
+                                        aria-hidden
+                                        className="ph ph-info mt-0.5 text-base"
+                                    />
+                                    <span>
+                                        Este limite vale apenas para{' '}
+                                        {nomeDoMes(mes)}. Alterações não afetam
+                                        os outros meses.
+                                    </span>
+                                </FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
-                    {orcamento && (
-                        <PreviaLimite
-                            gasto={orcamento.total_gasto}
-                            limite={limiteDigitado}
-                            label="Quanto do novo Limite de gastos já foi gasto"
-                        />
-                    )}
                     <BotoesModal
                         onCancelar={fechar}
                         salvando={isSubmitting}
