@@ -18,7 +18,7 @@ type DestaqueOrcamentoProps = {
 
 /**
  * Marca um item da tela de orçamento como "Editando" enquanto o modal dele
- * está aberto e, depois de salvar, rola até ele e o destaca: a ordem da grade
+ * está aberto e, depois de salvar, rola até ele e o destaca com a borda: a ordem da grade
  * muda com o gasto, então sem isso o item salvo podia sumir da vista.
  */
 export function DestaqueOrcamento({
@@ -65,23 +65,12 @@ export function DestaqueOrcamento({
                             estado === 'salvo' && 'animate-destaque-salvo',
                         )}
                     />
-                    <span
-                        className={cn(
-                            'pointer-events-none absolute -top-2.5 left-3 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground',
-                            estado === 'salvo' && 'animate-destaque-salvo',
-                        )}
-                    >
-                        <i
-                            aria-hidden
-                            className={cn(
-                                'ph',
-                                estado === 'salvo'
-                                    ? 'ph-check'
-                                    : 'ph-pencil-simple',
-                            )}
-                        />
-                        {estado === 'salvo' ? 'Salvo' : 'Editando'}
-                    </span>
+                    {estado === 'editando' && (
+                        <span className="pointer-events-none absolute -top-2.5 left-3 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                            <i aria-hidden className="ph ph-pencil-simple" />
+                            Editando
+                        </span>
+                    )}
                 </>
             )}
         </div>
