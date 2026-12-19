@@ -223,6 +223,25 @@ function FormLimite({
                 )}
                 className="flex flex-col gap-5"
             >
+                <FormField
+                    control={form.control}
+                    name="limite"
+                    render={({ field }) => (
+                        <FormItem>
+                            {/* o título do modal já diz que é o limite */}
+                            <FormLabel className="sr-only">
+                                Limite no mês
+                            </FormLabel>
+                            <FormControl>
+                                <CurrencyInput
+                                    {...field}
+                                    placeholder="R$ 0,00"
+                                />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <div className="flex items-center gap-3 rounded-lg bg-muted px-3 py-2.5">
                     <IconeCategoria categoria={categoria} />
                     <div className="flex flex-1 flex-col">
@@ -244,22 +263,6 @@ function FormLimite({
                         </Button>
                     )}
                 </div>
-                <FormField
-                    control={form.control}
-                    name="limite"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Limite no mês</FormLabel>
-                            <FormControl>
-                                <CurrencyInput
-                                    {...field}
-                                    placeholder="R$ 0,00"
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
                 <AvisoSomaLimites
                     control={form.control}
                     orcamento={orcamento}
