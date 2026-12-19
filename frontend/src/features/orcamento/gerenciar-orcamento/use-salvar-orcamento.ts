@@ -30,17 +30,21 @@ export function limitesSalvos(orcamento?: Orcamento): LimitesPorSigla {
 }
 
 /**
+ * O que a tela mostra depois de salvar: o item salvo destacado (o destaque já
+ * é o feedback, sem toast) ou, quando não sobra item para mostrar, um toast.
+ */
+type Feedback = { destacar: AlvoDestaque } | { aviso: string };
+
+/**
  * Ações da tela de orçamento. Cada uma muda uma coisa só: os outros limites
  * vão junto como estão, porque a API substitui a lista inteira.
  */
 export function useSalvarOrcamento(orcamento?: Orcamento) {
     const { mes, concluir } = useGerenciarOrcamento();
 
-    /** `alvo`: o item que a tela destaca depois de salvar; nenhum ao remover. */
     async function executar(
         request: () => Promise<SaveOrcamentoResult>,
-        sucesso: string,
-        alvo: AlvoDestaque | null,
+        feedback: Feedback,
     ) {
         try {
             const result = await request();
@@ -48,26 +52,21 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                 toast.error(result.error);
                 return;
             }
-            toast.success(sucesso);
-            concluir(alvo);
+            if ('aviso' in feedback) toast.success(feedback.aviso);
+            concluir('destacar' in feedback ? feedback.destacar : null);
         } catch {
             toast.error(ERRO_PADRAO);
         }
     }
 
-    function salvarLimites(
-        limites: LimitesPorSigla,
-        sucesso: string,
-        alvo: AlvoDestaque | null,
-    ) {
+    function salvarLimites(limites: LimitesPorSigla, feedback: Feedback) {
         if (!orcamento) return Promise.resolve();
         return executar(
             () =>
                 atualizarOrcamento(orcamento.id, {
                     limites_categoria: limitesParaApi(limites),
                 }),
-            sucesso,
-            alvo,
+            feedback,
         );
     }
 
@@ -81,20 +80,17 @@ export function useSalvarOrcamento(orcamento?: Orcamento) {
                               limite_gastos,
                               limites_categoria: [],
                           }),
-                orcamento ? 'Limite de gastos salvo!' : 'Orçamento criado!',
-                'limite-gastos',
+                { destacar: 'limite-gastos' },
             ),
-        salvarLimiteCategoria: (sigla: string, nome: string, limite: number) =>
+        salvarLimiteCategoria: (sigla: string, limite: number) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: limite },
-                `Limite de ${nome} salvo!`,
-                alvoLimite(sigla),
+                { destacar: alvoLimite(sigla) },
             ),
         removerLimiteCategoria: (sigla: string, nome: string) =>
             salvarLimites(
                 { ...limitesSalvos(orcamento), [sigla]: undefined },
-                `Limite de ${nome} removido.`,
-                null,
+                { aviso: `Limite de ${nome} removido.` },
             ),
     };
 }

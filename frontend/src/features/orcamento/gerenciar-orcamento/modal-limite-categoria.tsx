@@ -222,11 +222,7 @@ function FormLimite({
         <Form {...form}>
             <form
                 onSubmit={form.handleSubmit((data) =>
-                    salvarLimiteCategoria(
-                        categoria.sigla,
-                        categoria.nome,
-                        data.limite,
-                    ),
+                    salvarLimiteCategoria(categoria.sigla, data.limite),
                 )}
                 className="flex flex-col gap-5"
             >
