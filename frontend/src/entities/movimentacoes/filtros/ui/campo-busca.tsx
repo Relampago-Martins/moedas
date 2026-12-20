@@ -28,7 +28,7 @@ export function CampoBusca() {
     useEffect(() => () => setValor(null), [setValor]);
 
     return (
-        <div className="relative w-full sm:flex-1">
+        <div className="relative min-w-0 flex-1">
             <i className="ph ph-magnifying-glass pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-lg text-muted-foreground" />
             <Input
                 type="text"

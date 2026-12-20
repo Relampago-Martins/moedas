@@ -6,8 +6,8 @@ import { Categoria } from '@/types/models/categoria';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
 
 const SECOES: { tipo: Categoria['tipo']; titulo: string }[] = [
-    { tipo: 'D', titulo: 'Despesas' },
-    { tipo: 'R', titulo: 'Receitas' },
+    { tipo: 'D', titulo: 'Categorias de despesa' },
+    { tipo: 'R', titulo: 'Categorias de receita' },
 ];
 
 /** Categorias em seções, cada uma liga e desliga na hora. */

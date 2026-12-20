@@ -14,13 +14,14 @@ import { forwardRef, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
 import { ListaCategoriasFiltro } from './lista-categorias-filtro';
+import { SeletorVisao } from './seletor-visao';
 
-/** Multi-select de categorias: popover no desktop, drawer no celular. */
-export function FiltroCategorias() {
+/** Tipo e categorias num só lugar: popover no desktop, drawer no celular. */
+export function FiltroMovimentacoes() {
     const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
     const [aberto, setAberto] = useState(false);
-    const { filtros, limparCategorias } = useFiltrosMovimentacoes();
-    const total = filtros.categorias.length;
+    const { filtros, limparPainel } = useFiltrosMovimentacoes();
+    const total = filtros.categorias.length + (filtros.tipo ? 1 : 0);
 
     if (isMobile) {
         return (
@@ -30,19 +31,19 @@ export function FiltroCategorias() {
                 </DrawerTrigger>
                 <DrawerContent className="bg-popover">
                     <DrawerHeader className="flex items-center justify-between">
-                        <DrawerTitle>Filtrar por categoria</DrawerTitle>
+                        <DrawerTitle>Filtrar</DrawerTitle>
                         {total > 0 && (
                             <Button
                                 variant="link"
                                 size="auto"
-                                onClick={limparCategorias}
+                                onClick={limparPainel}
                             >
                                 Limpar
                             </Button>
                         )}
                     </DrawerHeader>
-                    <div className="max-h-[55vh] overflow-y-auto px-4">
-                        <ListaCategoriasFiltro />
+                    <div className="max-h-[60vh] overflow-y-auto px-4">
+                        <ConteudoFiltro />
                     </div>
                     <DrawerFooter>
                         <Button onClick={() => setAberto(false)}>Pronto</Button>
@@ -59,25 +60,38 @@ export function FiltroCategorias() {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-80 p-2">
                 <div className="flex items-center justify-between px-2 pb-2">
-                    <span className="text-sm font-medium">
-                        Filtrar por categoria
-                    </span>
+                    <span className="text-sm font-medium">Filtrar</span>
                     {total > 0 && (
                         <Button
                             variant="link"
                             size="auto"
                             className="text-sm"
-                            onClick={limparCategorias}
+                            onClick={limparPainel}
                         >
                             Limpar
                         </Button>
                     )}
                 </div>
-                <div className="max-h-96 overflow-y-auto">
-                    <ListaCategoriasFiltro />
+                <div className="max-h-[28rem] overflow-y-auto">
+                    <ConteudoFiltro />
                 </div>
             </PopoverContent>
         </Popover>
+    );
+}
+
+/** Primeiro o tipo, que decide quais categorias aparecem embaixo. */
+function ConteudoFiltro() {
+    return (
+        <div className="flex flex-col gap-5">
+            <section className="flex flex-col gap-2">
+                <h3 className="px-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    Tipo
+                </h3>
+                <SeletorVisao />
+            </section>
+            <ListaCategoriasFiltro />
+        </div>
     );
 }
 

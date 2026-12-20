@@ -62,7 +62,8 @@ export function useFiltrosMovimentacoes() {
         setBusca: (busca: string) => aplicar({ busca }),
         alternarTipo,
         alternarCategoria,
-        limparCategorias: () => aplicar({ categorias: [] }),
+        /** Limpa o que fica dentro do filtro (tipo e categorias), sem mexer na busca. */
+        limparPainel: () => aplicar({ tipo: null, categorias: [] }),
         limpar,
     };
 }

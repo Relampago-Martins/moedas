@@ -1,17 +1,15 @@
 'use client';
 import { CampoBusca } from './campo-busca';
 import { ChipsFiltros } from './chips-filtros';
-import { FiltroCategorias } from './filtro-categorias';
-import { SeletorVisao } from './seletor-visao';
+import { FiltroMovimentacoes } from './filtro-movimentacoes';
 
-/** Busca, visão e categorias, entre os totais e a lista. */
+/** Busca e botão de filtro na mesma linha, entre os totais e a lista. */
 export function BarraFiltros() {
     return (
         <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+            <div className="flex items-center gap-2">
                 <CampoBusca />
-                <SeletorVisao />
-                <FiltroCategorias />
+                <FiltroMovimentacoes />
             </div>
             <ChipsFiltros />
         </div>
