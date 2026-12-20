@@ -102,13 +102,13 @@ const BotaoFiltrar = forwardRef<
     <Button
         ref={ref}
         variant="outline"
-        className={cn('h-10 gap-2 bg-card px-3 sm:px-4', className)}
+        className={cn('relative h-10 gap-2 bg-card px-3 sm:px-4', className)}
         {...props}
     >
         <i className="ph ph-funnel text-lg" />
         <span className="sr-only sm:not-sr-only">Filtrar</span>
         {total > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground">
+            <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs text-primary-foreground ring-2 ring-background">
                 {total}
             </span>
         )}

@@ -30,7 +30,7 @@ export default function Page() {
                 <div className="flex w-full flex-col gap-4">
                     <MovimentacaoProvider>
                         <Suspense>
-                            <div className="scroll-horizontal flex max-w-full gap-3 sm:gap-6">
+                            <div className="grid grid-cols-2 gap-3 sm:gap-6">
                                 <CardTotal tipo="D" />
                                 <CardTotal tipo="R" />
                             </div>
