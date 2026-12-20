@@ -1,5 +1,6 @@
 import typing
 
+from django.db.models import QuerySet
 from django.utils.timezone import datetime
 from django_filters import rest_framework as filters
 
@@ -66,6 +67,11 @@ class MovimentacaoFilter(filters.FilterSet):
         field_name="categoria",
         queryset=moedas_models.Categoria.objects.all(),
     )
+    categorias = filters.CharFilter(
+        method="filter_categorias",
+        label="Categorias (siglas separadas por vírgula)",
+    )
+    busca = filters.CharFilter(method="filter_busca", label="Busca na descrição")
 
     ordem = filters.OrderingFilter(
         fields=(
@@ -80,8 +86,14 @@ class MovimentacaoFilter(filters.FilterSet):
         field_name="data",
     )
 
-    def filter_pesquisa(self, queryset, name, value):
-        return queryset.filter(descricao__icontains=value)
+    def filter_busca(self, queryset: QuerySet, name: str, value: str) -> QuerySet:  # noqa: ARG002
+        """Busca na descrição sem diferenciar maiúsculas nem acentos."""
+        return queryset.filter(descricao__tcontains=value.strip())
+
+    def filter_categorias(self, queryset: QuerySet, name: str, value: str) -> QuerySet:  # noqa: ARG002
+        """Filtra por uma ou mais categorias, ex.: ``LAZ,REST``."""
+        siglas = [sigla.strip() for sigla in value.split(",") if sigla.strip()]
+        return queryset.filter(categoria__in=siglas) if siglas else queryset
 
     def filter_periodo(self, queryset, name, value):
         return queryset.filter(data__range=(value.start, value.stop))
