@@ -9,7 +9,7 @@ import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 export function CardDespesas() {
     const { movimentacoes } = useMovimentacaoContext();
     const abrir = useModalNovoStore((state) => state.abrir);
-    const { ativo, apagado, filtrado, alternar, onKeyDown } = useCardTipo('D');
+    const { ativo, filtrado, alternar, onKeyDown } = useCardTipo('D');
     const openNovaDespesa = () =>
         // Modal simples: aqui o morph do botão pequeno não acrescenta nada.
         abrir(null, { name: 'gasto', level: 1 });
@@ -37,10 +37,7 @@ export function CardDespesas() {
                 onClick={alternar}
                 onKeyDown={onKeyDown}
                 className={cn(
-                    'relative w-full cursor-pointer overflow-hidden rounded-md border bg-card pt-8 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
-                    ativo &&
-                        'ring-2 ring-destructive-foreground ring-offset-2 ring-offset-background',
-                    apagado && 'opacity-50',
+                    'relative w-full cursor-pointer overflow-hidden rounded-md border bg-card pt-8 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
                 )}
             >
                 <div className="absolute inset-0 z-1 px-2 py-1">

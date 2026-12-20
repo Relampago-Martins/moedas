@@ -8,7 +8,6 @@ export function useCardTipo(tipo: TipoFiltro) {
     const alternar = () => alternarTipo(tipo);
     return {
         ativo: filtros.tipo === tipo,
-        apagado: filtros.tipo !== null && filtros.tipo !== tipo,
         filtrado,
         alternar,
         onKeyDown: (e: React.KeyboardEvent) => {
