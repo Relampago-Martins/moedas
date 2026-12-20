@@ -32,7 +32,7 @@ const ESTILO = {
 export function CardTotal({ tipo }: { tipo: TipoFiltro }) {
     const { movimentacoes } = useMovimentacaoContext();
     const abrir = useModalNovoStore((state) => state.abrir);
-    const { ativo, filtrado, alternar, onKeyDown } = useCardTipo(tipo);
+    const { ativo, alternar, onKeyDown } = useCardTipo(tipo);
     const { titulo, novo, Icone, stroke, fill, faixa } = ESTILO[tipo];
 
     const doTipo = movimentacoes.filter((m) => m.tipo === tipo);
@@ -54,14 +54,6 @@ export function CardTotal({ tipo }: { tipo: TipoFiltro }) {
                     <div className="flex w-full items-center gap-1">
                         <Icone className="h-5 w-5" />
                         <h4 className="text-base">{titulo}</h4>
-                        {filtrado && (
-                            <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-                                <i className="ph ph-funnel" />
-                                <span className="hidden sm:inline">
-                                    Filtrado
-                                </span>
-                            </span>
-                        )}
                     </div>
                 </div>
                 <ResponsiveContainer width="100%" height={30}>
