@@ -1,33 +1,25 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
 import { Checkbox } from '@/shared/ui/checkbox';
-import { TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
-import { TradeUpIcon } from '@/shared/ui/huge-icons/receita';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Categoria } from '@/types/models/categoria';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
+import { IndicadorTipo } from './indicador-tipo';
 
-const INDICADOR_TIPO = {
-    D: {
-        Icone: TradeDownIcon,
-        label: 'Despesa',
-        className: 'bg-destructive text-destructive-foreground',
-    },
-    R: {
-        Icone: TradeUpIcon,
-        label: 'Receita',
-        className: 'bg-success text-success-foreground',
-    },
-} as const;
+/** Todas as categorias numa lista só: primeiro as de despesa, depois as de receita. */
+const ORDEM_TIPO: Record<Categoria['tipo'], number> = { D: 0, R: 1 };
 
-/** Todas as categorias numa lista só, com o tipo indicado ao lado do ícone. */
 export function ListaCategoriasFiltro() {
     const { filtros, categorias, alternarCategoria } =
         useFiltrosMovimentacoes();
     // A visão (Tipo) continua mandando: em "Despesas" não aparecem as de receita.
     const visiveis = categorias
         .filter((c) => !filtros.tipo || c.tipo === filtros.tipo)
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        .sort(
+            (a, b) =>
+                ORDEM_TIPO[a.tipo] - ORDEM_TIPO[b.tipo] ||
+                a.nome.localeCompare(b.nome, 'pt-BR'),
+        );
 
     if (categorias.length === 0) {
         return (
@@ -65,7 +57,6 @@ function ItemCategoria({
     marcada: boolean;
     onAlternar: () => void;
 }) {
-    const tipo = INDICADOR_TIPO[categoria.tipo];
     return (
         <label
             className={cn(
@@ -73,6 +64,7 @@ function ItemCategoria({
                 marcada && 'bg-accent',
             )}
         >
+            <IndicadorTipo tipo={categoria.tipo} />
             <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
                 style={{
@@ -81,16 +73,6 @@ function ItemCategoria({
                 }}
             >
                 <i className={`ph flex ${categoria.icone} text-lg`} />
-            </span>
-            <span
-                title={tipo.label}
-                aria-label={tipo.label}
-                className={cn(
-                    'flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
-                    tipo.className,
-                )}
-            >
-                <tipo.Icone className="h-3.5 w-3.5" />
             </span>
             <span className="ml-1 flex-1 text-sm">{categoria.nome}</span>
             <Checkbox

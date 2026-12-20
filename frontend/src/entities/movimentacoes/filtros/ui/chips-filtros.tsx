@@ -1,6 +1,8 @@
 'use client';
 import { useBuscaStore } from '../lib/busca-store';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
+import { IndicadorTipo } from './indicador-tipo';
+import { Categoria } from '@/types/models/categoria';
 
 /** Filtros ativos como chips removíveis, acima da lista. */
 export function ChipsFiltros() {
@@ -16,7 +18,7 @@ export function ChipsFiltros() {
     const setValorBusca = useBuscaStore((state) => state.setValor);
     if (!filtrado) return null;
 
-    const nomePorSigla = new Map(categorias.map((c) => [c.sigla, c.nome]));
+    const porSigla = new Map(categorias.map((c) => [c.sigla, c]));
     const chips = [
         filtros.tipo && {
             chave: 'tipo',
@@ -33,18 +35,20 @@ export function ChipsFiltros() {
         },
         ...filtros.categorias.map((sigla) => ({
             chave: sigla,
-            label: nomePorSigla.get(sigla) ?? sigla,
+            label: porSigla.get(sigla)?.nome ?? sigla,
+            tipo: porSigla.get(sigla)?.tipo,
             remover: () => alternarCategoria(sigla),
         })),
     ].filter(Boolean) as {
         chave: string;
         label: string;
+        tipo?: Categoria['tipo'];
         remover: () => void;
     }[];
 
     return (
         <div className="flex flex-wrap items-center gap-2">
-            {chips.map(({ chave, label, remover }) => (
+            {chips.map(({ chave, label, tipo, remover }) => (
                 <button
                     key={chave}
                     type="button"
@@ -52,6 +56,7 @@ export function ChipsFiltros() {
                     aria-label={`Remover filtro ${label}`}
                     className="flex h-8 items-center gap-1.5 rounded-full border bg-card pr-2 pl-3 text-sm transition-colors hover:bg-accent"
                 >
+                    {tipo && <IndicadorTipo tipo={tipo} variante="simples" />}
                     {label}
                     <i className="ph ph-x text-muted-foreground" />
                 </button>
