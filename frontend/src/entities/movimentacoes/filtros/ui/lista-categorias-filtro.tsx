@@ -6,7 +6,6 @@ import { Categoria } from '@/types/models/categoria';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
 import { IndicadorTipo } from './indicador-tipo';
 
-/** Todas as categorias numa lista só: primeiro as de despesa, depois as de receita. */
 const COR_TIPO: Record<Categoria['tipo'], string> = {
     D: 'bg-destructive text-destructive-foreground',
     R: 'bg-success text-success-foreground',
@@ -14,6 +13,7 @@ const COR_TIPO: Record<Categoria['tipo'], string> = {
 
 const ORDEM_TIPO: Record<Categoria['tipo'], number> = { D: 0, R: 1 };
 
+/** Todas as categorias numa lista só: primeiro as de despesa, depois as de receita. */
 export function ListaCategoriasFiltro() {
     const { filtros, categorias, alternarCategoria } =
         useFiltrosMovimentacoes();
@@ -43,7 +43,7 @@ export function ListaCategoriasFiltro() {
             </h3>
             {visiveis.map((categoria) => (
                 <ItemCategoria
-                    key={`${categoria.tipo}-${categoria.sigla}`}
+                    key={categoria.sigla}
                     categoria={categoria}
                     marcada={filtros.categorias.includes(categoria.sigla)}
                     onAlternar={() => alternarCategoria(categoria.sigla)}
