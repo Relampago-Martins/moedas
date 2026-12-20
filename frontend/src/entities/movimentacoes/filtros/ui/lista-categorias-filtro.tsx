@@ -1,5 +1,6 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
+import { Checkbox } from '@/shared/ui/checkbox';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { Categoria } from '@/types/models/categoria';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
@@ -41,16 +42,10 @@ export function ListaCategoriasFiltro() {
                                 categoria.sigla,
                             );
                             return (
-                                <button
+                                <label
                                     key={categoria.sigla}
-                                    type="button"
-                                    role="checkbox"
-                                    aria-checked={marcada}
-                                    onClick={() =>
-                                        alternarCategoria(categoria.sigla)
-                                    }
                                     className={cn(
-                                        'flex min-h-11 items-center gap-3 rounded-md px-2 text-left transition-colors hover:bg-accent',
+                                        'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 transition-colors hover:bg-accent',
                                         marcada && 'bg-accent',
                                     )}
                                 >
@@ -70,18 +65,14 @@ export function ListaCategoriasFiltro() {
                                     <span className="flex-1 text-sm">
                                         {categoria.nome}
                                     </span>
-                                    <span
-                                        className={cn(
-                                            'flex h-5 w-5 items-center justify-center rounded border',
-                                            marcada &&
-                                                'border-primary bg-primary text-primary-foreground',
-                                        )}
-                                    >
-                                        {marcada && (
-                                            <i className="ph-bold ph-check text-xs" />
-                                        )}
-                                    </span>
-                                </button>
+                                    <Checkbox
+                                        checked={marcada}
+                                        onCheckedChange={() =>
+                                            alternarCategoria(categoria.sigla)
+                                        }
+                                        className="size-5"
+                                    />
+                                </label>
                             );
                         })}
                 </section>
