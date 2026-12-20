@@ -5,13 +5,17 @@ import { ModalNovoOrigin } from '@/features/modal-novo/ui/modal-novo-origin';
 import { getMovimentacoes } from '@/shared/api/endpoints/movimentacao-cli';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { useQuery } from '@tanstack/react-query';
+import { cn } from '@/shared/lib/utils';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import {
     getItemMovimentacaoOrigemId,
     ItemMovimentacao,
 } from '../../item-movimentacao/ui';
 import { ItemMovimentacaoSkeleton } from '../../item-movimentacao/ui/item-movimentacao-skeleton';
+import { useDigitandoBusca } from '../../filtros/ui/campo-busca';
+import { lerFiltros } from '../../filtros/lib/filtros';
+import { useFiltrosMovimentacoes } from '../../filtros/lib/use-filtros-movimentacoes';
 import { cleanDate, separarPorDatas } from '../lib';
 
 export function ListaMovimentacoes() {
@@ -23,14 +27,24 @@ export function ListaMovimentacoes() {
         setMovimentacoes,
     } = useMovimentacaoContext();
 
+    const digitando = useDigitandoBusca();
+    const { filtrado, limpar } = useFiltrosMovimentacoes();
+
     const {
         data: movimentacoes,
         isLoading,
         isError,
+        isPlaceholderData,
     } = useQuery({
         queryKey: ['movimentacoes', searchParams.toString()],
+        // Mantém os totais na tela enquanto a nova busca chega.
+        placeholderData: keepPreviousData,
         queryFn: async () => {
+            const { busca, categorias, tipo } = lerFiltros(searchParams);
             return getMovimentacoes({
+                busca,
+                categorias,
+                tipo: tipo ?? undefined,
                 periodo: {
                     periodo_after: searchParams.get('periodo_after') || '',
                     periodo_before: searchParams.get('periodo_before') || '',
@@ -42,10 +56,19 @@ export function ListaMovimentacoes() {
         },
     });
 
-    const movimentacoesPorDatas = separarPorDatas(movimentacoes || []);
+    const buscando = isLoading || isPlaceholderData;
+    const movimentacoesPorDatas = buscando
+        ? []
+        : separarPorDatas(movimentacoes || []);
 
     return (
-        <ul className="flex flex-col gap-2">
+        <ul
+            aria-busy={buscando}
+            className={cn(
+                'flex flex-col gap-2 transition-opacity duration-200',
+                digitando && 'opacity-40',
+            )}
+        >
             {movimentacoesPorDatas.map((movimentacoesPorData) => (
                 <div
                     className="flex max-w-full flex-col gap-2"
@@ -80,7 +103,18 @@ export function ListaMovimentacoes() {
                     })}
                 </div>
             ))}
-            {movimentacoes?.length === 0 && (
+            {!buscando && movimentacoes?.length === 0 && filtrado && (
+                <p className="flex h-60 max-w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed text-muted-foreground">
+                    <i className="ph-thin ph-magnifying-glass text-6xl"></i>
+                    <span className="text-base font-medium">
+                        Nenhuma movimentação com esses filtros
+                    </span>
+                    <Button type="button" variant={'link'} onClick={limpar}>
+                        Limpar filtros
+                    </Button>
+                </p>
+            )}
+            {!buscando && movimentacoes?.length === 0 && !filtrado && (
                 <p className="flex h-100 max-w-full flex-col items-center justify-center gap-0 rounded-md border border-dashed text-muted-foreground">
                     <i className="ph-thin ph-receipt-x text-7xl"></i>
                     <span className="text-base font-medium">
@@ -97,7 +131,7 @@ export function ListaMovimentacoes() {
                     </Button>
                 </p>
             )}
-            {isLoading &&
+            {buscando &&
                 [1, 2].map((_, index) => (
                     <div
                         className="flex h-full max-w-full flex-col gap-2"
