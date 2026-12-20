@@ -1,13 +1,15 @@
 'use client';
 import { useMovimentacaoContext } from '@/entities/modal-movimentacao/lib/use-movimentacao-context';
 import { useModalNovoStore } from '@/features/modal-novo/lib/modal-novo-store';
-import { numberToCurrency } from '@/shared/lib/utils';
+import { cn, numberToCurrency } from '@/shared/lib/utils';
+import { useCardTipo } from '../../filtros/lib/use-card-tipo';
 import { TradeUpIcon } from '@/shared/ui/huge-icons/receita';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 
 export function CardReceitas() {
     const { movimentacoes } = useMovimentacaoContext();
     const abrir = useModalNovoStore((state) => state.abrir);
+    const { ativo, apagado, filtrado, alternar, onKeyDown } = useCardTipo('R');
     const openNovaReceita = () =>
         // Modal simples: aqui o morph do botão pequeno não acrescenta nada.
         abrir(null, { name: 'receita', level: 1 });
@@ -26,11 +28,30 @@ export function CardReceitas() {
     }));
     return (
         <div className="flex w-full min-w-[200px] flex-col">
-            <div className="relative w-full overflow-hidden rounded-md border bg-card pt-8">
+            <div
+                role="button"
+                tabIndex={0}
+                aria-pressed={ativo}
+                aria-label="Ver só receitas"
+                onClick={alternar}
+                onKeyDown={onKeyDown}
+                className={cn(
+                    'relative w-full cursor-pointer overflow-hidden rounded-md border bg-card pt-8 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                    ativo &&
+                        'ring-2 ring-success-foreground ring-offset-2 ring-offset-background',
+                    apagado && 'opacity-50',
+                )}
+            >
                 <div className="absolute inset-0 z-1 px-2 py-1">
-                    <div className="flex items-center gap-1">
+                    <div className="flex w-full items-center gap-1">
                         <TradeUpIcon className="h-5 w-5" />
                         <h4 className="text-base">Receitas</h4>
+                        {filtrado && (
+                            <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+                                <i className="ph ph-funnel" />
+                                Filtrado
+                            </span>
+                        )}
                     </div>
                 </div>
                 {/* remove init animation */}

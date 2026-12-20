@@ -3,6 +3,7 @@ import { MovimentacaoProvider } from '@/entities/modal-movimentacao/ui/movimenta
 import { CardDespesas } from '@/entities/movimentacoes/card-despesas/ui';
 import { CardReceitas } from '@/entities/movimentacoes/card-receitas/ui';
 import { Filtros } from '@/entities/movimentacoes/filtros/ui';
+import { BarraFiltros } from '@/entities/movimentacoes/filtros/ui/barra-filtros';
 import { ListaMovimentacoes } from '@/entities/movimentacoes/lista-movimentacoes/ui';
 import { Card } from '@/shared/ui/card';
 import { Suspense } from 'react';
@@ -25,11 +26,12 @@ export default function Page() {
             <div className="mt-4 flex flex-wrap gap-4 sm:flex-nowrap">
                 <div className="flex w-full flex-col gap-4">
                     <MovimentacaoProvider>
-                        <div className="scroll-horizontal flex max-w-full gap-6">
-                            <CardDespesas />
-                            <CardReceitas />
-                        </div>
                         <Suspense>
+                            <div className="scroll-horizontal flex max-w-full gap-6">
+                                <CardDespesas />
+                                <CardReceitas />
+                            </div>
+                            <BarraFiltros />
                             <ListaMovimentacoes />
                         </Suspense>
                         <ModalMovimentacao />
