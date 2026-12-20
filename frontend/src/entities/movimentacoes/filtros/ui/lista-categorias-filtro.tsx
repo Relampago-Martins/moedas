@@ -7,6 +7,11 @@ import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
 import { IndicadorTipo } from './indicador-tipo';
 
 /** Todas as categorias numa lista só: primeiro as de despesa, depois as de receita. */
+const COR_TIPO: Record<Categoria['tipo'], string> = {
+    D: 'bg-destructive text-destructive-foreground',
+    R: 'bg-success text-success-foreground',
+};
+
 const ORDEM_TIPO: Record<Categoria['tipo'], number> = { D: 0, R: 1 };
 
 export function ListaCategoriasFiltro() {
@@ -65,12 +70,12 @@ function ItemCategoria({
             )}
         >
             <IndicadorTipo tipo={categoria.tipo} />
+            {/* Cor do tipo, não da categoria: Saúde é gasto, então fica vermelha. */}
             <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                style={{
-                    backgroundColor: categoria.cor.fundo_com_opacidade,
-                    color: categoria.cor.principal,
-                }}
+                className={cn(
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                    COR_TIPO[categoria.tipo],
+                )}
             >
                 <i className={`ph flex ${categoria.icone} text-lg`} />
             </span>
