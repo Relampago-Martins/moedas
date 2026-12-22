@@ -9,7 +9,7 @@ import {
     descreverPeriodo,
     getPresets,
     mesInteiro,
-    nomeDoMes,
+    nomeDoMesCapitalizado,
     Periodo,
     periodosIguais,
 } from '../lib/periodo';
@@ -114,7 +114,7 @@ function CabecalhoMes({ displayMonth, displayIndex = 0 }: CaptionProps) {
     const selecionarMes = useContext(SelecionarMesContext);
     const primeiro = displayIndex === 0;
     const ultimo = displayIndex === displayMonths.length - 1;
-    const nome = `${nomeDoMes(displayMonth)} de ${displayMonth.getFullYear()}`;
+    const nome = `${nomeDoMesCapitalizado(displayMonth)} de ${displayMonth.getFullYear()}`;
 
     return (
         <div className="flex h-9 items-center justify-between">

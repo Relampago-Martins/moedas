@@ -6,6 +6,7 @@ import { TradeUpIcon } from '@/shared/ui/huge-icons/receita';
 import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { TipoFiltro } from '../../filtros/lib/filtros';
 import { useCardTipo } from '../../filtros/lib/use-card-tipo';
+import { pontosDoGrafico } from '../lib/pontos-do-grafico';
 import { useResumoMovimentacoes } from '../lib/use-resumo-movimentacoes';
 
 const ESTILO = {
@@ -29,14 +30,13 @@ const ESTILO = {
 
 /** Total do período de despesas ou receitas, com o atalho para criar uma embaixo. */
 export function CardTotal({ tipo }: { tipo: TipoFiltro }) {
-    const { data: resumo } = useResumoMovimentacoes();
+    const { data: resumo, isError } = useResumoMovimentacoes();
     const abrir = useModalNovoStore((state) => state.abrir);
     const { ativo, alternar, onKeyDown } = useCardTipo(tipo);
     const { titulo, novo, Icone, stroke, fill, faixa } = ESTILO[tipo];
 
     const { total, por_dia } = resumo?.[tipo] ?? { total: 0, por_dia: [] };
-    // Com um ponto só a área não aparece: repete para virar uma linha reta.
-    const serie = por_dia.length === 1 ? [por_dia[0], por_dia[0]] : por_dia;
+    const serie = pontosDoGrafico(por_dia);
 
     return (
         <div className="flex min-w-0 flex-col">
@@ -78,10 +78,21 @@ export function CardTotal({ tipo }: { tipo: TipoFiltro }) {
                         faixa,
                     )}
                 >
-                    <span className="mt-1 mr-1 text-sm sm:text-base">R$</span>
-                    <span className="z-1 truncate text-xl font-medium sm:text-2xl">
-                        {numberToCurrency(total).replace('R$', '').trim()}
-                    </span>
+                    {isError ? (
+                        // Um R$ 0,00 aqui pareceria um total de verdade.
+                        <span className="z-1 py-1 text-sm">Erro ao somar</span>
+                    ) : (
+                        <>
+                            <span className="mt-1 mr-1 text-sm sm:text-base">
+                                R$
+                            </span>
+                            <span className="z-1 truncate text-xl font-medium sm:text-2xl">
+                                {numberToCurrency(total)
+                                    .replace('R$', '')
+                                    .trim()}
+                            </span>
+                        </>
+                    )}
                 </div>
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white mask-[radial-gradient(ellipse_at_center,transparent_40%,black)] dark:bg-black"></div>
             </div>

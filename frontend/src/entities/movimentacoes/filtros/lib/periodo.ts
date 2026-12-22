@@ -16,11 +16,10 @@ import {
     startOfYear,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { LeitorParams } from './filtros';
 
 /** Intervalo de dias, com o início e o fim incluídos. */
 export type Periodo = { inicio: Date; fim: Date };
-
-type LeitorParams = { get: (nome: string) => string | null };
 
 const FORMATO_ISO = 'yyyy-MM-dd';
 
@@ -29,7 +28,7 @@ export const mesInteiro = (data: Date): Periodo => ({
     fim: startOfDay(endOfMonth(data)),
 });
 
-export const parseDia = (valor: string | null): Date | null => {
+const parseDia = (valor: string | null): Date | null => {
     const data = parse(valor ?? '', FORMATO_ISO, new Date(0));
     return isValid(data) ? data : null;
 };
@@ -110,13 +109,13 @@ export function descreverPeriodo({ inicio, fim }: Periodo): {
         };
     }
     if (isMesesInteiros({ inicio, fim })) {
-        return { titulo: nomeDoMes(inicio), ano };
+        return { titulo: nomeDoMesCapitalizado(inicio), ano };
     }
     return { titulo: `${dia(inicio)} a ${diaPorExtenso(fim)}`, ano };
 }
 
 /** ex: 'Dezembro' */
-export function nomeDoMes(data: Date): string {
+export function nomeDoMesCapitalizado(data: Date): string {
     const nome = format(data, 'LLLL', { locale: ptBR });
     return nome.charAt(0).toUpperCase() + nome.slice(1);
 }
