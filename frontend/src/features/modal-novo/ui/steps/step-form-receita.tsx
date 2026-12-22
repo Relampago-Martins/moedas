@@ -1,6 +1,7 @@
 'use client';
 import { FormReceita } from '@/entities/movimentacoes/forms/form-receita';
 import { StepObject } from '@/entities/stepper/lib/types';
+import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { receita } from '@/shared/lib/forms';
 import { ReceitaSchema } from '@/types/models/receita';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,19 +40,8 @@ export function StepFormReceita({
             form.setValue('categoria', categoria);
         });
         events.subscribe('onSelectContaBancaria', (contaBancaria) => {
-            const conta = contaBancaria
-                ? {
-                      ...contaBancaria,
-                      banco: {
-                          ...contaBancaria.banco,
-                          foto: contaBancaria.banco.foto || '',
-                      },
-                      saldo: Number(contaBancaria.saldo),
-                  }
-                : undefined;
-            if (conta) {
-                form.setValue('contaBancaria', conta);
-            }
+            const conta = toContaBancariaForm(contaBancaria);
+            if (conta) form.setValue('contaBancaria', conta);
         });
     }, []);
 

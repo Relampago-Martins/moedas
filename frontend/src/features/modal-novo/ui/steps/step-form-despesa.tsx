@@ -1,6 +1,7 @@
 'use client';
 import { FormDespesa } from '@/entities/movimentacoes/forms/form-despesa';
 import { StepObject } from '@/entities/stepper/lib/types';
+import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { despesa } from '@/shared/lib/forms';
 import { DespesaSchema } from '@/types/models/despesa';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -43,17 +44,8 @@ export function StepFormDespesa({
             form.setValue('data', date.toISOString().split('T')[0]);
         });
         events.subscribe('onSelectContaBancaria', (contaBancaria) => {
-            if (contaBancaria) {
-                const conta = {
-                    ...contaBancaria,
-                    banco: {
-                        ...contaBancaria.banco,
-                        foto: contaBancaria.banco.foto || '',
-                    },
-                    saldo: Number(contaBancaria.saldo),
-                };
-                form.setValue('contaBancaria', conta);
-            }
+            const conta = toContaBancariaForm(contaBancaria);
+            if (conta) form.setValue('contaBancaria', conta);
         });
     }, []);
 

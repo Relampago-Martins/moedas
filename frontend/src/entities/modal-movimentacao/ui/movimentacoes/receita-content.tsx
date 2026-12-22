@@ -1,5 +1,6 @@
 'use client';
 import { Stepper, StepperContent } from '@/entities/stepper/ui/stepper';
+import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { StepFormReceita } from '@/features/modal-novo/ui/steps/step-form-receita';
 import { StepListaCategorias } from '@/features/modal-novo/ui/steps/step-lista-categorias';
 import { StepSelectContaBancaria } from '@/features/modal-novo/ui/steps/step-select-conta-bancaria';
@@ -34,6 +35,9 @@ export function ReceitaContent({ id }: ReceitaContentProps) {
                 formValues={
                     {
                         ...receita,
+                        contaBancaria: toContaBancariaForm(
+                            receita?.conta_bancaria,
+                        ),
                         valor: Number(receita?.valor),
                     } as ReceitaSchema
                 }
