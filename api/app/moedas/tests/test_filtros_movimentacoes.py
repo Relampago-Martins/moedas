@@ -48,7 +48,7 @@ class FiltrosMovimentacoesTests(APITestCase):
         """Descrições retornadas pela lista com os filtros dados."""
         resp = self.client.get(URL, {**DEZEMBRO, **params})
         self.assertEqual(resp.status_code, 200)
-        return {item["descricao"] for item in resp.data}
+        return {item["descricao"] for item in resp.data["results"]}
 
     def test_busca_ignora_acento_e_maiuscula(self) -> None:
         """'cafe' acha 'Café' e 'CAFETERIA'."""
