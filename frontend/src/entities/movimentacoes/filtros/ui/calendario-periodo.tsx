@@ -1,15 +1,13 @@
 'use client';
-import { cn } from '@/shared/lib/utils';
+import { cn, formatMesAno } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
-import { ptBR } from 'date-fns/locale';
 import { createContext, useContext, useState } from 'react';
 import { CaptionProps, useNavigation } from 'react-day-picker';
 import {
     descreverPeriodo,
     getPresets,
     mesInteiro,
-    nomeDoMesCapitalizado,
     Periodo,
     periodosIguais,
 } from '../lib/periodo';
@@ -77,7 +75,6 @@ export function CalendarioPeriodo({
                 >
                     <Calendar
                         mode="range"
-                        locale={ptBR}
                         className="p-0"
                         defaultMonth={periodo.inicio}
                         numberOfMonths={meses}
@@ -114,7 +111,7 @@ function CabecalhoMes({ displayMonth, displayIndex = 0 }: CaptionProps) {
     const selecionarMes = useContext(SelecionarMesContext);
     const primeiro = displayIndex === 0;
     const ultimo = displayIndex === displayMonths.length - 1;
-    const nome = `${nomeDoMesCapitalizado(displayMonth)} de ${displayMonth.getFullYear()}`;
+    const nome = formatMesAno(displayMonth);
 
     return (
         <div className="flex h-9 items-center justify-between">

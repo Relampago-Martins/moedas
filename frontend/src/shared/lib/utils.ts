@@ -1,5 +1,5 @@
 import { clsx, type ClassValue } from 'clsx';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { twMerge } from 'tailwind-merge';
 
@@ -57,6 +57,17 @@ export const formatDateToTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     return formatDistanceToNow(date, { addSuffix: true, locale: ptBR });
 };
+
+/** ex: 'Dezembro' */
+export function nomeDoMesCapitalizado(data: Date): string {
+    const nome = format(data, 'LLLL', { locale: ptBR });
+    return nome.charAt(0).toUpperCase() + nome.slice(1);
+}
+
+/** ex: 'Dezembro de 2026' */
+export function formatMesAno(data: Date): string {
+    return `${nomeDoMesCapitalizado(data)} de ${data.getFullYear()}`;
+}
 
 /**
  * Converte um objeto em uma URLSearchParams.

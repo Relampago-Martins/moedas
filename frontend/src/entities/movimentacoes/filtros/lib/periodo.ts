@@ -1,3 +1,4 @@
+import { nomeDoMesCapitalizado } from '@/shared/lib/utils';
 import {
     addDays,
     addMonths,
@@ -112,12 +113,6 @@ export function descreverPeriodo({ inicio, fim }: Periodo): {
         return { titulo: nomeDoMesCapitalizado(inicio), ano };
     }
     return { titulo: `${dia(inicio)} a ${diaPorExtenso(fim)}`, ano };
-}
-
-/** ex: 'Dezembro' */
-export function nomeDoMesCapitalizado(data: Date): string {
-    const nome = format(data, 'LLLL', { locale: ptBR });
-    return nome.charAt(0).toUpperCase() + nome.slice(1);
 }
 
 function isMesesInteiros({ inicio, fim }: Periodo): boolean {
