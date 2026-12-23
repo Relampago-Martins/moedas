@@ -3,7 +3,7 @@
 // componente do app que ainda não existe.
 import { cn } from '@/shared/lib/utils';
 
-type Meta = { nome: string; icone: string };
+type Meta = { nome: string; icone: string; submeta?: boolean };
 
 /** `x` e `y` em % do desenho; precisam cair em cima da curva. */
 const METAS: (Meta & {
@@ -25,8 +25,10 @@ const METAS: (Meta & {
         celular: { x: 38, y: 62, abaixo: true },
     },
     {
-        nome: 'Primeiro carro',
-        icone: 'ph-car-profile',
+        // Um passo da meta seguinte: mostra que uma meta tem etapas.
+        nome: 'Entrada do apartamento',
+        icone: 'ph-key',
+        submeta: true,
         x: 66,
         y: 40,
         atraso: '[animation-delay:800ms]!',
@@ -47,19 +49,26 @@ const PASSADO = 'M0,88 C4,86.4 8,84.2 12,82';
 const FUTURO =
     'C20.67,77.2 29.33,68.8 38,62 C47.33,54.7 56.67,48.4 66,40 C74,32.8 82,22.4 90,16 C93.33,13.3 96.67,11.7 100,10';
 
-function AvisoMeta({ nome, icone }: Meta) {
+/** Aviso no topo de uma pilha de cards: por trás de cada meta há outras etapas. */
+function AvisoMeta({ nome, icone, submeta }: Meta) {
     return (
-        <div className="flex items-center gap-2.5 rounded-xl border bg-card py-2.5 pr-4 pl-2.5 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
-                <i className={`ph ${icone} text-xl`} />
-            </span>
-            <span className="flex flex-col text-left">
-                <span className="flex items-center gap-1 text-xs font-medium text-success-foreground">
-                    Meta alcançada
-                    <i className="ph-bold ph-check" />
+        <div className="relative isolate">
+            <span className="absolute inset-x-5 -bottom-3 -z-20 h-10 rounded-xl border bg-card shadow-sm" />
+            <span className="absolute inset-x-2.5 -bottom-1.5 -z-10 h-10 rounded-xl border bg-card shadow-sm" />
+            <div className="flex items-center gap-2.5 rounded-xl border bg-card py-2.5 pr-4 pl-2.5 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
+                    <i className={`ph ${icone} text-xl`} />
                 </span>
-                <span className="text-sm font-medium sm:text-base">{nome}</span>
-            </span>
+                <span className="flex flex-col text-left">
+                    <span className="flex items-center gap-1 text-xs font-medium text-success-foreground">
+                        {submeta ? 'Submeta alcançada' : 'Meta alcançada'}
+                        <i className="ph-bold ph-check" />
+                    </span>
+                    <span className="text-sm font-medium sm:text-base">
+                        {nome}
+                    </span>
+                </span>
+            </div>
         </div>
     );
 }
@@ -68,8 +77,8 @@ export function LinhaDoFuturo() {
     return (
         <div
             role="img"
-            aria-label="Uma linha sai deste mês e sobe passando por avisos de metas alcançadas, como a reserva de emergência e o primeiro carro."
-            className="absolute inset-0 select-none sm:relative sm:h-80 lg:h-[22rem]"
+            aria-label="Uma linha sai deste mês e sobe passando por avisos de metas alcançadas, como a reserva de emergência e a entrada do apartamento."
+            className="absolute inset-0 select-none sm:relative sm:h-96 lg:h-[22rem]"
         >
             <svg
                 aria-hidden
@@ -110,7 +119,7 @@ export function LinhaDoFuturo() {
                 style={{ left: `${INICIO.x}%`, top: `${INICIO.y}%` }}
             >
                 <span className="absolute size-5 -translate-1/2 rounded-full border-4 border-background bg-secondary" />
-                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap sm:left-0 sm:-translate-x-1/2">
+                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:text-xs sm:left-0 sm:-translate-x-1/2">
                     Este mês
                 </span>
             </div>
@@ -134,15 +143,20 @@ export function LinhaDoFuturo() {
                     }
                 >
                     <span className="absolute top-(--y) left-(--x) size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background" />
+                    {/* O `min` impede o aviso de sair pela esquerda em telas estreitas. */}
                     <div
                         className={cn(
                             'absolute',
                             meta.celular?.abaixo
-                                ? 'top-[calc(var(--y)+0.875rem)] right-4 sm:top-auto sm:right-[calc(100%-var(--x))] sm:bottom-[calc(100%-var(--y)+0.875rem)]'
-                                : 'right-[calc(100%-var(--x))] bottom-[calc(100%-var(--y)+0.875rem)]',
+                                ? 'top-[calc(var(--y)+0.875rem)] right-4 sm:top-auto sm:right-[min(100%-var(--x),100%-18rem)] sm:bottom-[calc(100%-var(--y)+1.5rem)]'
+                                : 'right-[min(100%-var(--x),100%-16.25rem)] bottom-[calc(100%-var(--y)+1.5rem)]',
                         )}
                     >
-                        <AvisoMeta nome={meta.nome} icone={meta.icone} />
+                        <AvisoMeta
+                            nome={meta.nome}
+                            icone={meta.icone}
+                            submeta={meta.submeta}
+                        />
                     </div>
                 </div>
             ))}

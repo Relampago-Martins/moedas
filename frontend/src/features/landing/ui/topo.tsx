@@ -34,9 +34,15 @@ export function Topo() {
                 <h1 className="px-4 pt-4 font-display text-[clamp(2.25rem,11.4vw,3.25rem)] leading-[1.04] tracking-[-0.01em] text-balance text-primary sm:p-0 sm:text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)]">
                     O app que acompanha a sua evolução financeira
                 </h1>
-                <p className="hidden max-w-[48ch] text-balance text-muted-foreground sm:mt-6 sm:block sm:text-lg">
-                    Defina limites, veja para onde vai o seu dinheiro e prepare
-                    o que vem depois.
+                <p className="mt-3 max-w-[48ch] px-4 text-balance text-muted-foreground sm:mt-6 sm:px-0 sm:text-lg">
+                    <span className="sm:hidden">
+                        Do controle do mês às suas maiores metas, em um só
+                        lugar.
+                    </span>
+                    <span className="hidden sm:inline">
+                        Defina limites, veja para onde vai o seu dinheiro e
+                        prepare o que vem depois.
+                    </span>
                 </p>
                 <div
                     id="cta-topo"
@@ -48,7 +54,7 @@ export function Topo() {
                     </span>
                 </div>
             </div>
-            <div className="relative mt-12 min-h-72 flex-1 sm:mt-10 sm:min-h-0 lg:mt-4">
+            <div className="relative mt-12 min-h-64 flex-1 max-[359px]:min-h-72 sm:mt-16 sm:min-h-0 lg:mt-4">
                 <LinhaDoFuturo />
             </div>
         </section>
