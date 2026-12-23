@@ -25,8 +25,9 @@ export function Cabecalho() {
 export function Topo() {
     return (
         // No celular a ordem é título, linha e botão, e o botão precisa caber na
-        // tela com as barras do navegador abertas; por isso a altura fixa da
-        // linha. O `contents` solta os filhos do bloco de texto para isso.
+        // tela com as barras do navegador abertas; por isso a linha tem altura
+        // fixa e só os espaços em volta dela crescem com a tela. O `contents`
+        // solta os filhos do bloco de texto para isso.
         <section className="flex flex-col overflow-hidden sm:block">
             <div className="shrink-0">
                 <Cabecalho />
@@ -47,7 +48,7 @@ export function Topo() {
                 </p>
                 <div
                     id="cta-topo"
-                    className="order-last flex w-full flex-col items-center gap-4 px-4 pt-10 pb-8 sm:mt-8 sm:w-auto sm:gap-2 sm:p-0 max-sm:[@media(max-height:600px)]:pt-6"
+                    className="order-last flex w-full flex-col items-center gap-4 px-4 pt-[clamp(1.5rem,28svh-8.125rem,5rem)] pb-8 sm:mt-8 sm:w-auto sm:gap-2 sm:p-0"
                 >
                     <BotaoPrincipal className="w-full sm:w-auto" />
                     <span className="text-xs text-muted-foreground">
@@ -55,7 +56,7 @@ export function Topo() {
                     </span>
                 </div>
             </div>
-            <div className="relative mt-12 h-50 sm:mt-16 sm:h-auto lg:mt-4 max-sm:[@media(max-height:600px)]:mt-9">
+            <div className="relative mt-[clamp(2.25rem,25svh-6.375rem,5.5rem)] h-50 sm:mt-16 sm:h-auto lg:mt-4">
                 <LinhaDoFuturo />
             </div>
         </section>
