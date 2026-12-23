@@ -67,3 +67,17 @@ class ReceitaSerializer(MovimentacaoSerializer):
         model = Receita
         exclude = ["tipo"]
         read_only_fields = ["user", "tipo"]
+
+
+class TotalDoDiaSerializer(serializers.Serializer):
+    """Soma das movimentações de um dia, em R$."""
+
+    data = serializers.DateField()
+    valor = serializers.DecimalField(max_digits=14, decimal_places=2, coerce_to_string=False)
+
+
+class ResumoTipoSerializer(serializers.Serializer):
+    """Total de um tipo (despesa ou receita) no período e a soma de cada dia."""
+
+    total = serializers.DecimalField(max_digits=14, decimal_places=2, coerce_to_string=False)
+    por_dia = TotalDoDiaSerializer(many=True)

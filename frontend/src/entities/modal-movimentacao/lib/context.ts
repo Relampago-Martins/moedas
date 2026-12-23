@@ -1,4 +1,3 @@
-import { Movimentacao } from '@/types/models/movimentacao';
 import { createContext } from 'react';
 
 export type MovimentacaoSelecionada = {
@@ -13,13 +12,9 @@ type MovimentacaoContext = {
     setMovimentacaoSelecionada: React.Dispatch<
         React.SetStateAction<MovimentacaoSelecionada | undefined>
     >;
-    movimentacoes: Movimentacao[];
-    setMovimentacoes: React.Dispatch<React.SetStateAction<Movimentacao[]>>;
 };
 
 export const MovimentacaoContext = createContext<MovimentacaoContext>({
     movimentacaoSelecionada: undefined,
     setMovimentacaoSelecionada: () => {},
-    movimentacoes: [],
-    setMovimentacoes: () => {},
 });

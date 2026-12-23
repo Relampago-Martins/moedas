@@ -8,7 +8,7 @@ export type FiltrosMovimentacoes = {
     tipo: TipoFiltro | null;
 };
 
-type LeitorParams = { get: (nome: string) => string | null };
+export type LeitorParams = { get: (nome: string) => string | null };
 
 /** Lê `busca`, `categorias` e `tipo` da URL. */
 export function lerFiltros(params: LeitorParams): FiltrosMovimentacoes {

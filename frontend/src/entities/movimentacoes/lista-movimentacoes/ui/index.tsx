@@ -2,30 +2,24 @@
 import { useMovimentacaoContext } from '@/entities/modal-movimentacao/lib/use-movimentacao-context';
 import { useModalNovoStore } from '@/features/modal-novo/lib/modal-novo-store';
 import { ModalNovoOrigin } from '@/features/modal-novo/ui/modal-novo-origin';
-import { getMovimentacoes } from '@/shared/api/endpoints/movimentacao-cli';
+import { useOnScrollEnd } from '@/shared/lib/use-on-scroll-end';
 import { Button } from '@/shared/ui/button';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { cn } from '@/shared/lib/utils';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
 import {
     getItemMovimentacaoOrigemId,
     ItemMovimentacao,
 } from '../../item-movimentacao/ui';
 import { ItemMovimentacaoSkeleton } from '../../item-movimentacao/ui/item-movimentacao-skeleton';
 import { useDigitandoBusca } from '../../filtros/ui/campo-busca';
-import { lerFiltros } from '../../filtros/lib/filtros';
 import { useFiltrosMovimentacoes } from '../../filtros/lib/use-filtros-movimentacoes';
 import { cleanDate, separarPorDatas } from '../lib';
+import { useListaMovimentacoes } from '../lib/use-lista-movimentacoes';
 
 export function ListaMovimentacoes() {
-    const searchParams = useSearchParams();
     const abrirModalNovo = useModalNovoStore((state) => state.abrir);
-    const {
-        movimentacaoSelecionada,
-        setMovimentacaoSelecionada,
-        setMovimentacoes,
-    } = useMovimentacaoContext();
+    const { movimentacaoSelecionada, setMovimentacaoSelecionada } =
+        useMovimentacaoContext();
 
     const digitando = useDigitandoBusca();
     const { filtrado, limpar } = useFiltrosMovimentacoes();
@@ -35,26 +29,16 @@ export function ListaMovimentacoes() {
         isLoading,
         isError,
         isPlaceholderData,
-    } = useQuery({
-        queryKey: ['movimentacoes', searchParams.toString()],
-        // Mantém os totais na tela enquanto a nova busca chega.
-        placeholderData: keepPreviousData,
-        queryFn: async () => {
-            const { busca, categorias, tipo } = lerFiltros(searchParams);
-            return getMovimentacoes({
-                busca,
-                categorias,
-                tipo: tipo ?? undefined,
-                periodo: {
-                    periodo_after: searchParams.get('periodo_after') || '',
-                    periodo_before: searchParams.get('periodo_before') || '',
-                },
-            }).then((data) => {
-                setMovimentacoes(data);
-                return data;
-            });
-        },
-    });
+        hasNextPage,
+        fetchNextPage,
+        isFetching,
+        isFetchingNextPage,
+        isFetchNextPageError,
+    } = useListaMovimentacoes();
+    const fimDaListaRef = useOnScrollEnd(
+        () => fetchNextPage(),
+        hasNextPage && !isFetching && !isFetchNextPageError,
+    );
 
     const buscando = isLoading || isPlaceholderData;
     const movimentacoesPorDatas = buscando
@@ -143,7 +127,31 @@ export function ListaMovimentacoes() {
                         ))}
                     </div>
                 ))}
-            {isError && (
+            {!buscando && (
+                <li ref={fimDaListaRef} aria-hidden className="h-px" />
+            )}
+            {isFetchingNextPage && (
+                <li role="status" className="flex flex-col gap-2">
+                    <span className="sr-only">
+                        Carregando mais movimentações
+                    </span>
+                    <ItemMovimentacaoSkeleton />
+                    <ItemMovimentacaoSkeleton />
+                </li>
+            )}
+            {isFetchNextPageError && !isFetchingNextPage && (
+                <li className="flex flex-col items-center gap-1 py-2 text-sm text-muted-foreground">
+                    Não deu para carregar mais movimentações.
+                    <Button
+                        type="button"
+                        variant="link"
+                        onClick={() => fetchNextPage()}
+                    >
+                        Tentar de novo
+                    </Button>
+                </li>
+            )}
+            {isError && !movimentacoes && (
                 <p className="flex h-full flex-col gap-2 text-muted-foreground">
                     <i className="ph ph-x-circle"></i>
                     Erro ao carregar movimentações

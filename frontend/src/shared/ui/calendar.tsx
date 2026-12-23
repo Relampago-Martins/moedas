@@ -1,14 +1,16 @@
 'use client';
 
+import { ptBR } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
 import { DayPicker } from 'react-day-picker';
 
-import { cn } from '@/shared/lib/utils';
+import { cn, formatMesAno } from '@/shared/lib/utils';
 import { buttonVariants } from '@/shared/ui/button';
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
+/** Calendário base do app, já em português: quem usa não precisa configurar o idioma. */
 function Calendar({
     className,
     classNames,
@@ -17,6 +19,12 @@ function Calendar({
 }: CalendarProps) {
     return (
         <DayPicker
+            locale={ptBR}
+            formatters={{ formatCaption: formatMesAno }}
+            labels={{
+                labelPrevious: () => 'Mês anterior',
+                labelNext: () => 'Próximo mês',
+            }}
             showOutsideDays={showOutsideDays}
             className={cn('flex justify-center p-3', className)}
             classNames={{
