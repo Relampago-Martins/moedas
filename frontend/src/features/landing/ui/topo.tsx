@@ -24,10 +24,13 @@ export function Cabecalho() {
 
 export function Topo() {
     return (
-        <section className="overflow-hidden">
-            <Cabecalho />
-            <div className="mx-auto flex max-w-4xl flex-col items-center px-4 pt-5 text-center sm:px-6 sm:pt-14 lg:pt-16">
-                <h1 className="font-display text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)] leading-[1.04] tracking-[-0.01em] text-primary">
+        // No celular, o topo ocupa a tela inteira e a linha usa o que sobra.
+        <section className="flex min-h-[min(100svh,54rem)] flex-col overflow-hidden sm:block sm:min-h-0">
+            <div className="shrink-0">
+                <Cabecalho />
+            </div>
+            <div className="mx-auto flex w-full max-w-4xl flex-col items-start px-4 pt-4 sm:items-center sm:px-6 sm:pt-14 sm:text-center lg:pt-16">
+                <h1 className="font-display text-[clamp(2.25rem,11.4vw,3.25rem)] leading-[1.04] tracking-[-0.01em] text-primary sm:text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)]">
                     <span className="block text-balance">
                         Seu futuro merece um plano.
                     </span>{' '}
@@ -35,13 +38,13 @@ export function Topo() {
                         Comece por este mês.
                     </span>
                 </h1>
-                <p className="mt-5 max-w-[48ch] text-pretty text-muted-foreground sm:mt-6 sm:text-lg">
+                <p className="mt-4 max-w-[48ch] text-pretty text-muted-foreground sm:mt-6 sm:text-lg">
                     Com o Pharus, você define limites, acompanha o mês e prepara
                     o seu dinheiro para o que vem depois.
                 </p>
                 <div
                     id="cta-topo"
-                    className="mt-7 flex w-full flex-col items-center gap-2 sm:mt-8 sm:w-auto"
+                    className="mt-6 flex w-full flex-col items-center gap-2 sm:mt-8 sm:w-auto"
                 >
                     <BotaoPrincipal className="w-full sm:w-auto" />
                     <span className="text-xs text-muted-foreground">
@@ -49,7 +52,7 @@ export function Topo() {
                     </span>
                 </div>
             </div>
-            <div className="mt-14 sm:mt-10 lg:mt-4">
+            <div className="relative mt-6 min-h-68 flex-1 sm:mt-10 sm:min-h-0 lg:mt-4">
                 <LinhaDoFuturo />
             </div>
         </section>

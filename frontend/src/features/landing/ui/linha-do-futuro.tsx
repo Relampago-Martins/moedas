@@ -6,8 +6,6 @@ import { cn } from '@/shared/lib/utils';
 const PLANOS = [
     {
         nome: 'Reserva de emergência',
-        // No celular, o nome inteiro não cabe à esquerda do ponto.
-        nomeCurto: 'Reserva',
         quando: 'Em seis meses',
         icone: 'ph-lifebuoy',
         x: 38,
@@ -42,7 +40,7 @@ export function LinhaDoFuturo() {
         <div
             role="img"
             aria-label="Uma linha sai deste mês e passa por três planos: reserva de emergência em seis meses, viagem dos sonhos no próximo ano e primeiro apartamento em cinco anos."
-            className="relative h-64 w-full select-none sm:h-80 lg:h-[22rem]"
+            className="absolute inset-0 select-none sm:relative sm:h-80 lg:h-[22rem]"
         >
             <svg
                 aria-hidden
@@ -98,24 +96,19 @@ export function LinhaDoFuturo() {
                     )}
                     style={{ left: `${plano.x}%`, top: `${plano.y}%` }}
                 >
-                    <span className="absolute size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background" />
-                    <span className="absolute right-0 bottom-4 flex flex-col items-end text-right whitespace-nowrap">
-                        <span className="flex items-center gap-1.5 text-sm font-medium sm:text-base">
+                    {/* No celular o ícone fica dentro do ponto, para sobrar
+                        largura para o nome; nas telas maiores, ao lado dele. */}
+                    <span className="absolute flex size-9 -translate-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground sm:size-4 sm:border-[3px] sm:border-primary sm:bg-background">
+                        <i className={`ph ${plano.icone} text-lg sm:hidden`} />
+                    </span>
+                    <span className="absolute right-6 bottom-0 flex flex-col items-end text-right whitespace-nowrap sm:right-0 sm:bottom-4">
+                        <span className="flex items-center gap-1.5 text-[0.9375rem] leading-tight font-medium sm:text-base sm:leading-normal">
                             <i
-                                className={`ph ${plano.icone} text-lg text-primary sm:text-xl`}
+                                className={`ph ${plano.icone} hidden text-xl text-primary sm:inline`}
                             />
-                            {plano.nomeCurto ? (
-                                <>
-                                    <span className="sm:hidden">
-                                        {plano.nomeCurto}
-                                    </span>
-                                    <span className="hidden sm:inline">
-                                        {plano.nome}
-                                    </span>
-                                </>
-                            ) : (
-                                plano.nome
-                            )}
+                            <span className="max-w-[6.5rem] whitespace-normal sm:max-w-none sm:whitespace-nowrap">
+                                {plano.nome}
+                            </span>
                         </span>
                         <span className="text-xs text-muted-foreground sm:text-sm">
                             {plano.quando}

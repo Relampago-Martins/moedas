@@ -49,7 +49,7 @@ export function SecaoComoFunciona() {
                         <li key={p.nome} className="flex gap-4">
                             <span
                                 aria-hidden
-                                className="font-display text-6xl leading-none text-secondary tabular-nums"
+                                className="w-9 shrink-0 font-display text-6xl leading-none text-secondary tabular-nums sm:w-auto"
                             >
                                 {i + 1}
                             </span>
@@ -82,9 +82,9 @@ export function SecaoSeguranca() {
                     {GARANTIAS.map((g) => (
                         <li
                             key={g.nome}
-                            className="flex flex-col gap-3 rounded-2xl border bg-card p-5"
+                            className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-2xl border bg-card p-5 sm:flex sm:flex-col sm:gap-3"
                         >
-                            <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <span className="row-span-2 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
                                 <i
                                     className={`ph ${g.icone} text-xl`}
                                     aria-hidden
@@ -122,7 +122,7 @@ export function SecaoConviteFinal() {
                         Sêneca
                     </figcaption>
                 </figure>
-                <TituloSecao className="text-[clamp(2.1rem,1.5rem+2.6vw,3.5rem)]">
+                <TituloSecao className="text-[clamp(2.1rem,1.5rem+2.6vw,3.5rem)] leading-[1.08]">
                     Comece o próximo mês com um plano
                 </TituloSecao>
                 <div className="flex w-full flex-col items-center gap-2">
