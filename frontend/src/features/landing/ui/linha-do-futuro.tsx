@@ -3,7 +3,13 @@
 // componente do app que ainda não existe.
 import { cn } from '@/shared/lib/utils';
 
-type Meta = { nome: string; icone: string; submeta?: boolean };
+type Meta = {
+    nome: string;
+    icone: string;
+    submeta?: boolean;
+    /** Giro dos dois cards de trás; muda em cada pilha para parecerem jogados. */
+    fundo: [string, string];
+};
 
 /** `x` e `y` em % do desenho; precisam cair em cima da curva. */
 const METAS: (Meta & {
@@ -19,6 +25,10 @@ const METAS: (Meta & {
     {
         nome: 'Reserva de emergência',
         icone: 'ph-lifebuoy',
+        fundo: [
+            'rotate-[5deg] translate-x-1 translate-y-0.5',
+            '-rotate-[3.5deg] -translate-x-1 translate-y-1',
+        ],
         x: 38,
         y: 62,
         atraso: '[animation-delay:500ms]!',
@@ -28,6 +38,10 @@ const METAS: (Meta & {
         // Um passo da meta seguinte: mostra que uma meta tem etapas.
         nome: 'Entrada do apartamento',
         icone: 'ph-key',
+        fundo: [
+            '-rotate-[5.5deg] translate-x-0.5 translate-y-0.5',
+            'rotate-[2.5deg] translate-x-1.5 translate-y-1',
+        ],
         submeta: true,
         x: 66,
         y: 40,
@@ -37,6 +51,10 @@ const METAS: (Meta & {
     {
         nome: 'Primeiro apartamento',
         icone: 'ph-house-line',
+        fundo: [
+            'rotate-[3deg] -translate-x-1.5 translate-y-1',
+            '-rotate-[5deg] translate-x-1 translate-y-0.5',
+        ],
         x: 90,
         y: 16,
         atraso: '[animation-delay:1100ms]!',
@@ -50,11 +68,18 @@ const FUTURO =
     'C20.67,77.2 29.33,68.8 38,62 C47.33,54.7 56.67,48.4 66,40 C74,32.8 82,22.4 90,16 C93.33,13.3 96.67,11.7 100,10';
 
 /** Aviso no topo de uma pilha de cards: por trás de cada meta há outras etapas. */
-function AvisoMeta({ nome, icone, submeta }: Meta) {
+function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
     return (
         <div className="relative isolate">
-            <span className="absolute inset-x-5 -bottom-3 -z-20 h-10 rounded-xl border bg-card shadow-sm" />
-            <span className="absolute inset-x-2.5 -bottom-1.5 -z-10 h-10 rounded-xl border bg-card shadow-sm" />
+            {fundo.map((giro) => (
+                <span
+                    key={giro}
+                    className={cn(
+                        'absolute inset-0 -z-10 rounded-xl border bg-card shadow-sm',
+                        giro,
+                    )}
+                />
+            ))}
             <div className="flex items-center gap-2.5 rounded-xl border bg-card py-2.5 pr-4 pl-2.5 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
                     <i className={`ph ${icone} text-xl`} />
@@ -119,7 +144,7 @@ export function LinhaDoFuturo() {
                 style={{ left: `${INICIO.x}%`, top: `${INICIO.y}%` }}
             >
                 <span className="absolute size-5 -translate-1/2 rounded-full border-4 border-background bg-secondary" />
-                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:text-xs sm:left-0 sm:-translate-x-1/2">
+                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:-left-8 max-[359px]:text-xs sm:left-0 sm:-translate-x-1/2">
                     Este mês
                 </span>
             </div>
@@ -148,7 +173,7 @@ export function LinhaDoFuturo() {
                         className={cn(
                             'absolute',
                             meta.celular?.abaixo
-                                ? 'top-[calc(var(--y)+0.875rem)] right-4 sm:top-auto sm:right-[min(100%-var(--x),100%-18rem)] sm:bottom-[calc(100%-var(--y)+1.5rem)]'
+                                ? 'top-[calc(var(--y)+1.125rem)] right-4 max-[359px]:right-2 sm:top-auto sm:right-[min(100%-var(--x),100%-18rem)] sm:bottom-[calc(100%-var(--y)+1.5rem)]'
                                 : 'right-[min(100%-var(--x),100%-16.25rem)] bottom-[calc(100%-var(--y)+1.5rem)]',
                         )}
                     >
@@ -156,6 +181,7 @@ export function LinhaDoFuturo() {
                             nome={meta.nome}
                             icone={meta.icone}
                             submeta={meta.submeta}
+                            fundo={meta.fundo}
                         />
                     </div>
                 </div>
