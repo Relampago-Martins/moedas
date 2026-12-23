@@ -1,5 +1,6 @@
 import typing
 
+from django.db.models import QuerySet
 from rest_framework import serializers
 
 from moedas.models import Categoria, Despesa, Movimentacao, Receita
@@ -20,6 +21,17 @@ class FormaPagSerializer(serializers.ChoiceField):
         }
 
 
+class ContaDoUsuarioField(serializers.PrimaryKeyRelatedField):
+    """Aceita só contas bancárias do usuário logado."""
+
+    def get_queryset(self) -> QuerySet[ContaBancaria]:
+        """Limita as contas às do usuário da requisição."""
+        request = self.context.get("request")
+        if request is None:
+            return ContaBancaria.objects.none()
+        return ContaBancaria.objects.filter(user=request.user)
+
+
 class MovimentacaoSerializer(serializers.ModelSerializer):
     """Serializer para Movimentações"""
 
@@ -33,7 +45,7 @@ class MovimentacaoSerializer(serializers.ModelSerializer):
         serializer=CategoriaSerializer,
     )
     conta_bancaria = ContaBancariaSerializer(read_only=True)
-    conta_bancaria_id = serializers.PrimaryKeyRelatedField(
+    conta_bancaria_id = ContaDoUsuarioField(
         source="conta_bancaria",
         queryset=ContaBancaria.objects.all(),
         write_only=True,

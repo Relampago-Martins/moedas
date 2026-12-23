@@ -47,8 +47,8 @@ class DespesaViewSet(viewsets.ModelViewSet):
         return self.queryset.filter(user=self.request.user)
 
 
-class CategoriaViewSet(viewsets.ModelViewSet):
-    """ViewSet para Categorias"""
+class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet para Categorias; só leitura, porque as categorias base são de todos."""
 
     queryset = Categoria.objects.all()
     serializer_class = moedas_serializers.CategoriaSerializer
