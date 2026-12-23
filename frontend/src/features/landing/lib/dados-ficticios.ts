@@ -1,7 +1,7 @@
 // Dados de exemplo para a vitrine da landing page. Não usar fora dela.
 import { Categoria } from '@/types/models/categoria';
 import { Movimentacao } from '@/types/models/movimentacao';
-import { LimiteCategoria, Orcamento, Situacao } from '@/types/models/orcamento';
+import { LimiteCategoria, Situacao } from '@/types/models/orcamento';
 
 function categoria(
     sigla: string,
@@ -109,19 +109,6 @@ export function limite(
         limite: valor,
         restam: valor - gasto,
         situacao: situacaoDe(gasto, valor),
-    };
-}
-
-export function orcamento(totalGasto: number, limiteGastos: number): Orcamento {
-    return {
-        id: 1,
-        mes: '2026-12',
-        limite_gastos: limiteGastos,
-        total_gasto: totalGasto,
-        restam: limiteGastos - totalGasto,
-        situacao: situacaoDe(totalGasto, limiteGastos),
-        limites_categoria: [],
-        gastos_sem_limite: [],
     };
 }
 
