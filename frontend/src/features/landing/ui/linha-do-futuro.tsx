@@ -67,10 +67,69 @@ const PASSADO = 'M0,88 C4,86.4 8,84.2 12,82';
 const FUTURO =
     'C20.67,77.2 29.33,68.8 38,62 C47.33,54.7 56.67,48.4 66,40 C74,32.8 82,22.4 90,16 C93.33,13.3 96.67,11.7 100,10';
 
+/** Pouco antes de o cometa chegar em `x`: 1,3s de espera e 3,6s para ir de 12 a 104. */
+const chegada = (x: number) =>
+    `${(1.3 + ((x - INICIO.x) / 92) * 3.6).toFixed(2)}s`;
+
+/** Ponto de luz que percorre a linha, com um rastro que ilumina a área abaixo. */
+function Cometa() {
+    return (
+        <div
+            aria-hidden
+            className="[container-type:size] pointer-events-none absolute inset-0 motion-reduce:hidden"
+        >
+            <div className="absolute inset-y-0 left-0 w-[26cqw] animate-rastro overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_82%,transparent)]">
+                <svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    className="absolute inset-y-0 left-0 h-full w-[100cqw] animate-rastro-fixo"
+                >
+                    <defs>
+                        <linearGradient
+                            id="rastro-area"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor="var(--secondary)"
+                                stopOpacity="0.45"
+                            />
+                            <stop
+                                offset="85%"
+                                stopColor="var(--secondary)"
+                                stopOpacity="0"
+                            />
+                        </linearGradient>
+                    </defs>
+                    <path
+                        d={`${PASSADO} ${FUTURO} L100,100 L0,100 Z`}
+                        fill="url(#rastro-area)"
+                    />
+                    <path
+                        d={`${PASSADO} ${FUTURO}`}
+                        fill="none"
+                        stroke="var(--secondary)"
+                        strokeWidth="4"
+                        vectorEffect="non-scaling-stroke"
+                    />
+                </svg>
+            </div>
+            <div className="absolute top-0 left-0 size-0 animate-cometa">
+                <span className="absolute size-44 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,var(--secondary),transparent)] opacity-35 sm:size-72 sm:opacity-50" />
+                <span className="absolute size-3 -translate-1/2 rounded-full bg-white shadow-[0_0_0_3px_var(--secondary),0_0_18px_4px_var(--secondary)]" />
+            </div>
+        </div>
+    );
+}
+
 /** Aviso no topo de uma pilha de cards: por trás de cada meta há outras etapas. */
 function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
     return (
-        <div className="relative isolate">
+        <div className="relative isolate motion-safe:animate-meta-saltar motion-safe:[animation-delay:var(--chegada)]">
+            <span className="absolute -inset-x-10 -inset-y-14 -z-20 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_60%,transparent),transparent)] opacity-0 motion-safe:animate-meta-acender motion-safe:[animation-delay:var(--chegada)] sm:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_80%,transparent),transparent)]" />
             {fundo.map((giro) => (
                 <span
                     key={giro}
@@ -94,6 +153,7 @@ function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
                     </span>
                 </span>
             </div>
+            <span className="absolute inset-0 rounded-xl border-2 border-secondary opacity-0 motion-safe:animate-meta-acender motion-safe:[animation-delay:var(--chegada)]" />
         </div>
     );
 }
@@ -138,6 +198,8 @@ export function LinhaDoFuturo() {
                 />
             </svg>
 
+            <Cometa />
+
             <div
                 aria-hidden
                 className="absolute"
@@ -154,7 +216,7 @@ export function LinhaDoFuturo() {
                     key={meta.nome}
                     aria-hidden
                     className={cn(
-                        'absolute inset-0 [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
+                        'absolute inset-0 [--chegada:var(--chegada-celular)] [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--chegada:var(--chegada-tela)] sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
                         !meta.celular && 'hidden sm:block',
                         meta.atraso,
                     )}
@@ -162,6 +224,10 @@ export function LinhaDoFuturo() {
                         {
                             '--x-tela': `${meta.x}%`,
                             '--y-tela': `${meta.y}%`,
+                            '--chegada-tela': chegada(meta.x),
+                            '--chegada-celular': chegada(
+                                meta.celular?.x ?? meta.x,
+                            ),
                             '--x-celular': `${meta.celular?.x ?? meta.x}%`,
                             '--y-celular': `${meta.celular?.y ?? meta.y}%`,
                         } as React.CSSProperties

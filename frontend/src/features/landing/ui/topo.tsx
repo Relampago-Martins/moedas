@@ -22,13 +22,24 @@ export function Cabecalho() {
     );
 }
 
+/** Luzes largas e lentas atrás do topo. Gradiente em vez de blur, que pesa no Safari. */
+function Aurora() {
+    return (
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <span className="absolute -top-1/3 -left-1/4 h-[110%] w-[75%] bg-[radial-gradient(closest-side,var(--luz-fria),transparent)] opacity-25 motion-safe:animate-aurora" />
+            <span className="absolute -top-1/4 -right-1/4 h-[105%] w-[75%] bg-[radial-gradient(closest-side,var(--luz-quente),transparent)] opacity-25 motion-safe:animate-aurora motion-safe:[animation-delay:-9s]" />
+        </div>
+    );
+}
+
 export function Topo() {
     return (
         // No celular a ordem é título, linha e botão, e o botão precisa caber na
         // tela com as barras do navegador abertas; por isso a linha tem altura
         // fixa e só os espaços em volta dela crescem com a tela. O `contents`
         // solta os filhos do bloco de texto para isso.
-        <section className="flex flex-col overflow-hidden sm:block">
+        <section className="relative isolate flex flex-col overflow-hidden sm:block">
+            <Aurora />
             <div className="shrink-0">
                 <Cabecalho />
             </div>

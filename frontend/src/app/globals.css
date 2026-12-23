@@ -6,6 +6,9 @@
 
 :root {
     --background: #f1f5f9;
+    /* Luzes do topo da landing. */
+    --luz-fria: #5b8cff;
+    --luz-quente: #f18448;
     --foreground: #0f172a;
 
     --primary: #001675;
@@ -47,6 +50,8 @@
 
 .dark {
     --background: #18181b;
+    --luz-fria: #396ab2;
+    --luz-quente: #f18448;
     --foreground: #ffffff;
 
     --primary: rgb(241, 132, 72);
@@ -149,6 +154,152 @@
         from {
             opacity: 0;
             transform: translateY(12px);
+        }
+    }
+
+    /* Luz do topo da landing: sai de "Este mês", percorre a linha em 45% do
+       ciclo (3,6s de 8s), acende cada meta ao passar e descansa. Só transform e
+       opacity. Os pontos do `cometa` seguem a curva de linha-do-futuro.tsx: se
+       ela mudar, precisam ser amostrados de novo. */
+    --animate-cometa: cometa 8s linear 1.5s infinite both;
+    --animate-rastro: rastro 8s linear 1.5s infinite both;
+    --animate-rastro-fixo: rastro-fixo 8s linear 1.5s infinite both;
+    --animate-meta-acender: meta-acender 8s ease-out infinite both;
+    --animate-meta-saltar: meta-saltar 8s ease-in-out infinite both;
+    --animate-aurora: aurora 16s ease-in-out infinite alternate;
+
+    @keyframes cometa {
+        0% {
+            transform: translate(12cqw, 82cqh);
+            opacity: 0;
+        }
+        2.25% {
+            transform: translate(16.6cqw, 79.14cqh);
+            opacity: 1;
+        }
+        4.5% {
+            transform: translate(21.2cqw, 75.78cqh);
+        }
+        6.75% {
+            transform: translate(25.8cqw, 72.09cqh);
+        }
+        9% {
+            transform: translate(30.4cqw, 68.24cqh);
+        }
+        11.25% {
+            transform: translate(35cqw, 64.41cqh);
+        }
+        13.5% {
+            transform: translate(39.6cqw, 60.76cqh);
+        }
+        15.75% {
+            transform: translate(44.2cqw, 57.26cqh);
+        }
+        18% {
+            transform: translate(48.8cqw, 53.82cqh);
+        }
+        20.25% {
+            transform: translate(53.4cqw, 50.35cqh);
+        }
+        22.5% {
+            transform: translate(58cqw, 46.76cqh);
+        }
+        24.75% {
+            transform: translate(62.6cqw, 42.97cqh);
+        }
+        27% {
+            transform: translate(67.2cqw, 38.9cqh);
+        }
+        29.25% {
+            transform: translate(71.8cqw, 34.32cqh);
+        }
+        31.5% {
+            transform: translate(76.4cqw, 29.42cqh);
+        }
+        33.75% {
+            transform: translate(81cqw, 24.51cqh);
+        }
+        36% {
+            transform: translate(85.6cqw, 19.88cqh);
+        }
+        38.25% {
+            transform: translate(90.2cqw, 15.84cqh);
+        }
+        40.5% {
+            transform: translate(94.8cqw, 12.74cqh);
+        }
+        42.75% {
+            transform: translate(99.4cqw, 10.31cqh);
+            opacity: 1;
+        }
+        45%,
+        100% {
+            transform: translate(104cqw, 8cqh);
+            opacity: 0;
+        }
+    }
+
+    /* Janela que anda junto do cometa; o conteúdo anda ao contrário e fica
+       parado na tela, então só o trecho iluminado aparece. */
+    @keyframes rastro {
+        0% {
+            transform: translateX(-10cqw);
+            opacity: 0;
+        }
+        6% {
+            opacity: 1;
+        }
+        40% {
+            opacity: 1;
+        }
+        45%,
+        100% {
+            transform: translateX(82cqw);
+            opacity: 0;
+        }
+    }
+    @keyframes rastro-fixo {
+        0% {
+            transform: translateX(10cqw);
+        }
+        45%,
+        100% {
+            transform: translateX(-82cqw);
+        }
+    }
+
+    @keyframes meta-acender {
+        0% {
+            opacity: 0;
+        }
+        4% {
+            opacity: 1;
+        }
+        30% {
+            opacity: 0.4;
+        }
+        65%,
+        100% {
+            opacity: 0;
+        }
+    }
+    @keyframes meta-saltar {
+        0%,
+        14%,
+        100% {
+            transform: none;
+        }
+        5% {
+            transform: translateY(-6px);
+        }
+    }
+
+    @keyframes aurora {
+        from {
+            transform: translate3d(-4%, -3%, 0) scale(1);
+        }
+        to {
+            transform: translate3d(5%, 4%, 0) scale(1.15);
         }
     }
 
