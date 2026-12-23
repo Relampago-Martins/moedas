@@ -19,18 +19,18 @@ const CONTAS = [
     { apelido: 'Salário', banco: 'Itaú', saldo: 1120 },
 ];
 
-export function SecaoBasico({
-    titulo = 'O dia a dia em um só lugar',
-    subtitulo = 'Antes de planejar, é preciso saber onde você está. O Pharus começa pelo básico.',
-}: { titulo?: string; subtitulo?: string }) {
+export function SecaoBasico() {
     return (
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-24 md:grid-cols-2">
             <div className="flex flex-col gap-8">
                 <div>
                     <h2 className="font-[family-name:var(--font-fantasma)] text-4xl text-balance text-primary">
-                        {titulo}
+                        O dia a dia em um só lugar
                     </h2>
-                    <p className="mt-3 max-w-[46ch] text-muted-foreground">{subtitulo}</p>
+                    <p className="mt-3 max-w-[46ch] text-muted-foreground">
+                        Antes de planejar, é preciso saber onde você está. O
+                        Pharus começa pelo básico.
+                    </p>
                 </div>
                 <ul className="flex flex-col gap-5">
                     {BASICO.map((b) => (
@@ -78,7 +78,7 @@ const TELAS = [
     { src: '/prototype-landing/orcamento-desktop.png', nome: 'Orçamento', texto: 'Limites do mês e a situação de cada categoria.' },
 ];
 
-export function CarrosselTelas({ titulo = 'Uma olhada no app' }: { titulo?: string }) {
+export function CarrosselTelas() {
     const trilho = useRef<HTMLDivElement>(null);
     const [atual, setAtual] = useState(0);
 
@@ -95,7 +95,7 @@ export function CarrosselTelas({ titulo = 'Uma olhada no app' }: { titulo?: stri
                 <div className="mb-8 flex items-end justify-between gap-4">
                     <div>
                         <h2 className="font-[family-name:var(--font-fantasma)] text-3xl text-primary">
-                            {titulo}
+                            Uma olhada no app
                         </h2>
                         <p className="mt-2 text-muted-foreground">{TELAS[atual].texto}</p>
                     </div>
