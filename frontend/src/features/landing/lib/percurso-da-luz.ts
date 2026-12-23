@@ -8,7 +8,6 @@ export type Trecho = [Ponto, Ponto, Ponto, Ponto];
 
 /** Tempos em segundos. */
 const ESPERA = 1.5; // a linha termina de aparecer
-const SURGIR = 0.35;
 const VIAGEM = 1.15;
 const PAUSA = 0.65;
 const ABSORVER = 0.55;
@@ -36,6 +35,13 @@ function alturaEm(x: number, curva: Trecho[]) {
 
 const suavizar = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
+/** Troca do card de "em andamento" para "conquistada". */
+const virar = (s: number) => ({
+    antes: `meta-antes 0.25s ease-in ${s.toFixed(2)}s both`,
+    depois: `meta-depois 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${(s + 0.15).toFixed(2)}s both`,
+    selo: `meta-selo 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${s.toFixed(2)}s both`,
+});
+
 /**
  * @param nome sufixo dos keyframes
  * @param metas `x` de cada parada, em ordem
@@ -51,8 +57,7 @@ export function montarPercurso(
     const chegadas: number[] = [];
     let [t, x] = [0, curva[0][0][0]];
 
-    quadros.push({ t, x, rastro: 0 });
-    t += SURGIR;
+    // A luz já está acesa na largada, antes de a viagem começar.
     quadros.push({ t, x, rastro: 0 });
 
     for (const meta of metas) {
@@ -83,8 +88,8 @@ export function montarPercurso(
 
     const css = `
 @keyframes luz-${nome} {
-${quadros.map((q, i) => `${em(q.t)} { transform: translate(${pos(q)}) scale(${i ? 1 : 0}); opacity: 1; }`).join('\n')}
-100% { transform: translate(calc(${fim.x}cqw + ${centroDoCard.x}), calc(${yFim}cqh + ${centroDoCard.y})) scale(0.15); opacity: 1; }
+${quadros.map((q) => `${em(q.t)} { transform: translate(${pos(q)}); }`).join('\n')}
+100% { transform: translate(calc(${fim.x}cqw + ${centroDoCard.x}), calc(${yFim}cqh + ${centroDoCard.y})) scale(0.15); }
 }
 @keyframes rastro-${nome} {
 ${quadros.map((q) => `${em(q.t)} { transform: translateX(${janela(q).toFixed(2)}cqw); opacity: ${q.rastro.toFixed(2)}; }`).join('\n')}
@@ -108,6 +113,7 @@ ${quadros.map((q) => `${em(q.t)} { transform: translateX(${(-janela(q)).toFixed(
                 const inicio = `${(chega - 0.1).toFixed(2)}s both`;
                 return {
                     ponto,
+                    ...virar(chega + 0.1),
                     brilho: `meta-acender 2.4s ease-out ${inicio}`,
                     borda: `meta-acender 2.4s ease-out ${inicio}`,
                     salto: `meta-saltar 0.9s ease-in-out ${inicio}`,
@@ -118,6 +124,7 @@ ${quadros.map((q) => `${em(q.t)} { transform: translateX(${(-janela(q)).toFixed(
             const inicio = `${absorve.toFixed(2)}s both`;
             return {
                 ponto,
+                ...virar(absorve + 0.45),
                 brilho: `meta-consumir 1.4s ease-out ${inicio}, meta-respirar 2.8s ease-in-out ${(absorve + 1.4).toFixed(2)}s infinite alternate`,
                 borda: `meta-ponto 0.5s ease-out ${inicio}`,
                 salto: `meta-engolir 0.9s ease-out ${inicio}`,
@@ -127,8 +134,26 @@ ${quadros.map((q) => `${em(q.t)} { transform: translateX(${(-janela(q)).toFixed(
     };
 }
 
-/** Reações das metas, iguais no celular e no desktop. */
-export const KEYFRAMES_METAS = `
+const PARTES = [
+    'ponto',
+    'brilho',
+    'borda',
+    'salto',
+    'carga',
+    'antes',
+    'depois',
+    'selo',
+];
+const usar = (tela: string) =>
+    PARTES.map((parte) => `--${parte}: var(--${parte}-${tela});`).join(' ');
+
+/** Reações das metas; `.meta-da-luz` escolhe o percurso do celular ou do desktop. */
+export const CSS_METAS = `
+.meta-da-luz { ${usar('celular')} }
+@media (width >= 40rem) { .meta-da-luz { ${usar('tela')} } }
+@keyframes meta-antes { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-60%); } }
+@keyframes meta-depois { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
+@keyframes meta-selo { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
 @keyframes meta-ponto { from { opacity: 0; } to { opacity: 1; } }
 @keyframes meta-acender { 0%, 100% { opacity: 0; } 12%, 40% { opacity: 1; } }
 @keyframes meta-saltar { 0%, 100% { transform: none; } 35% { transform: translateY(-6px); } }

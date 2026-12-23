@@ -3,7 +3,7 @@
 // componente do app que ainda não existe.
 import { cn } from '@/shared/lib/utils';
 import {
-    KEYFRAMES_METAS,
+    CSS_METAS,
     montarPercurso,
     RASTRO,
     type Trecho,
@@ -184,7 +184,7 @@ function Cometa() {
                 </svg>
             </div>
             <div className="absolute top-0 left-0 size-0 [animation:var(--luz-celular)] sm:[animation:var(--luz-tela)]">
-                <span className="absolute size-44 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,var(--secondary),transparent)] opacity-35 sm:size-72 sm:opacity-50" />
+                <span className="absolute size-32 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,var(--secondary),transparent)] opacity-35 sm:size-48 sm:opacity-50" />
                 <span className="absolute size-3 -translate-1/2 rounded-full bg-white shadow-[0_0_0_3px_var(--secondary),0_0_18px_4px_var(--secondary)]" />
             </div>
         </div>
@@ -193,6 +193,7 @@ function Cometa() {
 
 /** Aviso no topo de uma pilha de cards: por trás de cada meta há outras etapas. */
 function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
+    const tipo = submeta ? 'Submeta' : 'Meta';
     return (
         <div className="relative isolate motion-safe:[animation:var(--salto)]">
             <span className="absolute -inset-x-10 -inset-y-14 -z-20 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_60%,transparent),transparent)] opacity-0 motion-safe:[animation:var(--brilho)] sm:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_80%,transparent),transparent)]" />
@@ -208,13 +209,22 @@ function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
             <div className="relative flex items-center gap-2 overflow-hidden rounded-xl border bg-card py-1.5 pr-3 pl-2 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
                 {/* A luz enche o último card, vinda do lado do ponto. */}
                 <span className="absolute inset-0 origin-right bg-linear-to-l from-secondary/60 to-secondary/25 opacity-0 motion-safe:[animation:var(--carga)]" />
-                <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
+                <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground sm:size-10">
                     <i className={`ph ${icone} text-lg sm:text-xl`} />
+                    <span className="absolute inset-0 flex items-center justify-center rounded-full bg-success text-success-foreground motion-safe:[animation:var(--selo)]">
+                        <i className={`ph ${icone} text-lg sm:text-xl`} />
+                    </span>
                 </span>
                 <span className="relative flex flex-col text-left">
-                    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-success-foreground sm:text-xs">
-                        {submeta ? 'Submeta alcançada' : 'Meta alcançada'}
-                        <i className="ph-bold ph-check" />
+                    {/* Os dois estados ocupam a mesma célula; a luz troca um pelo outro. */}
+                    <span className="grid text-[0.6875rem] font-medium *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1 sm:text-xs">
+                        <span className="text-muted-foreground opacity-0 motion-safe:[animation:var(--antes)]">
+                            {tipo} em andamento
+                        </span>
+                        <span className="text-success-foreground motion-safe:[animation:var(--depois)]">
+                            {tipo} conquistada
+                            <i className="ph-bold ph-check" />
+                        </span>
                     </span>
                     <span className="text-sm leading-tight font-medium sm:text-base sm:leading-normal">
                         {nome}
@@ -230,7 +240,7 @@ export function LinhaDoFuturo() {
     return (
         <div
             role="img"
-            aria-label="Uma linha sai deste mês e sobe passando por avisos de metas alcançadas, como a reserva de emergência e a entrada do apartamento."
+            aria-label="Uma linha sai deste mês e sobe passando por avisos de metas conquistadas, como a reserva de emergência e a entrada do apartamento."
             className="absolute inset-0 select-none sm:relative sm:h-96 lg:h-[22rem]"
         >
             <svg
@@ -267,7 +277,7 @@ export function LinhaDoFuturo() {
             </svg>
 
             <style>
-                {PERCURSO.tela.css + PERCURSO.celular.css + KEYFRAMES_METAS}
+                {PERCURSO.tela.css + PERCURSO.celular.css + CSS_METAS}
             </style>
             <Cometa />
 
@@ -276,8 +286,10 @@ export function LinhaDoFuturo() {
                 className="absolute"
                 style={{ left: `${INICIO.x}%`, top: `${INICIO.y}%` }}
             >
-                <span className="absolute size-5 -translate-1/2 rounded-full border-4 border-background bg-secondary" />
-                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:-left-8 max-[359px]:text-xs sm:left-0 sm:-translate-x-1/2">
+                <span className="absolute flex size-7 -translate-1/2 items-center justify-center rounded-full border-2 border-background bg-secondary text-white sm:size-9">
+                    <i className="ph-bold ph-flag text-xs sm:text-base" />
+                </span>
+                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:-left-8 max-[359px]:text-xs sm:top-6 sm:left-0 sm:-translate-x-1/2">
                     Este mês
                 </span>
             </div>
@@ -287,7 +299,7 @@ export function LinhaDoFuturo() {
                     key={meta.nome}
                     aria-hidden
                     className={cn(
-                        'absolute inset-0 [--borda:var(--borda-celular)] [--brilho:var(--brilho-celular)] [--carga:var(--carga-celular)] [--ponto:var(--ponto-celular)] [--salto:var(--salto-celular)] [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--borda:var(--borda-tela)] sm:[--brilho:var(--brilho-tela)] sm:[--carga:var(--carga-tela)] sm:[--ponto:var(--ponto-tela)] sm:[--salto:var(--salto-tela)] sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
+                        'meta-da-luz absolute inset-0 [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
                         !meta.celular && 'hidden sm:block',
                         meta.atraso,
                     )}
