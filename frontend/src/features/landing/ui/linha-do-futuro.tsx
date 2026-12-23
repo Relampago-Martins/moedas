@@ -1,28 +1,35 @@
-// Visual do topo da landing: uma única linha que sai deste mês e passa pelos
-// planos de quem está começando. Ilustração, não uma tela do app.
+// Visual do topo da landing: uma única linha que sai de hoje e passa pelas
+// metas de quem está começando, com um aviso em cada uma. O aviso imita um
+// componente do app que ainda não existe.
 import { cn } from '@/shared/lib/utils';
 
-/** `x` e `y` em % do desenho; precisam cair em cima de `CURVA`. */
-const PLANOS = [
+type Meta = { nome: string; icone: string };
+
+/** `x` e `y` em % do desenho; precisam cair em cima da curva. */
+const METAS: (Meta & {
+    x: number;
+    y: number;
+    atraso: string;
+    /** No celular, a primeira meta não cabe à esquerda do ponto. */
+    abaixoNoCelular?: boolean;
+})[] = [
     {
         nome: 'Reserva de emergência',
-        quando: 'Em seis meses',
         icone: 'ph-lifebuoy',
         x: 38,
         y: 62,
         atraso: '[animation-delay:500ms]',
+        abaixoNoCelular: true,
     },
     {
-        nome: 'Viagem dos sonhos',
-        quando: 'No próximo ano',
-        icone: 'ph-airplane-tilt',
+        nome: 'Primeiro carro',
+        icone: 'ph-car-profile',
         x: 66,
         y: 40,
         atraso: '[animation-delay:800ms]',
     },
     {
         nome: 'Primeiro apartamento',
-        quando: 'Em cinco anos',
         icone: 'ph-house-line',
         x: 90,
         y: 16,
@@ -35,11 +42,28 @@ const PASSADO = 'M0,88 C4,86.4 8,84.2 12,82';
 const FUTURO =
     'C20.67,77.2 29.33,68.8 38,62 C47.33,54.7 56.67,48.4 66,40 C74,32.8 82,22.4 90,16 C93.33,13.3 96.67,11.7 100,10';
 
+function AvisoMeta({ nome, icone }: Meta) {
+    return (
+        <div className="flex items-center gap-2.5 rounded-xl border bg-card py-2.5 pr-4 pl-2.5 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
+                <i className={`ph ${icone} text-xl`} />
+            </span>
+            <span className="flex flex-col text-left">
+                <span className="flex items-center gap-1 text-xs font-medium text-success-foreground">
+                    Meta alcançada
+                    <i className="ph-bold ph-check" />
+                </span>
+                <span className="text-sm font-medium sm:text-base">{nome}</span>
+            </span>
+        </div>
+    );
+}
+
 export function LinhaDoFuturo() {
     return (
         <div
             role="img"
-            aria-label="Uma linha sai deste mês e passa por três planos: reserva de emergência em seis meses, viagem dos sonhos no próximo ano e primeiro apartamento em cinco anos."
+            aria-label="Uma linha sai de hoje, com o texto Comece agora, e sobe passando por três metas alcançadas: reserva de emergência, primeiro carro e primeiro apartamento."
             className="absolute inset-0 select-none sm:relative sm:h-80 lg:h-[22rem]"
         >
             <svg
@@ -81,39 +105,40 @@ export function LinhaDoFuturo() {
                 style={{ left: `${INICIO.x}%`, top: `${INICIO.y}%` }}
             >
                 <span className="absolute size-5 -translate-1/2 rounded-full border-4 border-background bg-secondary" />
-                <span className="absolute top-4 -translate-x-1/2 text-sm font-medium whitespace-nowrap">
-                    Este mês
+                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap sm:left-0 sm:-translate-x-1/2">
+                    Comece agora
                 </span>
             </div>
 
-            {PLANOS.map((plano) => (
+            {METAS.map((meta) => (
                 <div
-                    key={plano.nome}
+                    key={meta.nome}
                     aria-hidden
                     className={cn(
-                        'absolute motion-safe:animate-plano-surgir',
-                        plano.atraso,
+                        'absolute inset-0 motion-safe:animate-plano-surgir',
+                        meta.atraso,
                     )}
-                    style={{ left: `${plano.x}%`, top: `${plano.y}%` }}
                 >
-                    {/* No celular o ícone fica dentro do ponto, para sobrar
-                        largura para o nome; nas telas maiores, ao lado dele. */}
-                    <span className="absolute flex size-9 -translate-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground sm:size-4 sm:border-[3px] sm:border-primary sm:bg-background">
-                        <i className={`ph ${plano.icone} text-lg sm:hidden`} />
-                    </span>
-                    <span className="absolute right-6 bottom-0 flex flex-col items-end text-right whitespace-nowrap sm:right-0 sm:bottom-4">
-                        <span className="flex items-center gap-1.5 text-[0.9375rem] leading-tight font-medium sm:text-base sm:leading-normal">
-                            <i
-                                className={`ph ${plano.icone} hidden text-xl text-primary sm:inline`}
-                            />
-                            <span className="max-w-[6.5rem] whitespace-normal sm:max-w-none sm:whitespace-nowrap">
-                                {plano.nome}
-                            </span>
-                        </span>
-                        <span className="text-xs text-muted-foreground sm:text-sm">
-                            {plano.quando}
-                        </span>
-                    </span>
+                    <span
+                        className="absolute size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background"
+                        style={{ left: `${meta.x}%`, top: `${meta.y}%` }}
+                    />
+                    <div
+                        className={cn(
+                            'absolute',
+                            meta.abaixoNoCelular
+                                ? 'top-[calc(var(--y)+0.875rem)] right-4 sm:top-auto sm:right-[calc(100%-var(--x))] sm:bottom-[calc(100%-var(--y)+0.875rem)]'
+                                : 'right-[calc(100%-var(--x))] bottom-[calc(100%-var(--y)+0.875rem)]',
+                        )}
+                        style={
+                            {
+                                '--x': `${meta.x}%`,
+                                '--y': `${meta.y}%`,
+                            } as React.CSSProperties
+                        }
+                    >
+                        <AvisoMeta nome={meta.nome} icone={meta.icone} />
+                    </div>
                 </div>
             ))}
         </div>
