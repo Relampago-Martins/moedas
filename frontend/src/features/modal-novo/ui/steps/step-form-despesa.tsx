@@ -3,6 +3,7 @@ import { FormDespesa } from '@/entities/movimentacoes/forms/form-despesa';
 import { StepObject } from '@/entities/stepper/lib/types';
 import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { despesa } from '@/shared/lib/forms';
+import { toISODate } from '@/shared/lib/utils';
 import { DespesaSchema } from '@/types/models/despesa';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
@@ -41,7 +42,7 @@ export function StepFormDespesa({
             form.setValue('categoria', categoria);
         });
         events.subscribe('onSelectDate', (date) => {
-            form.setValue('data', date.toISOString().split('T')[0]);
+            form.setValue('data', toISODate(date));
         });
         events.subscribe('onSelectContaBancaria', (contaBancaria) => {
             const conta = toContaBancariaForm(contaBancaria);

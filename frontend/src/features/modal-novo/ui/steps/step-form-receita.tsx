@@ -3,6 +3,7 @@ import { FormReceita } from '@/entities/movimentacoes/forms/form-receita';
 import { StepObject } from '@/entities/stepper/lib/types';
 import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { receita } from '@/shared/lib/forms';
+import { toISODate } from '@/shared/lib/utils';
 import { ReceitaSchema } from '@/types/models/receita';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
@@ -38,6 +39,9 @@ export function StepFormReceita({
     useEffect(() => {
         events.subscribe('onSelectCategoria', (categoria) => {
             form.setValue('categoria', categoria);
+        });
+        events.subscribe('onSelectDate', (date) => {
+            form.setValue('data', toISODate(date));
         });
         events.subscribe('onSelectContaBancaria', (contaBancaria) => {
             const conta = toContaBancariaForm(contaBancaria);
