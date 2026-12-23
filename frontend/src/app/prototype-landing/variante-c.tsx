@@ -1,51 +1,17 @@
 'use client';
-// PROTÓTIPO, variante C "Mosaico": hero cheio na cor primária com uma parede
-// inclinada de movimentações rolando; o básico do app; diferenciais em linhas
+// PROTÓTIPO, variante C "Mosaico":
+// topo com uma colagem de componentes variados do app; o básico; diferenciais em linhas
 // alternadas; carrossel de telas.
-import { ItemMovimentacao } from '@/entities/movimentacoes/item-movimentacao/ui';
 import { CardLimiteCategoria } from '@/entities/orcamento/ui/card-limite-categoria';
 import { Logo } from '@/shared/ui/custom/logo';
+import Link from 'next/link';
 import { CarrosselTelas, SecaoBasico } from './c-secoes';
 import { BotoesAcesso, SeloEmBreve, TEXTO } from './comum';
-import { LIMITES, MOVIMENTACOES } from './dados';
+import { ColagemComponentes } from './colagem';
+import { LIMITES } from './dados';
 import { PreviaAnotacao, PreviaCaixinhas } from './previas';
 
 export const nomeC = 'Mosaico';
-
-function Coluna({ inicio, duracao }: { inicio: number; duracao: number }) {
-    const itens = [...MOVIMENTACOES.slice(inicio), ...MOVIMENTACOES.slice(0, inicio)];
-    const lista = [...itens, ...itens];
-    return (
-        <div
-            className="flex w-[22rem] shrink-0 flex-col gap-3 motion-safe:animate-[subir_var(--d)_linear_infinite]"
-            style={{ ['--d' as string]: `${duracao}s` }}
-        >
-            {lista.map((m, i) => (
-                <div key={i} className="rounded-md shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]">
-                    <ItemMovimentacao gasto={m} />
-                </div>
-            ))}
-        </div>
-    );
-}
-
-function ParedeComponentes() {
-    return (
-        <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-[66%] bottom-0 overflow-hidden md:top-0 md:left-[45%]"
-        >
-            <style>{`@keyframes subir { from { transform: translateY(0) } to { transform: translateY(-50%) } }`}</style>
-            <div className="absolute -top-1/2 left-0 flex gap-4 [transform:rotate(-10deg)]">
-                <Coluna inicio={0} duracao={40} />
-                <Coluna inicio={3} duracao={52} />
-                <Coluna inicio={5} duracao={36} />
-                <Coluna inicio={2} duracao={46} />
-            </div>
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-primary to-transparent md:inset-y-0 md:right-auto md:h-auto md:w-40 md:bg-gradient-to-r" />
-        </div>
-    );
-}
 
 function Diferencial({ indice }: { indice: number }) {
     if (indice === 1) return <PreviaCaixinhas />;
@@ -62,23 +28,31 @@ function Diferencial({ indice }: { indice: number }) {
 export function VarianteC({ logado }: { logado: boolean }) {
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <section className="relative isolate overflow-hidden bg-primary text-primary-foreground">
-                <ParedeComponentes />
-                <div className="relative mx-auto flex min-h-[820px] max-w-6xl flex-col px-6 py-6 md:min-h-[640px]">
-                    <header className="flex items-center justify-between">
-                        <div className="rounded-lg bg-background px-3 py-2">
-                            <Logo comNome />
-                        </div>
-                    </header>
-                    <div className="flex max-w-lg flex-col gap-6 py-12 md:my-auto md:py-16">
-                        <h1 className="font-[family-name:var(--font-fantasma)] text-6xl leading-[1.02] text-balance md:text-7xl">
+            <section className="relative overflow-hidden bg-background">
+                <div className="absolute inset-x-0 top-0 -z-0 h-[420px] bg-[radial-gradient(ellipse_at_top,var(--color-primary)_0%,transparent_70%)] opacity-[0.08] md:h-full" />
+                <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+                    <Logo comNome />
+                    <Link
+                        href={logado ? '/dashboard' : '/login'}
+                        className="text-sm font-medium text-primary hover:underline"
+                    >
+                        {logado ? 'Ir para o meu Pharus' : 'Entrar'}
+                    </Link>
+                </header>
+                <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-6 pt-0 pb-16 md:grid-cols-[1fr_1.1fr] md:gap-12 md:pt-10 md:pb-24">
+                    <div className="flex flex-col gap-4 md:gap-6">
+                        <h1 className="font-[family-name:var(--font-fantasma)] text-[2.5rem] leading-[1.02] text-balance text-primary md:text-7xl">
                             {TEXTO.titulo}
                         </h1>
-                        <p className="max-w-[46ch] text-lg text-primary-foreground/85">
+                        <p className="max-w-[46ch] text-muted-foreground md:hidden">
+                            Organize o que entra e o que sai e planeje os próximos meses.
+                        </p>
+                        <p className="hidden max-w-[46ch] text-lg text-muted-foreground md:block">
                             {TEXTO.subtitulo}
                         </p>
-                        <BotoesAcesso logado={logado} invertido />
+                        <BotoesAcesso logado={logado} />
                     </div>
+                    <ColagemComponentes />
                 </div>
             </section>
 
