@@ -84,6 +84,11 @@ export function obj2SearchParams<T extends object>(obj: T) {
 /**
  * Recebe uma data no formato yyyy-mm-dd e retorna um objeto de data
  */
+/** Data no formato `yyyy-MM-dd`, no fuso local (`toISOString` usaria UTC). */
+export function toISODate(date: Date): string {
+    return format(date, 'yyyy-MM-dd');
+}
+
 export function getDateFromISO(data: string | null) {
     if (!data) return new Date();
 

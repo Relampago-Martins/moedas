@@ -1,5 +1,6 @@
 'use client';
 import { Stepper, StepperContent } from '@/entities/stepper/ui/stepper';
+import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { StepFormDespesa } from '@/features/modal-novo/ui/steps/step-form-despesa';
 import { StepListaCategorias } from '@/features/modal-novo/ui/steps/step-lista-categorias';
 import { StepSelectContaBancaria } from '@/features/modal-novo/ui/steps/step-select-conta-bancaria';
@@ -40,6 +41,9 @@ export function DespesaContent({ id }: DespesaContentProps) {
                 formValues={
                     {
                         ...despesa,
+                        contaBancaria: toContaBancariaForm(
+                            despesa?.conta_bancaria,
+                        ),
                         forma_pagamento: despesa?.forma_pagamento.sigla,
                         valor: Number(despesa?.valor.toString()),
                     } as DespesaSchema

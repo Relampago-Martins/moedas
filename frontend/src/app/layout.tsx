@@ -1,5 +1,6 @@
 import { ThemeProvider } from '@/components/theme-provider';
 import { poppins } from '@/shared/lib/fonts';
+import { EmotionRegistry } from '@/shared/ui/emotion-registry';
 import ReactQueryProvider from '@/shared/ui/react-query-provider';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -30,14 +31,16 @@ export default function RootLayout({
                 {/* <link rel="icon" href="/favicon.ico" /> */}
             </head>
             <body className={poppins.className}>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="light"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <ReactQueryProvider>{children}</ReactQueryProvider>
-                </ThemeProvider>
+                <EmotionRegistry>
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="light"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <ReactQueryProvider>{children}</ReactQueryProvider>
+                    </ThemeProvider>
+                </EmotionRegistry>
                 <Analytics />
                 <SpeedInsights sampleRate={0.5} />
             </body>

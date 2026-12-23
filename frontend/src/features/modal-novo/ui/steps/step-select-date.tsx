@@ -27,11 +27,11 @@ export function StepSelectDate() {
     return (
         <StepperContent value="calendario" level={2} className="md:w-fit">
             <DialogOrDrawerHeader
-                title={'Data da Compra'}
+                title={'Selecionar Data'}
                 onBack={() => previous()}
             />
-            <div className="flex gap-2">
-                <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 md:flex-row">
+                <div className="flex flex-wrap gap-2 md:flex-col md:flex-nowrap">
                     <Button
                         variant={'ghost'}
                         size={'sm'}
@@ -89,12 +89,12 @@ export function StepSelectDate() {
                         Próximo Mês
                     </Button>
                 </div>
-                <Separator orientation="vertical" className="" />
+                <Separator orientation="vertical" className="hidden md:block" />
                 <Calendar
                     mode="single"
                     selected={selected}
                     onSelect={selectDate}
-                    className="w-[300px]"
+                    className="mx-auto w-[300px]"
                 />
             </div>
         </StepperContent>
