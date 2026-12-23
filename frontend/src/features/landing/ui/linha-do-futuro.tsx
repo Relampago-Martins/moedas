@@ -21,7 +21,7 @@ const METAS: (Meta & {
         icone: 'ph-lifebuoy',
         x: 38,
         y: 62,
-        atraso: '[animation-delay:500ms]',
+        atraso: '[animation-delay:500ms]!',
         celular: { x: 38, y: 62, abaixo: true },
     },
     {
@@ -29,7 +29,7 @@ const METAS: (Meta & {
         icone: 'ph-car-profile',
         x: 66,
         y: 40,
-        atraso: '[animation-delay:800ms]',
+        atraso: '[animation-delay:800ms]!',
         celular: { x: 78, y: 27.7 },
     },
     {
@@ -37,7 +37,7 @@ const METAS: (Meta & {
         icone: 'ph-house-line',
         x: 90,
         y: 16,
-        atraso: '[animation-delay:1100ms]',
+        atraso: '[animation-delay:1100ms]!',
         celular: null,
     },
 ];
