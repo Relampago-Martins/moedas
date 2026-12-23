@@ -9,6 +9,7 @@ import {
     SecaoSeguranca,
     Topo,
 } from '@/features/landing';
+import { BotaoInstalarApp } from '@/features/instalar-app';
 import { fantasma } from '@/shared/lib/fonts';
 import type { Metadata } from 'next';
 
@@ -65,9 +66,15 @@ export default function Landing() {
                 <SecaoDiferenciais />
                 <SecaoComoFunciona />
                 <SecaoSeguranca />
-                <SecaoConviteFinal />
+                <SecaoConviteFinal
+                    extra={<BotaoInstalarApp className="mt-2" />}
+                />
             </main>
-            <Rodape />
+            <Rodape
+                extra={
+                    <BotaoInstalarApp className="-mx-0 h-auto gap-1.5 rounded-none p-0 font-normal text-muted-foreground hover:bg-transparent hover:text-foreground" />
+                }
+            />
             <CtaFixo alvoTopo="cta-topo" alvoFim="convite-final" />
         </div>
     );
