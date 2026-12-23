@@ -56,6 +56,9 @@ const nextConfig = {
 
 if (process.env.NODE_ENV !== 'production') {
     // Configurações de debug, aplicadas apenas fora de produção
+    // O backend local (localhost) resolve para IP privado, que o otimizador
+    // de imagens do Next 16 bloqueia por padrão (proteção contra SSRF).
+    nextConfig.images.dangerouslyAllowLocalIP = true;
     nextConfig.allowedDevOrigins = [
         ...new Set(imageProviders.map((url) => url.hostname)),
     ];
