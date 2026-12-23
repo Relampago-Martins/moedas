@@ -11,6 +11,7 @@ from moedas.serializers.movimentacao import (
     DespesaSerializer,
     MovimentacaoSerializer,
     ReceitaSerializer,
+    ResumoTipoSerializer,
 )
 from moedas.serializers.orcamento import OrcamentoDoMesSerializer
 
@@ -24,4 +25,5 @@ __all__ = [
     "MovimentacaoSerializer",
     "OrcamentoDoMesSerializer",
     "ReceitaSerializer",
+    "ResumoTipoSerializer",
 ]

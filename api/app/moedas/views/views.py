@@ -20,6 +20,7 @@ from moedas.filters import (
     ReceitaFilter,
 )
 from moedas.models import Categoria, Despesa, Movimentacao, Receita
+from moedas.pagination import MovimentacaoPagination
 
 
 # Create your views here.
@@ -46,8 +47,8 @@ class DespesaViewSet(viewsets.ModelViewSet):
         return self.queryset.filter(user=self.request.user)
 
 
-class CategoriaViewSet(viewsets.ModelViewSet):
-    """ViewSet para Categorias"""
+class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
+    """ViewSet para Categorias; só leitura, porque as categorias base são de todos."""
 
     queryset = Categoria.objects.all()
     serializer_class = moedas_serializers.CategoriaSerializer
@@ -146,10 +147,33 @@ class MovimentacaoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Movimentacao.objects.all()
     serializer_class = moedas_serializers.MovimentacaoSerializer
     filterset_class = MovimentacaoFilter
-    # pagination_class = StandardResultsSetPagination
+    pagination_class = MovimentacaoPagination
 
     def get_queryset(self):
-        return self.queryset.filter(user=self.request.user).order_by("-data")
+        # o id desempata o mesmo dia: sem ele um item pode repetir ou sumir entre páginas
+        return self.queryset.filter(user=self.request.user).order_by("-data", "-id")
+
+    @action(detail=False, methods=["get"])
+    def resumo(self, request: Request) -> Response:  # noqa: ARG002
+        """Total e soma por dia de despesas e receitas, com os mesmos filtros da lista."""
+        por_dia = (
+            self.filter_queryset(self.get_queryset())
+            .values("tipo", "data")
+            .annotate(total=Sum("valor"))
+            .order_by("data")
+        )
+        resumo = {"D": [], "R": []}
+        for dia in por_dia:
+            if dia["tipo"] in resumo:
+                resumo[dia["tipo"]].append({"data": dia["data"], "valor": dia["total"]})
+        return Response(
+            {
+                tipo: moedas_serializers.ResumoTipoSerializer(
+                    {"total": sum(dia["valor"] for dia in dias), "por_dia": dias},
+                ).data
+                for tipo, dias in resumo.items()
+            },
+        )
 
 
 class CarteiraView(views.APIView):
