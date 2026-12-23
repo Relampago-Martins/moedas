@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#f1f5f9" />
+        <meta name="robots" content="noindex" />
+        <title>Sem conexão · Pharus</title>
+        <!--
+            Página servida pelo service worker quando não há internet.
+            Fica toda neste arquivo (estilo e ícone embutidos) porque, sem
+            rede, nenhum outro arquivo do site pode ser carregado.
+            Cores do tema claro, o mesmo com que o app abre: --primary #001675, --muted-foreground, --background.
+        -->
+        <style>
+            :root {
+                color-scheme: light;
+                --fundo: #f1f5f9;
+                --texto: #0f172a;
+                --suave: #6b7280;
+                --primaria: #001675;
+                --primaria-texto: #fff7ed;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                min-height: 100svh;
+                display: grid;
+                place-items: center;
+                padding: 24px;
+                background: var(--fundo);
+                color: var(--texto);
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    'Segoe UI',
+                    Roboto,
+                    sans-serif;
+                text-align: center;
+            }
+            main {
+                max-width: 22rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+            }
+            svg {
+                width: 56px;
+                height: 56px;
+                color: var(--primaria);
+            }
+            h1 {
+                margin: 8px 0 0;
+                font-size: 1.5rem;
+                line-height: 1.2;
+                color: var(--primaria);
+            }
+            p {
+                margin: 0;
+                color: var(--suave);
+                line-height: 1.5;
+                text-wrap: pretty;
+            }
+            button {
+                margin-top: 8px;
+                height: 48px;
+                min-width: 14rem;
+                border: 0;
+                border-radius: 999px;
+                padding: 0 28px;
+                font: inherit;
+                font-weight: 500;
+                background: var(--primaria);
+                color: var(--primaria-texto);
+                cursor: pointer;
+            }
+            button:focus-visible {
+                outline: 2px solid var(--primaria);
+                outline-offset: 3px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <!-- Ícone "wifi cortado" (Phosphor, regular). -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                <path
+                    d="M213.92,210.62a8,8,0,1,1-11.84,10.76L172.3,188.62a8,8,0,0,1-.53.62,64,64,0,0,0-87.54,0,8,8,0,1,1-11-11.63,80,80,0,0,1,79.68-17.55l-20-22A112.62,112.62,0,0,0,49,159.34,8,8,0,1,1,37.56,148.17a128.65,128.65,0,0,1,84.88-35.46L101.35,89.5A160.47,160.47,0,0,0,16.6,134.41,8,8,0,0,1,5.44,122.94,176.38,176.38,0,0,1,89.86,76.85L42.08,24.38A8,8,0,1,1,53.92,13.62ZM128,192a16,16,0,1,0,16,16A16,16,0,0,0,128,192Zm122.56-69.06A176,176,0,0,0,128,72a179.4,179.4,0,0,0-17.84.89,8,8,0,0,0,1.6,15.92A163.3,163.3,0,0,1,128,88a160,160,0,0,1,111.4,45.06,8,8,0,1,0,11.16-11.47ZM218.44,159.34a8,8,0,1,0,11.32-11.31A128.47,128.47,0,0,0,170.46,116.4a8,8,0,0,0-3.62,15.58A112.67,112.67,0,0,1,218.44,159.34Z"
+                />
+            </svg>
+            <h1>Você está sem conexão</h1>
+            <p>
+                O Pharus precisa de internet para mostrar as suas contas e
+                movimentações. Assim que a conexão voltar, é só tentar de novo.
+            </p>
+            <button type="button" id="tentar">Tentar de novo</button>
+        </main>
+        <script>
+            document
+                .getElementById('tentar')
+                .addEventListener('click', () => location.reload());
+            window.addEventListener('online', () => location.reload());
+        </script>
+    </body>
+</html>

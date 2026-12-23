@@ -1,3 +1,5 @@
+import { BotaoInstalarApp } from '@/features/instalar-app';
+
 export default function Page() {
     return (
         <div className="px-6 py-6 md:px-8">
@@ -9,6 +11,11 @@ export default function Page() {
                 informações pessoais, preferências de exibição e outras
                 configurações.
             </p>
+            {/* O botão some sozinho quando o app já está instalado. */}
+            <BotaoInstalarApp
+                rotulo="Instalar o Pharus neste aparelho"
+                className="mt-6 h-11 border bg-card px-5"
+            />
         </div>
     );
 }

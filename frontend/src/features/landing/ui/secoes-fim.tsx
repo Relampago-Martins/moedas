@@ -109,7 +109,8 @@ export function SecaoSeguranca() {
     );
 }
 
-export function SecaoConviteFinal() {
+/** `extra` aparece embaixo do botão principal (ex.: "Instalar o app"). */
+export function SecaoConviteFinal({ extra }: { extra?: React.ReactNode }) {
     return (
         <section
             id="convite-final"
@@ -137,13 +138,15 @@ export function SecaoConviteFinal() {
                     <span className="text-xs text-muted-foreground">
                         Gratuito e sem cartão de crédito.
                     </span>
+                    {extra}
                 </div>
             </div>
         </section>
     );
 }
 
-export function Rodape() {
+/** `extra` entra no fim dos links do rodapé. */
+export function Rodape({ extra }: { extra?: React.ReactNode }) {
     return (
         <footer className="border-t">
             <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 pb-28 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-10">
@@ -172,6 +175,7 @@ export function Rodape() {
                     >
                         Privacidade e termos
                     </Link>
+                    {extra}
                 </nav>
             </div>
         </footer>
