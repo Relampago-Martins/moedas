@@ -2,6 +2,12 @@
 // metas de quem está começando, com um aviso em cada uma. O aviso imita um
 // componente do app que ainda não existe.
 import { cn } from '@/shared/lib/utils';
+import {
+    KEYFRAMES_METAS,
+    montarPercurso,
+    RASTRO,
+    type Trecho,
+} from '../lib/percurso-da-luz';
 
 type Meta = {
     nome: string;
@@ -64,12 +70,61 @@ const METAS: (Meta & {
 
 const INICIO = { x: 12, y: 82 };
 const PASSADO = 'M0,88 C4,86.4 8,84.2 12,82';
-const FUTURO =
-    'C20.67,77.2 29.33,68.8 38,62 C47.33,54.7 56.67,48.4 66,40 C74,32.8 82,22.4 90,16 C93.33,13.3 96.67,11.7 100,10';
+const CURVA: Trecho[] = [
+    [
+        [12, 82],
+        [20.67, 77.2],
+        [29.33, 68.8],
+        [38, 62],
+    ],
+    [
+        [38, 62],
+        [47.33, 54.7],
+        [56.67, 48.4],
+        [66, 40],
+    ],
+    [
+        [66, 40],
+        [74, 32.8],
+        [82, 22.4],
+        [90, 16],
+    ],
+    [
+        [90, 16],
+        [93.33, 13.3],
+        [96.67, 11.7],
+        [100, 10],
+    ],
+];
+const FUTURO = CURVA.map(([, a, b, c]) => `C${a} ${b} ${c}`).join(' ');
 
-/** Pouco antes de o cometa chegar em `x`: 1,3s de espera e 3,6s para ir de 12 a 104. */
-const chegada = (x: number) =>
-    `${(1.3 + ((x - INICIO.x) / 92) * 3.6).toFixed(2)}s`;
+const PERCURSO = {
+    tela: montarPercurso(
+        'tela',
+        CURVA,
+        METAS.map((meta) => meta.x),
+        { x: '-8.25rem', y: '-3.5rem' },
+    ),
+    celular: montarPercurso(
+        'celular',
+        CURVA,
+        METAS.flatMap((meta) => (meta.celular ? [meta.celular.x] : [])),
+        { x: '-7rem', y: '-2.625rem' },
+    ),
+};
+
+/** Animações da meta em variáveis, para trocar entre celular e desktop no CSS. */
+function animacoesDaMeta({ x, celular }: (typeof METAS)[number]) {
+    const variaveis: Record<string, string> = {};
+    for (const [parte, valor] of Object.entries(PERCURSO.tela.meta(x)))
+        variaveis[`--${parte}-tela`] = valor;
+    if (celular)
+        for (const [parte, valor] of Object.entries(
+            PERCURSO.celular.meta(celular.x),
+        ))
+            variaveis[`--${parte}-celular`] = valor;
+    return variaveis;
+}
 
 /** Ponto de luz que percorre a linha, com um rastro que ilumina a área abaixo. */
 function Cometa() {
@@ -77,12 +132,23 @@ function Cometa() {
         <div
             aria-hidden
             className="[container-type:size] pointer-events-none absolute inset-0 motion-reduce:hidden"
+            style={
+                {
+                    '--rastro': `${RASTRO.largura}cqw`,
+                    '--luz-tela': PERCURSO.tela.animacao('luz'),
+                    '--luz-celular': PERCURSO.celular.animacao('luz'),
+                    '--rastro-tela': PERCURSO.tela.animacao('rastro'),
+                    '--rastro-celular': PERCURSO.celular.animacao('rastro'),
+                    '--fixo-tela': PERCURSO.tela.animacao('rastro-fixo'),
+                    '--fixo-celular': PERCURSO.celular.animacao('rastro-fixo'),
+                } as React.CSSProperties
+            }
         >
-            <div className="absolute inset-y-0 left-0 w-[26cqw] animate-rastro overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_82%,transparent)]">
+            <div className="absolute inset-y-0 left-0 w-(--rastro) [animation:var(--rastro-celular)] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_82%,transparent)] sm:[animation:var(--rastro-tela)]">
                 <svg
                     viewBox="0 0 100 100"
                     preserveAspectRatio="none"
-                    className="absolute inset-y-0 left-0 h-full w-[100cqw] animate-rastro-fixo"
+                    className="absolute inset-y-0 left-0 h-full w-[100cqw] [animation:var(--fixo-celular)] sm:[animation:var(--fixo-tela)]"
                 >
                     <defs>
                         <linearGradient
@@ -117,7 +183,7 @@ function Cometa() {
                     />
                 </svg>
             </div>
-            <div className="absolute top-0 left-0 size-0 animate-cometa">
+            <div className="absolute top-0 left-0 size-0 [animation:var(--luz-celular)] sm:[animation:var(--luz-tela)]">
                 <span className="absolute size-44 -translate-1/2 rounded-full bg-[radial-gradient(closest-side,var(--secondary),transparent)] opacity-35 sm:size-72 sm:opacity-50" />
                 <span className="absolute size-3 -translate-1/2 rounded-full bg-white shadow-[0_0_0_3px_var(--secondary),0_0_18px_4px_var(--secondary)]" />
             </div>
@@ -128,8 +194,8 @@ function Cometa() {
 /** Aviso no topo de uma pilha de cards: por trás de cada meta há outras etapas. */
 function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
     return (
-        <div className="relative isolate motion-safe:animate-meta-saltar motion-safe:[animation-delay:var(--chegada)]">
-            <span className="absolute -inset-x-10 -inset-y-14 -z-20 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_60%,transparent),transparent)] opacity-0 motion-safe:animate-meta-acender motion-safe:[animation-delay:var(--chegada)] sm:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_80%,transparent),transparent)]" />
+        <div className="relative isolate motion-safe:[animation:var(--salto)]">
+            <span className="absolute -inset-x-10 -inset-y-14 -z-20 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_60%,transparent),transparent)] opacity-0 motion-safe:[animation:var(--brilho)] sm:bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--secondary)_80%,transparent),transparent)]" />
             {fundo.map((giro) => (
                 <span
                     key={giro}
@@ -139,11 +205,13 @@ function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
                     )}
                 />
             ))}
-            <div className="flex items-center gap-2 rounded-xl border bg-card py-1.5 pr-3 pl-2 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
+            <div className="relative flex items-center gap-2 overflow-hidden rounded-xl border bg-card py-1.5 pr-3 pl-2 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
+                {/* A luz enche o último card, vinda do lado do ponto. */}
+                <span className="absolute inset-0 origin-right bg-linear-to-l from-secondary/60 to-secondary/25 opacity-0 motion-safe:[animation:var(--carga)]" />
+                <span className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
                     <i className={`ph ${icone} text-lg sm:text-xl`} />
                 </span>
-                <span className="flex flex-col text-left">
+                <span className="relative flex flex-col text-left">
                     <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-success-foreground sm:text-xs">
                         {submeta ? 'Submeta alcançada' : 'Meta alcançada'}
                         <i className="ph-bold ph-check" />
@@ -153,7 +221,7 @@ function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
                     </span>
                 </span>
             </div>
-            <span className="absolute inset-0 rounded-xl border-2 border-secondary opacity-0 motion-safe:animate-meta-acender motion-safe:[animation-delay:var(--chegada)]" />
+            <span className="absolute inset-0 rounded-xl border-2 border-secondary opacity-0 motion-safe:[animation:var(--borda)]" />
         </div>
     );
 }
@@ -198,6 +266,9 @@ export function LinhaDoFuturo() {
                 />
             </svg>
 
+            <style>
+                {PERCURSO.tela.css + PERCURSO.celular.css + KEYFRAMES_METAS}
+            </style>
             <Cometa />
 
             <div
@@ -216,7 +287,7 @@ export function LinhaDoFuturo() {
                     key={meta.nome}
                     aria-hidden
                     className={cn(
-                        'absolute inset-0 [--chegada:var(--chegada-celular)] [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--chegada:var(--chegada-tela)] sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
+                        'absolute inset-0 [--borda:var(--borda-celular)] [--brilho:var(--brilho-celular)] [--carga:var(--carga-celular)] [--ponto:var(--ponto-celular)] [--salto:var(--salto-celular)] [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--borda:var(--borda-tela)] sm:[--brilho:var(--brilho-tela)] sm:[--carga:var(--carga-tela)] sm:[--ponto:var(--ponto-tela)] sm:[--salto:var(--salto-tela)] sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
                         !meta.celular && 'hidden sm:block',
                         meta.atraso,
                     )}
@@ -224,16 +295,16 @@ export function LinhaDoFuturo() {
                         {
                             '--x-tela': `${meta.x}%`,
                             '--y-tela': `${meta.y}%`,
-                            '--chegada-tela': chegada(meta.x),
-                            '--chegada-celular': chegada(
-                                meta.celular?.x ?? meta.x,
-                            ),
+                            ...animacoesDaMeta(meta),
                             '--x-celular': `${meta.celular?.x ?? meta.x}%`,
                             '--y-celular': `${meta.celular?.y ?? meta.y}%`,
                         } as React.CSSProperties
                     }
                 >
-                    <span className="absolute top-(--y) left-(--x) size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background" />
+                    <span className="absolute top-(--y) left-(--x) size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background">
+                        {/* Fica aceso depois que a luz passa. */}
+                        <span className="absolute -inset-[3px] rounded-full border-[3px] border-secondary bg-white opacity-0 motion-safe:[animation:var(--ponto)]" />
+                    </span>
                     {/* O `min` impede o aviso de sair pela esquerda em telas estreitas. */}
                     <div
                         className={cn(
