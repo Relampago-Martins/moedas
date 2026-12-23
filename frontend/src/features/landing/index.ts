@@ -1,4 +1,5 @@
 export { CtaFixo } from './ui/acesso';
+export { PrivacidadeETermos } from './ui/privacidade-e-termos';
 export {
     SecaoConviteFinal,
     SecaoComoFunciona,
@@ -10,4 +11,4 @@ export {
     SecaoDiferenciais,
     SecaoIdentificacao,
 } from './ui/secoes-produto';
-export { Topo } from './ui/topo';
+export { Cabecalho, Topo } from './ui/topo';

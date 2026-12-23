@@ -77,6 +77,13 @@ export function SecaoSeguranca() {
                         Você decide o que registrar. O Pharus guarda os seus
                         números para você planejar, e só isso.
                     </p>
+                    <Link
+                        href="/privacidade-e-termos"
+                        className="inline-flex items-center gap-1.5 self-start py-1 text-sm font-medium text-primary hover:underline"
+                    >
+                        Ler a política de privacidade e os termos
+                        <i className="ph ph-arrow-right" aria-hidden />
+                    </Link>
                 </div>
                 <ul className="grid gap-4 sm:grid-cols-3">
                     {GARANTIAS.map((g) => (
@@ -146,7 +153,7 @@ export function Rodape() {
                         Pharus · Planejamento financeiro pessoal
                     </span>
                 </div>
-                <nav className="flex gap-6 text-sm">
+                <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
                     <Link
                         href="/login"
                         className="text-muted-foreground hover:text-foreground"
@@ -158,6 +165,12 @@ export function Rodape() {
                         className="text-muted-foreground hover:text-foreground"
                     >
                         Criar conta
+                    </Link>
+                    <Link
+                        href="/privacidade-e-termos"
+                        className="text-muted-foreground hover:text-foreground"
+                    >
+                        Privacidade e termos
                     </Link>
                 </nav>
             </div>
