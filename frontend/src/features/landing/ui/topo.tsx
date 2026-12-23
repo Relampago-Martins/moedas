@@ -47,7 +47,7 @@ export function Topo() {
                 </p>
                 <div
                     id="cta-topo"
-                    className="order-last flex w-full flex-col items-center gap-2 px-4 pt-4 pb-6 sm:mt-8 sm:w-auto sm:p-0"
+                    className="order-last flex w-full flex-col items-center gap-4 px-4 pt-10 pb-8 sm:mt-8 sm:w-auto sm:gap-2 sm:p-0 max-sm:[@media(max-height:600px)]:pt-6"
                 >
                     <BotaoPrincipal className="w-full sm:w-auto" />
                     <span className="text-xs text-muted-foreground">
@@ -55,7 +55,7 @@ export function Topo() {
                     </span>
                 </div>
             </div>
-            <div className="relative mt-9 h-50 sm:mt-16 sm:h-auto lg:mt-4">
+            <div className="relative mt-12 h-50 sm:mt-16 sm:h-auto lg:mt-4 max-sm:[@media(max-height:600px)]:mt-9">
                 <LinhaDoFuturo />
             </div>
         </section>
