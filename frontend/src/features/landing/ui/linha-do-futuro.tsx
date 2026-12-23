@@ -80,16 +80,16 @@ function AvisoMeta({ nome, icone, submeta, fundo }: Meta) {
                     )}
                 />
             ))}
-            <div className="flex items-center gap-2.5 rounded-xl border bg-card py-2.5 pr-4 pl-2.5 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
-                    <i className={`ph ${icone} text-xl`} />
+            <div className="flex items-center gap-2 rounded-xl border bg-card py-1.5 pr-3 pl-2 whitespace-nowrap text-card-foreground shadow-sm sm:gap-3 sm:py-3 sm:pr-5 sm:pl-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground sm:size-10">
+                    <i className={`ph ${icone} text-lg sm:text-xl`} />
                 </span>
                 <span className="flex flex-col text-left">
-                    <span className="flex items-center gap-1 text-xs font-medium text-success-foreground">
+                    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-success-foreground sm:text-xs">
                         {submeta ? 'Submeta alcançada' : 'Meta alcançada'}
                         <i className="ph-bold ph-check" />
                     </span>
-                    <span className="text-sm font-medium sm:text-base">
+                    <span className="text-sm leading-tight font-medium sm:text-base sm:leading-normal">
                         {nome}
                     </span>
                 </span>
@@ -174,7 +174,7 @@ export function LinhaDoFuturo() {
                             'absolute',
                             meta.celular?.abaixo
                                 ? 'top-[calc(var(--y)+1.125rem)] right-4 max-[359px]:right-2 sm:top-auto sm:right-[min(100%-var(--x),100%-18rem)] sm:bottom-[calc(100%-var(--y)+1.5rem)]'
-                                : 'right-[min(100%-var(--x),100%-16.25rem)] bottom-[calc(100%-var(--y)+1.5rem)]',
+                                : 'right-[min(100%-var(--x),100%-16.25rem)] bottom-[calc(100%-var(--y)+1.125rem)] sm:bottom-[calc(100%-var(--y)+1.5rem)]',
                         )}
                     >
                         <AvisoMeta

@@ -24,9 +24,10 @@ export function Cabecalho() {
 
 export function Topo() {
     return (
-        // No celular, o topo ocupa a tela inteira: título, linha e botão, nessa
-        // ordem. O `contents` solta os filhos do bloco de texto para isso.
-        <section className="flex min-h-[min(100svh,54rem)] flex-col overflow-hidden sm:block sm:min-h-0">
+        // No celular a ordem é título, linha e botão, e o botão precisa caber na
+        // tela com as barras do navegador abertas; por isso a altura fixa da
+        // linha. O `contents` solta os filhos do bloco de texto para isso.
+        <section className="flex flex-col overflow-hidden sm:block">
             <div className="shrink-0">
                 <Cabecalho />
             </div>
@@ -54,7 +55,7 @@ export function Topo() {
                     </span>
                 </div>
             </div>
-            <div className="relative mt-12 min-h-64 flex-1 max-[359px]:min-h-72 sm:mt-16 sm:min-h-0 lg:mt-4">
+            <div className="relative mt-9 h-50 sm:mt-16 sm:h-auto lg:mt-4">
                 <LinhaDoFuturo />
             </div>
         </section>
