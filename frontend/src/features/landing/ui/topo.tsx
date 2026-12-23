@@ -31,17 +31,12 @@ export function Topo() {
                 <Cabecalho />
             </div>
             <div className="contents sm:mx-auto sm:flex sm:max-w-4xl sm:flex-col sm:items-center sm:px-6 sm:pt-14 sm:text-center lg:pt-16">
-                <h1 className="px-4 pt-4 font-display text-[clamp(2.25rem,11.4vw,3.25rem)] leading-[1.04] tracking-[-0.01em] text-primary sm:p-0 sm:text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)]">
-                    <span className="block text-balance">
-                        Seu futuro merece um plano.
-                    </span>{' '}
-                    <span className="block text-balance">
-                        Comece por este mês.
-                    </span>
+                <h1 className="px-4 pt-4 font-display text-[clamp(2.25rem,11.4vw,3.25rem)] leading-[1.04] tracking-[-0.01em] text-balance text-primary sm:p-0 sm:text-[clamp(2.5rem,1.5rem+4.4vw,4.75rem)]">
+                    O app que acompanha a sua evolução financeira
                 </h1>
-                <p className="hidden max-w-[48ch] text-pretty text-muted-foreground sm:mt-6 sm:block sm:text-lg">
-                    Com o Pharus, você define limites, acompanha o mês e prepara
-                    o seu dinheiro para o que vem depois.
+                <p className="hidden max-w-[48ch] text-balance text-muted-foreground sm:mt-6 sm:block sm:text-lg">
+                    Defina limites, veja para onde vai o seu dinheiro e prepare
+                    o que vem depois.
                 </p>
                 <div
                     id="cta-topo"

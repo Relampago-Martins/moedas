@@ -10,8 +10,11 @@ const METAS: (Meta & {
     x: number;
     y: number;
     atraso: string;
-    /** No celular, a primeira meta não cabe à esquerda do ponto. */
-    abaixoNoCelular?: boolean;
+    /**
+     * No celular cabem só duas metas: a primeira com o aviso abaixo do ponto
+     * e a segunda mais adiante na curva, para dar respiro.
+     */
+    celular: { x: number; y: number; abaixo?: boolean } | null;
 })[] = [
     {
         nome: 'Reserva de emergência',
@@ -19,7 +22,7 @@ const METAS: (Meta & {
         x: 38,
         y: 62,
         atraso: '[animation-delay:500ms]',
-        abaixoNoCelular: true,
+        celular: { x: 38, y: 62, abaixo: true },
     },
     {
         nome: 'Primeiro carro',
@@ -27,6 +30,7 @@ const METAS: (Meta & {
         x: 66,
         y: 40,
         atraso: '[animation-delay:800ms]',
+        celular: { x: 78, y: 27.7 },
     },
     {
         nome: 'Primeiro apartamento',
@@ -34,6 +38,7 @@ const METAS: (Meta & {
         x: 90,
         y: 16,
         atraso: '[animation-delay:1100ms]',
+        celular: null,
     },
 ];
 
@@ -63,7 +68,7 @@ export function LinhaDoFuturo() {
     return (
         <div
             role="img"
-            aria-label="Uma linha sai de hoje, com o texto Comece agora, e sobe passando por três metas alcançadas: reserva de emergência, primeiro carro e primeiro apartamento."
+            aria-label="Uma linha sai deste mês e sobe passando por avisos de metas alcançadas, como a reserva de emergência e o primeiro carro."
             className="absolute inset-0 select-none sm:relative sm:h-80 lg:h-[22rem]"
         >
             <svg
@@ -106,7 +111,7 @@ export function LinhaDoFuturo() {
             >
                 <span className="absolute size-5 -translate-1/2 rounded-full border-4 border-background bg-secondary" />
                 <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap sm:left-0 sm:-translate-x-1/2">
-                    Comece agora
+                    Este mês
                 </span>
             </div>
 
@@ -115,27 +120,27 @@ export function LinhaDoFuturo() {
                     key={meta.nome}
                     aria-hidden
                     className={cn(
-                        'absolute inset-0 motion-safe:animate-plano-surgir',
+                        'absolute inset-0 [--x:var(--x-celular)] [--y:var(--y-celular)] motion-safe:animate-plano-surgir sm:[--x:var(--x-tela)] sm:[--y:var(--y-tela)]',
+                        !meta.celular && 'hidden sm:block',
                         meta.atraso,
                     )}
+                    style={
+                        {
+                            '--x-tela': `${meta.x}%`,
+                            '--y-tela': `${meta.y}%`,
+                            '--x-celular': `${meta.celular?.x ?? meta.x}%`,
+                            '--y-celular': `${meta.celular?.y ?? meta.y}%`,
+                        } as React.CSSProperties
+                    }
                 >
-                    <span
-                        className="absolute size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background"
-                        style={{ left: `${meta.x}%`, top: `${meta.y}%` }}
-                    />
+                    <span className="absolute top-(--y) left-(--x) size-4 -translate-1/2 rounded-full border-[3px] border-primary bg-background" />
                     <div
                         className={cn(
                             'absolute',
-                            meta.abaixoNoCelular
+                            meta.celular?.abaixo
                                 ? 'top-[calc(var(--y)+0.875rem)] right-4 sm:top-auto sm:right-[calc(100%-var(--x))] sm:bottom-[calc(100%-var(--y)+0.875rem)]'
                                 : 'right-[calc(100%-var(--x))] bottom-[calc(100%-var(--y)+0.875rem)]',
                         )}
-                        style={
-                            {
-                                '--x': `${meta.x}%`,
-                                '--y': `${meta.y}%`,
-                            } as React.CSSProperties
-                        }
                     >
                         <AvisoMeta nome={meta.nome} icone={meta.icone} />
                     </div>

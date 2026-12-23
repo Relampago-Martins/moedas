@@ -4,7 +4,7 @@ import { ImageResponse } from 'next/og';
 
 // Imagem que aparece ao compartilhar o link (WhatsApp, Instagram, LinkedIn).
 // As cores são as do tema claro do app: --primary, --card, --secondary.
-export const alt = 'Pharus: seu futuro merece um plano';
+export const alt = 'Pharus: o app que acompanha a sua evolução financeira';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -83,7 +83,7 @@ export default async function Image() {
                         fontFamily: 'Fantasma',
                     }}
                 >
-                    Seu futuro merece um plano
+                    O app que acompanha a sua evolução financeira
                 </div>
                 <div style={{ display: 'flex', fontSize: 28, color: LARANJA }}>
                     Orçamento e planejamento financeiro pessoal
