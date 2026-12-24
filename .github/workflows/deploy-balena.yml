@@ -1,10 +1,11 @@
 name: Disparar deploy no Balena
 
-# Quando há push na main ou na developer, pede ao repositório high-martin
-# que monte uma nova release no Balena com o último código das duas branches.
+# Quando há push na main (produção) ou na pre-prod (pré-produção), pede ao
+# repositório high-martin que monte uma nova release no Balena com o último
+# código das duas branches. Push na developer não dispara deploy.
 on:
   push:
-    branches: [main, developer]
+    branches: [main, pre-prod]
 
 jobs:
   disparar:
