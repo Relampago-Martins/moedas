@@ -6,6 +6,7 @@ import { TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Despesa } from '@/types/models/despesa';
 import { motion } from 'motion/react';
 import Image from 'next/image';
+import { MenuOpcoesMovimentacao } from '../menu-opcoes-movimentacao';
 import { DespesaSkeleton } from '../skeletons/despesa';
 
 type DespesaDetailContext = {
@@ -105,30 +106,37 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                             </span>
                         </div>
                     </div>
-                    <Button
-                        className="col-span-2"
-                        variant={'outline'}
-                        onClick={() =>
-                            goToStep({
-                                name: 'editar',
-                                level: 1,
-                            })
-                        }
-                    >
-                        Editar
-                    </Button>
-                    <Button
-                        className="col-span-1"
-                        variant={'destructive'}
-                        onClick={() => {
-                            goToStep({
-                                name: 'excluir',
-                                level: 1,
-                            });
-                        }}
-                    >
-                        Excluir
-                    </Button>
+                    <div className="col-span-3 flex gap-2">
+                        <Button
+                            className="flex-1"
+                            variant={'outline'}
+                            onClick={() =>
+                                goToStep({
+                                    name: 'editar',
+                                    level: 1,
+                                })
+                            }
+                        >
+                            Editar
+                        </Button>
+                        <MenuOpcoesMovimentacao
+                            opcoes={[
+                                {
+                                    label: 'Criar a partir desta',
+                                    icone: 'ph-copy',
+                                    onSelect: () =>
+                                        goToStep({ name: 'copiar', level: 1 }),
+                                },
+                                {
+                                    label: 'Excluir',
+                                    icone: 'ph-trash',
+                                    destrutiva: true,
+                                    onSelect: () =>
+                                        goToStep({ name: 'excluir', level: 1 }),
+                                },
+                            ]}
+                        />
+                    </div>
                 </motion.div>
             ) : (
                 <DespesaSkeleton />

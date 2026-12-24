@@ -14,6 +14,11 @@ O total de **Despesas** com data dentro de um período. Transferências e invest
 gasto.
 _Avoid_: consumo, saída
 
+**Cópia**:
+Uma **Movimentação** nova criada a partir dos dados de outra. Depois de salva, não tem ligação
+com a original: mudar ou excluir uma não afeta a outra.
+_Avoid_: duplicata, clone
+
 ## Planejamento
 
 **Orçamento**:

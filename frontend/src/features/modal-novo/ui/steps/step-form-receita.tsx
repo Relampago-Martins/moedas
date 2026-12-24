@@ -70,7 +70,7 @@ export function StepFormReceita({
                         </span>
                     }
                     onBack={() => {
-                        form.reset(formValues?.id ? formValues : emptyForm);
+                        form.reset(formValues ?? emptyForm);
                         previous();
                     }}
                 />

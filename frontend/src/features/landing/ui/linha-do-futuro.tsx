@@ -289,9 +289,7 @@ export function LinhaDoFuturo() {
                 <span className="absolute flex size-7 -translate-1/2 items-center justify-center rounded-full border-2 border-background bg-secondary text-white sm:size-9">
                     <i className="ph-bold ph-flag text-xs sm:text-base" />
                 </span>
-                <span className="absolute top-4 -left-6 text-sm font-medium whitespace-nowrap max-[359px]:-left-8 max-[359px]:text-xs sm:top-6 sm:left-0 sm:-translate-x-1/2">
-                    Este mês
-                </span>
+
             </div>
 
             {METAS.map((meta) => (

@@ -42,7 +42,6 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
                         className,
                     )}
                     inputMode="numeric"
-                    defaultValue={value}
                     value={displayValue}
                     onInput={handleChange}
                     ref={ref}

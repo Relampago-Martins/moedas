@@ -1,1 +1,1 @@
-export type MovimentacaoSteps = 'detail' | 'editar' | 'excluir' | 'lista-categorias';
+export type MovimentacaoSteps = 'detail' | 'editar' | 'copiar' | 'excluir' | 'lista-categorias';
