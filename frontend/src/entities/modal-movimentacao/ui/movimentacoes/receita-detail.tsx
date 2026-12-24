@@ -6,6 +6,7 @@ import { TradeUpIcon } from '@/shared/ui/huge-icons/receita';
 import { Receita } from '@/types/models/receita';
 import { motion } from 'motion/react';
 import { CalendarIcon } from 'lucide-react';
+import { MenuOpcoesMovimentacao } from '../menu-opcoes-movimentacao';
 import { ReceitaSkeleton } from '../skeletons/receita';
 
 type ReceitaDetailContext = {
@@ -48,8 +49,9 @@ export function StepReceitaDetail({ receita }: ReceitaDetailContext) {
                             </span>
                         </div>
                     </div>
-                    <div className="mt-2 flex items-center justify-end gap-2">
+                    <div className="mt-2 flex items-center gap-2">
                         <Button
+                            className="flex-1"
                             variant={'outline'}
                             onClick={() => {
                                 goToStep({ name: 'editar', level: 1 });
@@ -57,14 +59,23 @@ export function StepReceitaDetail({ receita }: ReceitaDetailContext) {
                         >
                             Editar
                         </Button>
-                        <Button
-                            variant={'destructive'}
-                            onClick={() => {
-                                goToStep({ name: 'excluir', level: 1 });
-                            }}
-                        >
-                            Excluir
-                        </Button>
+                        <MenuOpcoesMovimentacao
+                            opcoes={[
+                                {
+                                    label: 'Criar a partir desta',
+                                    icone: 'ph-copy',
+                                    onSelect: () =>
+                                        goToStep({ name: 'copiar', level: 1 }),
+                                },
+                                {
+                                    label: 'Excluir',
+                                    icone: 'ph-trash',
+                                    destrutiva: true,
+                                    onSelect: () =>
+                                        goToStep({ name: 'excluir', level: 1 }),
+                                },
+                            ]}
+                        />
                     </div>
                 </motion.div>
             ) : (

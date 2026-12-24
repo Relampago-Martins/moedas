@@ -8,7 +8,8 @@ import { StepSelectDate } from '@/features/modal-novo/ui/steps/step-select-date'
 import { deleteDespesa, getDespesa } from '@/shared/api/endpoints/despesa-cli';
 import { useEvent } from '@/shared/lib/use-event';
 import { Despesa, DespesaSchema } from '@/types/models/despesa';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toDespesaCopia } from '../../lib/copia';
 import { useMovimentacaoContext } from '../../lib/use-movimentacao-context';
 import { ExcluirMovimentacao } from '../excluir-movimentacao';
 import { DespesaDetail } from './despesa-detail';
@@ -22,6 +23,10 @@ export function DespesaContent({ id }: DespesaContentProps) {
     const event = useEvent();
 
     const [despesa, setDespesa] = useState<Despesa>();
+    const copia = useMemo(
+        () => (despesa ? toDespesaCopia(despesa) : undefined),
+        [despesa],
+    );
 
     const getSetDespesa = useCallback(async (id: number) => {
         return await getDespesa(id).then((despesa) => {
@@ -48,6 +53,11 @@ export function DespesaContent({ id }: DespesaContentProps) {
                         valor: Number(despesa?.valor.toString()),
                     } as DespesaSchema
                 }
+            />
+            <StepFormDespesa
+                step={{ name: 'copiar', level: 1 }}
+                formValues={copia}
+                onSucess={() => setMovimentacaoSelecionada(undefined)}
             />
             <StepperContent value="excluir" level={1}>
                 <ExcluirMovimentacao
