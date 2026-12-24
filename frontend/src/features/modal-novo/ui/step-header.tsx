@@ -7,7 +7,7 @@ import {
     DrawerTitle,
 } from '@/shared/ui/drawer';
 import { ChevronLeft, X } from 'lucide-react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 
 type DialogOrDrawerHeaderProps = {
     title: React.ReactNode;
@@ -26,7 +26,7 @@ export function DialogOrDrawerHeader({
     titleClassName,
     drawerSubtitle,
 }: DialogOrDrawerHeaderProps) {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
 
     return isMobile ? (
         <DrawerHeader className="px-0 pt-1">
