@@ -1,9 +1,10 @@
 'use client';
+import { BotaoCalendarioMeses } from '@/shared/ui/seletor-mes/botao-calendario-meses';
 import { Card } from '@/shared/ui/card';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { nomeDoMes, shiftMes } from '../lib/utils';
+import { usePathname, useRouter } from 'next/navigation';
+import { mesAtual, nomeDoMes, shiftMes } from '../lib/utils';
 
 type HeaderOrcamentoProps = {
     /** Mês selecionado, no formato `AAAA-MM`. */
@@ -20,6 +21,7 @@ export function HeaderOrcamento({
     children,
 }: HeaderOrcamentoProps) {
     const pathname = usePathname();
+    const router = useRouter();
     const hrefMes = (increment: number) =>
         `${pathname}?mes=${shiftMes(mes, increment)}`;
     const nome = nomeDoMes(mes);
@@ -36,27 +38,41 @@ export function HeaderOrcamento({
                 >
                     <i className="ph ph-caret-left text-xl" />
                 </Link>
-                <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                        className="flex flex-1 flex-col items-center leading-tight"
-                        key={mes}
-                        transition={{
-                            type: 'spring',
-                            duration: 0.2,
-                            bounce: 0,
-                        }}
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 6 }}
+                <BotaoCalendarioMeses
+                    mes={mes}
+                    mesAtual={mesAtual()}
+                    onEscolher={(novo) =>
+                        router.push(`${pathname}?mes=${novo}`)
+                    }
+                >
+                    <button
+                        type="button"
+                        className="flex h-10 min-w-0 flex-1 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                     >
-                        <span className="text-xs text-muted-foreground">
-                            {mes.slice(0, 4)}
-                        </span>
-                        <span className="text-lg font-medium capitalize">
-                            {nome}
-                        </span>
-                    </motion.div>
-                </AnimatePresence>
+                        <span className="sr-only">Escolher mês: </span>
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                                className="flex flex-1 flex-col items-center leading-tight"
+                                key={mes}
+                                transition={{
+                                    type: 'spring',
+                                    duration: 0.2,
+                                    bounce: 0,
+                                }}
+                                initial={{ opacity: 0, y: -6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: 6 }}
+                            >
+                                <span className="text-xs text-muted-foreground">
+                                    {mes.slice(0, 4)}
+                                </span>
+                                <span className="text-lg font-medium capitalize">
+                                    {nome}
+                                </span>
+                            </motion.div>
+                        </AnimatePresence>
+                    </button>
+                </BotaoCalendarioMeses>
                 <Link
                     href={hrefMes(1)}
                     prefetch={false}

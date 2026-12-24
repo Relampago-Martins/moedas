@@ -12,7 +12,7 @@ type OpcaoNovo = {
     className: string;
 };
 
-/** O que dá para criar pelo modal Novo: usado no menu e na dock. */
+/** O que dá para criar pelo modal Novo: usado no menu e no botão Novo. */
 export const OPCOES_NOVO: OpcaoNovo[] = [
     {
         step: 'gasto',
