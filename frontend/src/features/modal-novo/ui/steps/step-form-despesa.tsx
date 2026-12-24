@@ -73,7 +73,7 @@ export function StepFormDespesa({
                         </span>
                     }
                     onBack={() => {
-                        form.reset(formValues?.id ? formValues : emptyForm);
+                        form.reset(formValues ?? emptyForm);
                         previous();
                     }}
                 />
