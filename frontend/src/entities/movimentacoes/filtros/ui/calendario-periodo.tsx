@@ -1,5 +1,6 @@
 'use client';
 import { cn, formatMesAno } from '@/shared/lib/utils';
+import { BotaoAtalho } from '@/shared/ui/botao-atalho';
 import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
 import { createContext, useContext, useState } from 'react';
@@ -25,7 +26,7 @@ type Rascunho = { inicio: Date; fim?: Date };
 
 const SelecionarMesContext = createContext<(mes: Date) => void>(() => {});
 
-/** Presets, que aplicam na hora, e o calendário, que espera o "Aplicar". */
+/** O calendário, que espera o "Aplicar", e embaixo os atalhos, que aplicam na hora. */
 export function CalendarioPeriodo({
     hoje,
     periodo,
@@ -47,58 +48,47 @@ export function CalendarioPeriodo({
     };
 
     return (
-        <div className="flex flex-col gap-4 lg:flex-row">
+        <div className="flex flex-col gap-4">
+            <SelecionarMesContext.Provider
+                value={(mes) => setRascunho(mesInteiro(mes))}
+            >
+                <Calendar
+                    mode="range"
+                    className="p-0"
+                    defaultMonth={periodo.inicio}
+                    numberOfMonths={meses}
+                    pagedNavigation
+                    // Com dois meses, os dias de fora apareceriam duas vezes.
+                    showOutsideDays={false}
+                    fixedWeeks
+                    today={hoje}
+                    selected={{ from: rascunho.inicio, to: rascunho.fim }}
+                    onSelect={(_, dia) => selecionarDia(dia)}
+                    components={{ Caption: CabecalhoMes }}
+                />
+            </SelecionarMesContext.Provider>
             <div
                 role="group"
                 aria-label="Períodos prontos"
-                className="grid grid-cols-[auto_auto_auto_auto] gap-2 lg:flex lg:w-36 lg:flex-col lg:border-r lg:pr-4"
+                className="grid grid-cols-2 gap-2 border-t pt-4 sm:grid-cols-4"
             >
-                {getPresets(hoje).map((preset) => {
-                    const ativo = periodosIguais(preset.periodo, escolhido);
-                    return (
-                        <Button
-                            key={preset.label}
-                            type="button"
-                            variant={ativo ? 'default' : 'outline'}
-                            aria-pressed={ativo}
-                            className="px-2 text-xs sm:text-sm lg:justify-start lg:px-4"
-                            onClick={() => onAplicar(preset.periodo)}
-                        >
-                            {preset.label}
-                        </Button>
-                    );
-                })}
-            </div>
-            <div className="flex flex-col gap-4">
-                <SelecionarMesContext.Provider
-                    value={(mes) => setRascunho(mesInteiro(mes))}
-                >
-                    <Calendar
-                        mode="range"
-                        className="p-0"
-                        defaultMonth={periodo.inicio}
-                        numberOfMonths={meses}
-                        pagedNavigation
-                        // Com dois meses, os dias de fora apareceriam duas vezes.
-                        showOutsideDays={false}
-                        fixedWeeks
-                        today={hoje}
-                        selected={{ from: rascunho.inicio, to: rascunho.fim }}
-                        onSelect={(_, dia) => selecionarDia(dia)}
-                        components={{ Caption: CabecalhoMes }}
+                {getPresets(hoje).map((preset) => (
+                    <BotaoAtalho
+                        key={preset.label}
+                        label={preset.label}
+                        icone={preset.icone}
+                        ativo={periodosIguais(preset.periodo, escolhido)}
+                        onClick={() => onAplicar(preset.periodo)}
                     />
-                </SelecionarMesContext.Provider>
-                <div className="flex items-center justify-between gap-3 border-t pt-4 pb-4 lg:pb-0">
-                    <p
-                        aria-live="polite"
-                        className="text-sm text-muted-foreground"
-                    >
-                        {ano ? `${titulo} de ${ano}` : titulo}
-                    </p>
-                    <Button type="button" onClick={() => onAplicar(escolhido)}>
-                        Aplicar
-                    </Button>
-                </div>
+                ))}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t pt-4 pb-4 lg:pb-0">
+                <p aria-live="polite" className="text-sm text-muted-foreground">
+                    {ano ? `${titulo} de ${ano}` : titulo}
+                </p>
+                <Button type="button" onClick={() => onAplicar(escolhido)}>
+                    Aplicar
+                </Button>
             </div>
         </div>
     );

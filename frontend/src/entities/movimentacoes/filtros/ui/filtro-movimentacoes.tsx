@@ -11,14 +11,14 @@ import {
 } from '@/shared/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { forwardRef, useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { useFiltrosMovimentacoes } from '../lib/use-filtros-movimentacoes';
 import { ListaCategoriasFiltro } from './lista-categorias-filtro';
 import { SeletorVisao } from './seletor-visao';
 
 /** Tipo e categorias num só lugar: popover no desktop, drawer no celular. */
 export function FiltroMovimentacoes() {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const [aberto, setAberto] = useState(false);
     const { filtros, limparPainel } = useFiltrosMovimentacoes();
     const total = filtros.categorias.length + (filtros.tipo ? 1 : 0);

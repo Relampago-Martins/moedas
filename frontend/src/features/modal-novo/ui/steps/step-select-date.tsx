@@ -4,14 +4,14 @@ import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
 import { Separator } from '@/shared/ui/separator';
 import { useCallback, useEffect, useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { getDatasRapidas } from '../../lib/datas-rapidas';
 import { DialogOrDrawerHeader } from '../step-header';
 import { SelecionarDataMobile } from './selecionar-data-mobile';
 
 /** No celular a data só vale depois do "Aplicar"; no desktop, no clique. */
 export function StepSelectDate() {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const { previous, events } = useStepper();
     const [selected, setSelected] = useState<Date | undefined>();
 

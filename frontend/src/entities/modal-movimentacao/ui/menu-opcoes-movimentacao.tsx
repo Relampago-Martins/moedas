@@ -14,7 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu';
 import { useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
 export type OpcaoMovimentacao = {
@@ -38,7 +38,7 @@ export function MenuOpcoesMovimentacao({
     opcoes,
     className,
 }: MenuOpcoesMovimentacaoProps) {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const [aberto, setAberto] = useState(false);
 
     const trigger = (

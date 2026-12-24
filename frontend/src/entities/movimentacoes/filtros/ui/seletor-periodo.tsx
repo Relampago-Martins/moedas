@@ -8,7 +8,7 @@ import {
 } from '@/shared/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
 import { useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { descreverPeriodo, Periodo } from '../lib/periodo';
 import { usePeriodo } from '../lib/use-periodo';
 import { CalendarioPeriodo } from './calendario-periodo';
@@ -45,7 +45,7 @@ export function SeletorPeriodo() {
 
 /** Popover com dois meses no desktop, drawer com um mês no celular. */
 function BotaoCalendario() {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const [aberto, setAberto] = useState(false);
     const { hoje, periodo, setPeriodo } = usePeriodo();
     const { titulo, ano } = descreverPeriodo(periodo);

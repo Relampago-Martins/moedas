@@ -53,15 +53,28 @@ export function periodosIguais(a: Periodo, b: Periodo): boolean {
     return isSameDay(a.inicio, b.inicio) && isSameDay(a.fim, b.fim);
 }
 
-export type Preset = { label: string; periodo: Periodo };
+export type Preset = { label: string; icone: string; periodo: Periodo };
 
 export function getPresets(hoje: Date): Preset[] {
     return [
-        { label: 'Hoje', periodo: { inicio: hoje, fim: hoje } },
-        { label: 'Mês atual', periodo: mesInteiro(hoje) },
-        { label: 'Próximo mês', periodo: mesInteiro(addMonths(hoje, 1)) },
+        {
+            label: 'Hoje',
+            icone: 'ph-calendar-check',
+            periodo: { inicio: hoje, fim: hoje },
+        },
+        {
+            label: 'Mês atual',
+            icone: 'ph-calendar-dot',
+            periodo: mesInteiro(hoje),
+        },
+        {
+            label: 'Próximo mês',
+            icone: 'ph-arrow-u-up-right',
+            periodo: mesInteiro(addMonths(hoje, 1)),
+        },
         {
             label: 'Este ano',
+            icone: 'ph-calendar',
             periodo: {
                 inicio: startOfYear(hoje),
                 fim: startOfDay(endOfYear(hoje)),
