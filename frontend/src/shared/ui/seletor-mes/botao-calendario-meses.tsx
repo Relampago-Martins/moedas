@@ -9,8 +9,8 @@ import {
     DrawerTrigger,
 } from '@/shared/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover';
-import { useEffect, useState } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useState } from 'react';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { Mes } from '@/shared/lib/mes';
 import { CalendarioMeses } from './calendario-meses';
 
@@ -29,11 +29,7 @@ export function BotaoCalendarioMeses({
     onEscolher,
     children,
 }: BotaoCalendarioMesesProps) {
-    const telaPequena = useMediaQuery({ query: '(max-width: 1024px)' });
-    // No servidor não há tela: decide só depois de montar, senão a hidratação falha.
-    const [montado, setMontado] = useState(false);
-    useEffect(() => setMontado(true), []);
-    const isMobile = montado && telaPequena;
+    const isMobile = useTelaPequena();
     const [aberto, setAberto] = useState(false);
     const [ano, numero] = mes.split('-').map(Number);
 

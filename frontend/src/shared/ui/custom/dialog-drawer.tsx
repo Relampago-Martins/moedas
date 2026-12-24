@@ -1,7 +1,7 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
 import { useId } from 'react';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { Drawer, DrawerContent } from '../drawer';
 import {
     ExpandableDialog,
@@ -42,7 +42,7 @@ export function DialogOrDrawer({
     originId,
     deferContent = false,
 }: DialogDrawerProps) {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const fallbackId = useId();
 
     return isMobile ? (

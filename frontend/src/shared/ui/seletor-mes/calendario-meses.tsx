@@ -1,5 +1,6 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
+import { BotaoAtalho } from '@/shared/ui/botao-atalho';
 import { Button } from '@/shared/ui/button';
 import { useState } from 'react';
 import { anoDoMes, getPresetsMes, Mes, mesesDoAno } from '@/shared/lib/mes';
@@ -12,7 +13,7 @@ type CalendarioMesesProps = {
     onEscolher: (mes: Mes) => void;
 };
 
-/** Atalhos e uma grade com os 12 meses; as setas andam pelos anos. */
+/** Grade com os 12 meses e, embaixo, os atalhos; as setas andam pelos anos. */
 export function CalendarioMeses({
     mes,
     mesAtual,
@@ -21,33 +22,8 @@ export function CalendarioMeses({
     const [ano, setAno] = useState(anoDoMes(mes));
 
     return (
-        <div className="flex flex-col gap-4 lg:flex-row">
-            <div
-                role="group"
-                aria-label="Meses prontos"
-                className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:flex lg:w-44 lg:flex-col lg:border-r lg:pr-4"
-            >
-                {getPresetsMes(mesAtual).map((preset) => {
-                    const ativo = preset.mes === mes;
-                    return (
-                        <Button
-                            key={preset.label}
-                            type="button"
-                            variant={ativo ? 'default' : 'outline'}
-                            aria-pressed={ativo}
-                            className="justify-start gap-2 px-3 text-sm whitespace-nowrap"
-                            onClick={() => onEscolher(preset.mes)}
-                        >
-                            <i
-                                aria-hidden
-                                className={cn('ph text-base', preset.icone)}
-                            />
-                            {preset.label}
-                        </Button>
-                    );
-                })}
-            </div>
-            <div className="flex flex-col gap-3 lg:w-64">
+        <div className="flex flex-col gap-4 lg:w-72">
+            <div className="flex flex-col gap-3">
                 <div className="flex h-9 items-center justify-between">
                     <Button
                         type="button"
@@ -106,6 +82,21 @@ export function CalendarioMeses({
                         );
                     })}
                 </div>
+            </div>
+            <div
+                role="group"
+                aria-label="Meses prontos"
+                className="grid grid-cols-2 gap-2 border-t pt-4 sm:grid-cols-4 lg:grid-cols-2"
+            >
+                {getPresetsMes(mesAtual).map((preset) => (
+                    <BotaoAtalho
+                        key={preset.label}
+                        label={preset.label}
+                        icone={preset.icone}
+                        ativo={preset.mes === mes}
+                        onClick={() => onEscolher(preset.mes)}
+                    />
+                ))}
             </div>
         </div>
     );

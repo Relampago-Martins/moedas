@@ -10,6 +10,7 @@ import {
     Sidebar,
     SidebarProps,
 } from 'react-pro-sidebar';
+import { useMontado } from '@/shared/lib/use-tela';
 import { cn } from '@/shared/lib/utils';
 import { useSidebarStore } from '../lib/sidebar-store';
 import './ui.scss';
@@ -28,11 +29,15 @@ function NavBar({ children, ...props }: RootProps) {
         ],
     );
 
+    // A lib lê a tela já no primeiro render e marca `ps-broken`, que o HTML do
+    // servidor não tem. Só liga a quebra depois da hidratação.
+    const montado = useMontado();
+
     return (
         <Sidebar
             toggled={toggled}
             collapsed={collapsed}
-            breakPoint="md"
+            breakPoint={montado ? 'md' : undefined}
             onBreakPoint={() => {
                 setCollapsed(false);
                 setToggled(false);

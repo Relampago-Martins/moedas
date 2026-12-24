@@ -1,7 +1,7 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
 import { ExpandableDialogOrigin } from '@/shared/ui/custom/expandable-dialog';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import {
     mesmoModal,
     origemId,
@@ -22,7 +22,7 @@ export function AbrirModalOrcamento({
 }: AbrirModalOrcamentoProps) {
     const { mes, aberto, abrir } = useGerenciarOrcamento();
     // no mobile o modal é um drawer e não sai do botão
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const abertoDaqui = mesmoModal(aberto, modal);
 
     return (

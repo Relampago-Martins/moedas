@@ -15,7 +15,7 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from '@/shared/ui/drawer';
-import { useMediaQuery } from 'react-responsive';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import {
     origemId,
     useGerenciarOrcamento,
@@ -42,7 +42,7 @@ export function ModalOrcamentoShell({
     icone,
     children,
 }: ModalOrcamentoShellProps) {
-    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
+    const isMobile = useTelaPequena();
     const { mes, fechar } = useGerenciarOrcamento();
     const onOpenChange = (value: boolean) => !value && fechar();
 
