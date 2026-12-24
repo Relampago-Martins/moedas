@@ -1,7 +1,11 @@
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { DialogClose, DialogHeader, DialogTitle } from '@/shared/ui/dialog';
-import { DrawerHeader, DrawerTitle } from '@/shared/ui/drawer';
+import {
+    DrawerDescription,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/shared/ui/drawer';
 import { ChevronLeft, X } from 'lucide-react';
 import { useMediaQuery } from 'react-responsive';
 
@@ -11,6 +15,8 @@ type DialogOrDrawerHeaderProps = {
     withBackButton?: boolean;
     /** Classes do título, para trocar a cor (ex.: sobre um header colorido). */
     titleClassName?: string;
+    /** Linha de apoio abaixo do título, só na drawer do celular. */
+    drawerSubtitle?: string;
 };
 
 export function DialogOrDrawerHeader({
@@ -18,6 +24,7 @@ export function DialogOrDrawerHeader({
     withBackButton = true,
     onBack,
     titleClassName,
+    drawerSubtitle,
 }: DialogOrDrawerHeaderProps) {
     const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
 
@@ -26,6 +33,7 @@ export function DialogOrDrawerHeader({
             <DrawerTitle
                 className={cn(
                     'mb-2 flex justify-between text-xl text-primary',
+                    drawerSubtitle && 'mb-0 items-center',
                     titleClassName,
                 )}
             >
@@ -43,6 +51,11 @@ export function DialogOrDrawerHeader({
                 {title}
                 <div className="w-6"></div>
             </DrawerTitle>
+            {drawerSubtitle && (
+                <DrawerDescription className="-mt-2 text-center">
+                    {drawerSubtitle}
+                </DrawerDescription>
+            )}
         </DrawerHeader>
     ) : (
         <DialogHeader>

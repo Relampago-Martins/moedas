@@ -8,7 +8,10 @@ export function MobileHeader() {
             <NavBarOuterTrigger className="flex items-center gap-4 hover:cursor-pointer">
                 <Menu className="h-5 w-5" />
                 <span className="text-lg font-semibold">
-                    <Logo comNome className="h-6 object-contain object-left" />
+                    <Logo
+                        comNome
+                        className="h-6 w-auto object-contain object-left"
+                    />
                 </span>
             </NavBarOuterTrigger>
         </div>

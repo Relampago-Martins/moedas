@@ -1,3 +1,5 @@
+import { Orcamento } from './orcamento';
+
 export type Carteira = {
     saldo: number;
     total_despesas: number;
@@ -5,9 +7,6 @@ export type Carteira = {
     diff_percentual: number;
     percentualEconomia: number;
     economia: number;
-    orcamento: {
-        limite_gastos: number;
-        percentual_gastos: number;
-        mensagem: string;
-    };
+    /** Orçamento do mês atual; `null` quando o mês ainda não tem Orçamento. */
+    orcamento: Orcamento | null;
 };

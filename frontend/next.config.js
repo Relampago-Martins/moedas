@@ -25,6 +25,25 @@ const imageProviders = getImageProviders();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     env: {},
+    // O service worker nunca fica em cache no navegador, para que uma versão
+    // nova chegue logo a quem tem o app instalado.
+    async headers() {
+        return [
+            {
+                source: '/sw.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'no-cache, no-store, must-revalidate',
+                    },
+                    {
+                        key: 'Content-Security-Policy',
+                        value: "default-src 'self'; script-src 'self'",
+                    },
+                ],
+            },
+        ];
+    },
     images: {
         remotePatterns: imageProviders.map((url) => ({
             protocol: url.protocol.replace(':', ''),
@@ -37,6 +56,9 @@ const nextConfig = {
 
 if (process.env.NODE_ENV !== 'production') {
     // Configurações de debug, aplicadas apenas fora de produção
+    // O backend local (localhost) resolve para IP privado, que o otimizador
+    // de imagens do Next 16 bloqueia por padrão (proteção contra SSRF).
+    nextConfig.images.dangerouslyAllowLocalIP = true;
     nextConfig.allowedDevOrigins = [
         ...new Set(imageProviders.map((url) => url.hostname)),
     ];

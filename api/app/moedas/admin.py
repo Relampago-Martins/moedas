@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from moedas.models import Categoria, ContaBancaria, Despesa, OrcamentoMensal
+from moedas.models import Categoria, ContaBancaria, Despesa
 from moedas.models.banco import Banco
 
 
@@ -21,14 +21,6 @@ class DespesaAdmin(admin.ModelAdmin):
     search_fields = ("descricao", "categoria__nome")
 
 
-class OrcamentoMensalAdmin(admin.ModelAdmin):
-    """Admin para o modelo OrcamentoMensal."""
-
-    list_display = ("user",)
-    search_fields = ("user__username",)
-    list_filter = ("user",)
-
-
 class ContaBancariaAdmin(admin.ModelAdmin):
     """Admin para o modelo ContaBancaria."""
 
@@ -47,7 +39,6 @@ class BancoAdmin(admin.ModelAdmin):
 admin.site.register(Banco, BancoAdmin)
 admin.site.register(Categoria, CategoriaAdmin)
 admin.site.register(Despesa, DespesaAdmin)
-admin.site.register(OrcamentoMensal, OrcamentoMensalAdmin)
 admin.site.register(ContaBancaria, ContaBancariaAdmin)
 
 # Titulo da página do admin

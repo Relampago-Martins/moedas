@@ -7,12 +7,13 @@ from moedas.serializers.banco import (
 )
 from moedas.serializers.carteira import CarteiraSerializer
 from moedas.serializers.categoria import CategoriaSerializer
-from moedas.serializers.estrategia import OrcamentoSerializer
 from moedas.serializers.movimentacao import (
     DespesaSerializer,
     MovimentacaoSerializer,
     ReceitaSerializer,
+    ResumoTipoSerializer,
 )
+from moedas.serializers.orcamento import OrcamentoDoMesSerializer
 
 __all__ = [
     "BancoSerializer",
@@ -22,6 +23,7 @@ __all__ = [
     "ContaBancariaSerializerDetail",
     "DespesaSerializer",
     "MovimentacaoSerializer",
-    "OrcamentoSerializer",
+    "OrcamentoDoMesSerializer",
     "ReceitaSerializer",
+    "ResumoTipoSerializer",
 ]

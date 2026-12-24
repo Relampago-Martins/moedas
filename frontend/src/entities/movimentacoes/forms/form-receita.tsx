@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { getNomeReceitaAleatoria } from '../../../features/modal-novo/lib/utils';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
+import { SelectDate } from './fields/select-date';
 
 type FormReceitaProps = {
     formState: UseFormReturn<ReceitaSchema>;
@@ -100,19 +101,34 @@ export function FormReceita({ formState: form, onSucess }: FormReceitaProps) {
                         </FormItem>
                     )}
                 />
-                <FormField
-                    name="categoria"
-                    control={form.control}
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Categoria</FormLabel>
-                            <FormControl>
-                                <SelectCategoria tipo="R" {...field} />
-                            </FormControl>
-                            <FormMessage></FormMessage>
-                        </FormItem>
-                    )}
-                />
+                <div className="grid grid-cols-2 gap-3">
+                    <FormField
+                        name="categoria"
+                        control={form.control}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Categoria</FormLabel>
+                                <FormControl>
+                                    <SelectCategoria tipo="R" {...field} />
+                                </FormControl>
+                                <FormMessage></FormMessage>
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        name="data"
+                        control={form.control}
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Data</FormLabel>
+                                <FormControl>
+                                    <SelectDate {...field} />
+                                </FormControl>
+                                <FormMessage></FormMessage>
+                            </FormItem>
+                        )}
+                    />
+                </div>
                 <Button type="submit">Salvar</Button>
             </form>
         </Form>

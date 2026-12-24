@@ -4,9 +4,14 @@ import { Button } from '@/shared/ui/button';
 import { Calendar } from '@/shared/ui/calendar';
 import { Separator } from '@/shared/ui/separator';
 import { useCallback, useEffect, useState } from 'react';
+import { useMediaQuery } from 'react-responsive';
+import { getDatasRapidas } from '../../lib/datas-rapidas';
 import { DialogOrDrawerHeader } from '../step-header';
+import { SelecionarDataMobile } from './selecionar-data-mobile';
 
+/** No celular a data só vale depois do "Aplicar"; no desktop, no clique. */
 export function StepSelectDate() {
+    const isMobile = useMediaQuery({ query: '(max-width: 1024px)' });
     const { previous, events } = useStepper();
     const [selected, setSelected] = useState<Date | undefined>();
 
@@ -25,78 +30,43 @@ export function StepSelectDate() {
     );
 
     return (
-        <StepperContent value="calendario" level={2} className="md:w-fit">
+        <StepperContent value="calendario" level={2} className="lg:w-fit">
             <DialogOrDrawerHeader
-                title={'Data da Compra'}
+                title={'Selecionar Data'}
+                drawerSubtitle="Escolha o dia da movimentação"
                 onBack={() => previous()}
             />
-            <div className="flex gap-2">
-                <div className="flex flex-col gap-2">
-                    <Button
-                        variant={'ghost'}
-                        size={'sm'}
-                        className="justify-start"
-                        onClick={() => {
-                            const yesterday = new Date();
-                            yesterday.setDate(yesterday.getDate() - 1);
-                            selectDate(yesterday);
-                        }}
-                    >
-                        Ontem
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size={'sm'}
-                        className="justify-start"
-                        onClick={() => selectDate(new Date())}
-                    >
-                        Hoje
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size={'sm'}
-                        className="justify-start"
-                        onClick={() => {
-                            const tomorrow = new Date();
-                            tomorrow.setDate(tomorrow.getDate() + 1);
-                            selectDate(tomorrow);
-                        }}
-                    >
-                        Amanhã
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        className="h-auto justify-start text-nowrap py-1"
-                        size={'sm'}
-                        onClick={() => {
-                            const nextWeek = new Date();
-                            nextWeek.setDate(nextWeek.getDate() + 7);
-                            selectDate(nextWeek);
-                        }}
-                    >
-                        Próxima Semana
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        className="h-auto justify-start text-nowrap py-1"
-                        size={'sm'}
-                        onClick={() => {
-                            const nextMonth = new Date();
-                            nextMonth.setMonth(nextMonth.getMonth() + 1);
-                            selectDate(nextMonth);
-                        }}
-                    >
-                        Próximo Mês
-                    </Button>
-                </div>
-                <Separator orientation="vertical" className="" />
-                <Calendar
-                    mode="single"
-                    selected={selected}
-                    onSelect={selectDate}
-                    className="w-[300px]"
+            {isMobile ? (
+                <SelecionarDataMobile
+                    data={selected}
+                    onCancelar={previous}
+                    onAplicar={selectDate}
                 />
-            </div>
+            ) : (
+                <div className="flex gap-2">
+                    <div className="flex flex-col gap-2">
+                        {getDatasRapidas().map(({ label, data }) => (
+                            <Button
+                                key={label}
+                                variant="ghost"
+                                size="sm"
+                                className="justify-start text-nowrap"
+                                onClick={() => selectDate(data)}
+                            >
+                                {label}
+                            </Button>
+                        ))}
+                    </div>
+                    <Separator orientation="vertical" />
+                    <Calendar
+                        mode="single"
+                        defaultMonth={selected}
+                        selected={selected}
+                        onSelect={selectDate}
+                        className="w-[300px]"
+                    />
+                </div>
+            )}
         </StepperContent>
     );
 }

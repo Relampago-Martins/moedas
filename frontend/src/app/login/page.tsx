@@ -18,7 +18,7 @@ export default async function Login() {
             <Card className="bg-opacity-10 flex h-fit w-full justify-center px-10 py-6 backdrop-blur-md sm:w-124">
                 <div className="flex w-full flex-col gap-4">
                     <div className="flex justify-center text-3xl font-semibold text-primary">
-                        <Logo comNome className="w-56" />
+                        <Logo comNome className="h-auto w-56" />
                     </div>
                     <LoginForm />
                     <div className="flex flex-row items-center justify-center gap-6">

@@ -17,16 +17,19 @@ Including another URLconf
 """
 
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 ROOT_URL = settings.ROOT_URL
 
 urlpatterns = [
     path(f"{ROOT_URL}admin/", admin.site.urls),
+    # Arquivos enviados (ex.: fotos dos bancos) servidos em todos os ambientes.
+    re_path(
+        rf"^{ROOT_URL}uploads/(?P<path>.*)$",
+        serve,
+        {"document_root": settings.MEDIA_ROOT},
+    ),
     path(f"{ROOT_URL}", include("moedas.urls")),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

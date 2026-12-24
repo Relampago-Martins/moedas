@@ -1,0 +1,21 @@
+name: Disparar deploy no Balena
+
+# Quando há push na main ou na developer, pede ao repositório high-martin
+# que monte uma nova release no Balena com o último código das duas branches.
+on:
+  push:
+    branches: [main, developer]
+
+jobs:
+  disparar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar o workflow de deploy do high-martin
+        env:
+          GH_TOKEN: ${{ secrets.HIGH_MARTIN_DEPLOY_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "Falta o segredo HIGH_MARTIN_DEPLOY_TOKEN"; exit 1; }
+          gh workflow run balena-deploy.yml \
+            --repo Relampago-Martins/high-martin \
+            --ref main \
+            -f motivo="moedas ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"

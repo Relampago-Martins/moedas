@@ -1,8 +1,10 @@
 'use client';
 import { Stepper, StepperContent } from '@/entities/stepper/ui/stepper';
+import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
 import { StepFormReceita } from '@/features/modal-novo/ui/steps/step-form-receita';
 import { StepListaCategorias } from '@/features/modal-novo/ui/steps/step-lista-categorias';
 import { StepSelectContaBancaria } from '@/features/modal-novo/ui/steps/step-select-conta-bancaria';
+import { StepSelectDate } from '@/features/modal-novo/ui/steps/step-select-date';
 import { deleteReceita, getReceita } from '@/shared/api/endpoints/receita-cli';
 import { useEvent } from '@/shared/lib/use-event';
 import { Receita, ReceitaSchema } from '@/types/models/receita';
@@ -34,6 +36,9 @@ export function ReceitaContent({ id }: ReceitaContentProps) {
                 formValues={
                     {
                         ...receita,
+                        contaBancaria: toContaBancariaForm(
+                            receita?.conta_bancaria,
+                        ),
                         valor: Number(receita?.valor),
                     } as ReceitaSchema
                 }
@@ -61,6 +66,7 @@ export function ReceitaContent({ id }: ReceitaContentProps) {
             >
                 <StepListaCategorias tipoCategoria="R" />
             </StepperContent>
+            <StepSelectDate />
             <StepSelectContaBancaria />
         </Stepper>
     );

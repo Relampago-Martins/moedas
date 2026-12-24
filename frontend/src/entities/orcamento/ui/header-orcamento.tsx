@@ -1,87 +1,77 @@
 'use client';
-import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
-import { Flag01Icon, TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
-import { date2MesAno, incrementMonth } from '../lib/utils';
-import { DinTile } from './din-tile';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { nomeDoMes, shiftMes } from '../lib/utils';
 
 type HeaderOrcamentoProps = {
-    totalGasto: number;
-    totalLimite: number;
+    /** Mês selecionado, no formato `AAAA-MM`. */
+    mes: string;
+    /** Ações à direita do mês (ex: pendências e editar). */
+    action?: React.ReactNode;
+    children: React.ReactNode;
 };
+
+/** Cabeçalho da tela de orçamento: navegação de mês e o resumo do mês. */
 export function HeaderOrcamento({
-    totalGasto,
-    totalLimite,
+    mes,
+    action,
+    children,
 }: HeaderOrcamentoProps) {
-    const hoje = new Date();
-    const [data, setData] = useState<{ mes: number; ano: number }>({
-        mes: hoje.getMonth(),
-        ano: hoje.getFullYear(),
-    });
+    const pathname = usePathname();
+    const hrefMes = (increment: number) =>
+        `${pathname}?mes=${shiftMes(mes, increment)}`;
+    const nome = nomeDoMes(mes);
+
     return (
-        <Card>
-            <div className="flex flex-row items-center justify-between border-b px-4 py-0">
-                <Button
-                    variant={'ghost'}
-                    onClick={() =>
-                        setData((prev) =>
-                            incrementMonth(prev.mes, prev.ano, -1),
-                        )
-                    }
+        <Card className="gap-0 overflow-hidden py-0">
+            <div className="flex items-center gap-1 border-b px-2 py-1.5">
+                <Link
+                    href={hrefMes(-1)}
+                    // abrir um mês cria o Orçamento dele: só ao clicar
+                    prefetch={false}
+                    aria-label="Mês anterior"
+                    className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                    <ChevronLeft className="h-5 w-5 text-muted-foreground" />
-                </Button>
+                    <i className="ph ph-caret-left text-xl" />
+                </Link>
                 <AnimatePresence mode="wait" initial={false}>
                     <motion.div
-                        className="w-full bg-card px-2 text-center"
-                        key={`${data.mes}-${data.ano}`}
+                        className="flex flex-1 flex-col items-center leading-tight"
+                        key={mes}
                         transition={{
                             type: 'spring',
                             duration: 0.2,
                             bounce: 0,
                         }}
-                        initial={{ opacity: 0, y: -10 }}
+                        initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
+                        exit={{ opacity: 0, y: 6 }}
                     >
-                        {date2MesAno(data.mes, data.ano)}
+                        <span className="text-xs text-muted-foreground">
+                            {mes.slice(0, 4)}
+                        </span>
+                        <span className="text-lg font-medium capitalize">
+                            {nome}
+                        </span>
                     </motion.div>
                 </AnimatePresence>
-                <Button
-                    variant={'ghost'}
-                    onClick={() =>
-                        setData((prev) => incrementMonth(prev.mes, prev.ano, 1))
-                    }
+                <Link
+                    href={hrefMes(1)}
+                    prefetch={false}
+                    aria-label="Próximo mês"
+                    className="flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                </Button>
+                    <i className="ph ph-caret-right text-xl" />
+                </Link>
+                {action && (
+                    <div className="ml-1 flex items-center gap-1 border-l pl-2">
+                        {action}
+                    </div>
+                )}
             </div>
-            <div className="flex flex-wrap items-center gap-4 px-4 py-1 sm:justify-between sm:gap-4">
-                <div className="w-full sm:w-fit">
-                    <DinTile label="Restam" valor={totalLimite - totalGasto} />
-                </div>
-                <DinTile
-                    label="Total gasto"
-                    valor={totalGasto}
-                    icon={
-                        <div className="w-fit rounded-full bg-destructive p-1">
-                            <TradeDownIcon className="h-6 w-6 text-destructive-foreground" />
-                        </div>
-                    }
-                />
-                <DinTile
-                    label="Limite de gastos"
-                    valor={totalLimite}
-                    icon={
-                        <div className="w-fit rounded-full bg-border p-1">
-                            <Flag01Icon className="h-6 w-6 text-muted-foreground" />
-                        </div>
-                    }
-                />
-            </div>
+            {children}
         </Card>
     );
 }

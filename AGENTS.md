@@ -45,6 +45,7 @@ Frontend (em `frontend/`):
 yarn dev            # servidor de desenvolvimento
 yarn build          # build de produção
 yarn lint           # ESLint
+yarn test           # Vitest (testes unitários)
 yarn format:check   # Prettier (yarn format para corrigir)
 ```
 
@@ -57,6 +58,16 @@ Backend (em `api/`, via Docker):
 ruff check app && ruff format app
 ```
 
+Testes do backend sem abrir shell (de `api/`; `DEBUG=True` usa SQLite):
+
+```bash
+docker run --rm -v $PWD/app:/var/app -w /var/app -e DEBUG=True -e SECRET_KEY=test \
+    moedas:$(<VERSION) python manage.py test moedas
+```
+
+O `ruff.toml` tem `fix = true`: `ruff check app` reescreve arquivos antigos que nada têm a ver com
+a mudança. Rode `ruff check --no-fix` apontando só para os arquivos alterados.
+
 Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `DEBUG`,
 `ALLOWED_HOSTS`, `ROOT_URL`, `DB_*`, `GOOGLE_CALLBACK_URL`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_SECRET_KEY`. Com `DEBUG=True` o banco é SQLite. O front precisa de `NEXTAUTH_SECRET`
@@ -65,7 +76,7 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 ## Idioma
 
 - **Português:** nomes de domínio (models, campos, entidades e features como `Despesa`,
-  `ContaBancaria`, `OrcamentoMensal`, `saldo`, `conta-bancaria`) e todo texto que chega ao usuário
+  `ContaBancaria`, `Orcamento`, `saldo`, `conta-bancaria`) e todo texto que chega ao usuário
   (labels, mensagens de erro, toasts, validações).
 - **Inglês:** todo o resto (nomes de funções genéricas, hooks, utilitários, variáveis técnicas).
 - Mensagens de commit em pt-BR (veja abaixo).
@@ -82,7 +93,8 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 - **Categoria** tem `tipo` (despesa ou receita). Categorias com `is_base` são padrão do sistema.
 - **Estrategia** divide a renda em percentuais fixos (gastos, investimentos, dívidas, reserva). A
   ideia é virar um modelo flexível com quantos percentuais o usuário quiser.
-- **OrcamentoMensal** guarda limite de gastos e salário de um mês.
+- **Orcamento** existe um por mês, com o Limite de gastos e os Limites por categoria em R$. Só a
+  tela de orçamento cria um mês (cópia do anterior); o dashboard só lê. Veja a ADR 0001.
 - Todo dado é do usuário logado: querysets sempre filtram por `request.user`.
 - Valores monetários são `Decimal` (`max_digits=10, decimal_places=2`), nunca `float`.
 - Fuso e idioma: `America/Sao_Paulo` e `pt-br`.
@@ -106,8 +118,14 @@ Variáveis do backend ficam em `.env` (lido por django-environ): `SECRET_KEY`, `
 
 ## Testes
 
-Ainda não há testes exigidos. Antes de entregar, rode pelo menos `yarn lint`, `yarn build` e
-`ruff check` nas partes que mudaram.
+Comportamento novo ou corrigido chega com teste:
+
+- **Backend:** testes da API por HTTP (`APITestCase`) em `api/app/moedas/tests/test_<assunto>.py`,
+  exercitando os endpoints como o front usa, sem chamar internals.
+- **Frontend:** Vitest para lógica pura (cálculos, transformações de dados), em `<arquivo>.test.ts`
+  ao lado do arquivo testado. Componentes React ainda não têm testes.
+
+Antes de entregar, rode os testes, `yarn lint`, `yarn build` e `ruff check` nas partes que mudaram.
 
 ## Git
 
@@ -123,3 +141,20 @@ Ainda não há testes exigidos. Antes de entregar, rode pelo menos `yarn lint`, 
 
 O deploy é automático na Vercel a partir do repositório. Tudo que vai para `main` vai para
 produção, então mantenha `main` sempre com build passando.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in Linear, workspace **Daily Work**, project **Pharus** (team `DAI`), via the
+Linear MCP connector. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+`wontfix`), created in the Daily Work workspace. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See
+`docs/agents/domain.md`.

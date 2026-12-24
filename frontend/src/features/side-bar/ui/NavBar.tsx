@@ -10,6 +10,7 @@ import {
     Sidebar,
     SidebarProps,
 } from 'react-pro-sidebar';
+import { cn } from '@/shared/lib/utils';
 import { useSidebarStore } from '../lib/sidebar-store';
 import './ui.scss';
 
@@ -38,7 +39,7 @@ function NavBar({ children, ...props }: RootProps) {
             }}
             onBackdropClick={() => setToggled(false)}
             {...props}
-            className={`root ${props.className}`}
+            className={cn('root', props.className)}
         >
             {children}
         </Sidebar>

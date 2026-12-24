@@ -1,14 +1,30 @@
 import { ThemeProvider } from '@/components/theme-provider';
 import { poppins } from '@/shared/lib/fonts';
+import { EmotionRegistry } from '@/shared/ui/emotion-registry';
 import ReactQueryProvider from '@/shared/ui/react-query-provider';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import type { Metadata } from 'next';
+import { RegistroPwa } from '@/shared/ui/custom/registro-pwa';
+import type { Metadata, Viewport } from 'next';
+import '@phosphor-icons/web/bold';
+import '@phosphor-icons/web/regular';
+import '@phosphor-icons/web/thin';
 import './globals.css';
 
 export const metadata: Metadata = {
     title: 'Pharus',
     description: 'O seu app para controle financeiro',
+    applicationName: 'Pharus',
+    appleWebApp: {
+        capable: true,
+        title: 'Pharus',
+        statusBarStyle: 'default',
+    },
+};
+
+export const viewport: Viewport = {
+    // O app abre no tema claro, mesmo com o sistema no escuro.
+    themeColor: '#f1f5f9',
 };
 
 export default function RootLayout({
@@ -20,36 +36,20 @@ export default function RootLayout({
         <html lang="pt-BR" suppressHydrationWarning>
             <head>
                 <meta charSet="UTF-8" />
-                <meta
-                    name="viewport"
-                    content="width=device-width, initial-scale=1.0"
-                />
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
-                ></link>
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css"
-                ></link>
-                <link
-                    rel="stylesheet"
-                    type="text/css"
-                    href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/thin/style.css"
-                ></link>
                 {/* <link rel="icon" href="/favicon.ico" /> */}
             </head>
             <body className={poppins.className}>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="light"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <ReactQueryProvider>{children}</ReactQueryProvider>
-                </ThemeProvider>
+                <EmotionRegistry>
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="light"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <ReactQueryProvider>{children}</ReactQueryProvider>
+                    </ThemeProvider>
+                </EmotionRegistry>
+                <RegistroPwa />
                 <Analytics />
                 <SpeedInsights sampleRate={0.5} />
             </body>

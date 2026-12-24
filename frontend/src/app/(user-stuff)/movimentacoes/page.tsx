@@ -1,8 +1,8 @@
 import { ModalMovimentacao } from '@/entities/modal-movimentacao/ui';
 import { MovimentacaoProvider } from '@/entities/modal-movimentacao/ui/movimentacao-provider';
-import { CardDespesas } from '@/entities/movimentacoes/card-despesas/ui';
-import { CardReceitas } from '@/entities/movimentacoes/card-receitas/ui';
-import { Filtros } from '@/entities/movimentacoes/filtros/ui';
+import { CardTotal } from '@/entities/movimentacoes/card-total/ui';
+import { BarraFiltros } from '@/entities/movimentacoes/filtros/ui/barra-filtros';
+import { SeletorPeriodo } from '@/entities/movimentacoes/filtros/ui/seletor-periodo';
 import { ListaMovimentacoes } from '@/entities/movimentacoes/lista-movimentacoes/ui';
 import { Card } from '@/shared/ui/card';
 import { Suspense } from 'react';
@@ -20,16 +20,17 @@ export default function Page() {
                 seus gastos, ganhos, aplicações e outras movimentações.
             </p> */}
             <Suspense>
-                <Filtros />
+                <SeletorPeriodo />
             </Suspense>
             <div className="mt-4 flex flex-wrap gap-4 sm:flex-nowrap">
                 <div className="flex w-full flex-col gap-4">
                     <MovimentacaoProvider>
-                        <div className="scroll-horizontal flex max-w-full gap-6">
-                            <CardDespesas />
-                            <CardReceitas />
-                        </div>
                         <Suspense>
+                            <div className="grid grid-cols-2 gap-3 sm:gap-6">
+                                <CardTotal tipo="D" />
+                                <CardTotal tipo="R" />
+                            </div>
+                            <BarraFiltros />
                             <ListaMovimentacoes />
                         </Suspense>
                         <ModalMovimentacao />

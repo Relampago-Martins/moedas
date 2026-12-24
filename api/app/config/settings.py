@@ -168,8 +168,12 @@ for label, db in DATABASES.items():
 STATIC_URL = f"{ROOT_URL}static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-MEDIA_URL = "/uploads/"
+MEDIA_URL = f"/{ROOT_URL}uploads/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "uploads")
+
+# O proxy de produção termina o HTTPS e repassa via HTTP; sem isto as URLs absolutas
+# (ex.: foto do banco) seriam geradas com http://.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 CORS_ORIGIN_ALLOW_ALL = True
 CSRF_TRUSTED_ORIGINS = [

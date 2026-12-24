@@ -1,6 +1,5 @@
 'use client';
 
-import { Movimentacao } from '@/types/models/movimentacao';
 import { useState } from 'react';
 import {
     MovimentacaoContext,
@@ -14,7 +13,6 @@ export function MovimentacaoProvider({ children }: MovimentacaoProviderProps) {
     const [movimentacaoSelecionada, setMovimentacaoSelecionada] = useState<
         MovimentacaoSelecionada | undefined
     >(undefined);
-    const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
 
     return (
         <MovimentacaoContext.Provider
@@ -23,8 +21,6 @@ export function MovimentacaoProvider({ children }: MovimentacaoProviderProps) {
                 setMovimentacaoSelecionada: (movimentacao) => {
                     setMovimentacaoSelecionada(movimentacao);
                 },
-                movimentacoes,
-                setMovimentacoes,
             }}
         >
             {children}
