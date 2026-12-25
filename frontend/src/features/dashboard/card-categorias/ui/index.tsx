@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useDespesasPorCategoria, useMesPainel } from '../../lib/use-painel';
 import { ErroCard } from '../../ui/erro-card';
 import { linkMovimentacoes } from '../lib/link-movimentacoes';
-import { CategoriaValue } from './categoria-value';
+import { CategoriaValue, LinkMovimentacoesCategoria } from './categoria-value';
 import { GraficoPizza } from './grafico-pizza';
 import { ListaCategorias } from './lista-categorias';
 import { GastosContext } from './utils/GastosContext';
@@ -52,6 +52,7 @@ export function CardCategorias({ className }: CardGastosProps) {
                             />
                             <CategoriaValue gastosTotais={gastosTotais} />
                         </div>
+                        <LinkMovimentacoesCategoria />
                         <ListaCategorias categorias={categorias} />
                     </GastosContext>
                 ) : (

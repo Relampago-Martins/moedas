@@ -19,7 +19,8 @@ export function CardCategoria({
     return (
         <button
             onClick={onClick}
-            title={`${categoria.nome}: clique duas vezes para ver as movimentações`}
+            aria-label={categoria.nome}
+            aria-pressed={selecionado}
             className="h-12 touch-manipulation rounded shadow-sm transition-transform hover:scale-105 selecionado:scale-110"
             data-selecionado={selecionado}
             style={{
