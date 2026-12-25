@@ -1,6 +1,8 @@
-import { getCategoriasTotalMovs } from '@/shared/api/endpoints/categoria-cli';
+'use client';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
-import { TFiltroPeriodo } from '@/types/filters';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { useDespesasPorCategoria } from '../../lib/use-painel';
+import { ErroCard } from '../../ui/erro-card';
 import { CategoriaValue } from './categoria-value';
 import { GraficoPizza } from './grafico-pizza';
 import { ListaCategorias } from './lista-categorias';
@@ -8,14 +10,14 @@ import { GastosContext } from './utils/GastosContext';
 
 type CardGastosProps = {
     className?: string;
-    params: TFiltroPeriodo;
 };
 
-export async function CardCategorias({ className, params }: CardGastosProps) {
-    const categorias = await getCategoriasTotalMovs({
-        ...params,
-        tipo: 'D',
-    });
+export function CardCategorias({ className }: CardGastosProps) {
+    const {
+        data: categorias = [],
+        isPending,
+        isError,
+    } = useDespesasPorCategoria();
     const gastosTotais = categorias.reduce(
         (acc, categoria) => acc + categoria.total_movimentacoes,
         0,
@@ -28,7 +30,11 @@ export async function CardCategorias({ className, params }: CardGastosProps) {
                 <span className="text-sm">Categorias</span>
             </CardHeader>
             <CardContent className="flex h-full flex-col items-center gap-2 px-4">
-                {categorias.length > 0 ? (
+                {isPending ? (
+                    <CategoriasSkeleton />
+                ) : isError ? (
+                    <ErroCard />
+                ) : categorias.length > 0 ? (
                     <GastosContext>
                         <div className="flex w-full items-center gap-4">
                             <GraficoPizza
@@ -48,5 +54,27 @@ export async function CardCategorias({ className, params }: CardGastosProps) {
                 )}
             </CardContent>
         </Card>
+    );
+}
+
+function CategoriasSkeleton() {
+    return (
+        <div aria-busy className="flex w-full flex-col gap-2 pt-2">
+            <span className="sr-only">Carregando despesas por categoria</span>
+            <div className="flex w-full items-center gap-4">
+                <Skeleton className="size-32 shrink-0 rounded-full" />
+                <div className="flex flex-col gap-2">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-7 w-24 max-w-full" />
+                </div>
+            </div>
+            {[1, 2, 3, 4].map((linha) => (
+                <div key={linha} className="flex items-center gap-2 py-1">
+                    <Skeleton className="size-8 rounded-full" />
+                    <Skeleton className="mr-auto h-4 w-24" />
+                    <Skeleton className="h-4 w-16" />
+                </div>
+            ))}
+        </div>
     );
 }

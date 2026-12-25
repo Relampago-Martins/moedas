@@ -1,35 +1,29 @@
 'use client';
 
-import {
-    isMes,
-    Mes,
-    mesAtual,
-    mesParaPeriodo,
-    shiftMes,
-} from '@/shared/lib/mes';
+import { Mes, mesAtual, mesParaPeriodo, shiftMes } from '@/shared/lib/mes';
 import { BotaoCalendarioMeses } from '@/shared/ui/seletor-mes/botao-calendario-meses';
 import { cn, nomeDoMesCapitalizado } from '@/shared/lib/utils';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useMesPainel } from '../../lib/use-painel';
 
 const SETA =
     'flex h-full w-12 shrink-0 items-center justify-center text-xl hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden focus-visible:ring-inset';
 
 /** Mês do painel: setas para andar e, no centro, o calendário de meses. */
 export function FiltroPeriodo({ className }: { className?: string }) {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
     const hoje = mesAtual();
-    const doUrl = searchParams.get('periodo_after')?.slice(0, 7);
-    const mes = isMes(doUrl) ? doUrl : hoje;
+    const mes = useMesPainel();
     const [ano, numero] = mes.split('-').map(Number);
 
+    /**
+     * Troca o mês só na URL, sem navegar: o servidor não renderiza a página de
+     * novo, o título muda na hora e os cards (React Query) entram em skeleton.
+     */
     const irPara = (novo: Mes) => {
-        const params = new URLSearchParams(searchParams.toString());
+        const params = new URLSearchParams(window.location.search);
         Object.entries(mesParaPeriodo(novo)).forEach(([nome, valor]) =>
             params.set(nome, valor),
         );
-        router.replace(`${pathname}?${params.toString()}`);
+        window.history.replaceState(null, '', `?${params.toString()}`);
     };
 
     return (
