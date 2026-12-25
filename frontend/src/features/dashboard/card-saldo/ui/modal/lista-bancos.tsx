@@ -1,19 +1,22 @@
 'use client';
 import { CardBanco, CardBancoSkeleton } from '@/entities/card-banco';
 import { useStepper } from '@/entities/stepper/ui/stepper';
+import { useRascunhoContaBancaria } from '@/features/conta-bancaria/lib/rascunho-conta-bancaria-store';
 import { PreviousBtn } from '@/features/conta-bancaria/ui/shared/previous-btn';
 import { getBancos } from '@/shared/api/endpoints/conta-bancaria-cli';
 import { useDebounce } from '@/shared/lib/use-debounce';
+import { useOnScrollEnd } from '@/shared/lib/use-on-scroll-end';
 import { Input } from '@/shared/ui/input';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import styles from './styles.module.scss';
 
 export function ListaBancos() {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { events, previous } = useStepper();
+    const { previous } = useStepper();
+    const atualizarRascunho = useRascunhoContaBancaria((s) => s.atualizar);
     const [search, setSearch] = useState<string>('');
-    const debouncedSearch = useDebounce(search, 500);
+    const debouncedSearch = useDebounce(search.trim(), 400);
 
     useEffect(() => {
         setTimeout(() => {
@@ -22,20 +25,27 @@ export function ListaBancos() {
     }, []);
 
     const {
-        data = [],
+        data: bancos = [],
         isLoading,
         isPlaceholderData,
-    } = useQuery({
+        hasNextPage,
+        isFetchingNextPage,
+        fetchNextPage,
+    } = useInfiniteQuery({
         queryKey: ['bancos', debouncedSearch],
-        queryFn: async () => {
-            const response = await getBancos(debouncedSearch);
-            return response.data || [];
-        },
+        queryFn: ({ pageParam }) => getBancos(debouncedSearch, pageParam),
+        initialPageParam: 1,
+        getNextPageParam: (ultima, _, page) =>
+            ultima.next ? page + 1 : undefined,
+        select: ({ pages }) => pages.flatMap((pagina) => pagina.results),
         refetchOnWindowFocus: false,
         placeholderData: keepPreviousData,
     });
 
-    const bancos = useMemo(() => data, [data]);
+    const fimDaListaRef = useOnScrollEnd(
+        fetchNextPage,
+        hasNextPage && !isFetchingNextPage && !isPlaceholderData,
+    );
 
     return (
         <div className="flex h-[500px] w-full flex-col">
@@ -43,7 +53,7 @@ export function ListaBancos() {
             <span className="my-2 text-lg font-medium">Selecione um banco</span>
             <Input
                 ref={inputRef}
-                placeholder="Pesquisar por nome"
+                placeholder="Pesquisar banco, ex.: Nubank"
                 className="w-full"
                 type="search"
                 onChange={(e) => {
@@ -66,16 +76,23 @@ export function ListaBancos() {
                         </div>
                     </div>
                 ) : (
-                    bancos.map((banco) => (
-                        <CardBanco
-                            key={banco.ispb}
-                            banco={banco}
-                            onClick={(banco) => {
-                                events.submit('onSelectBanco', banco);
-                                previous();
-                            }}
-                        />
-                    ))
+                    <>
+                        {bancos.map((banco) => (
+                            <CardBanco
+                                key={banco.ispb}
+                                banco={banco}
+                                onClick={(banco) => {
+                                    atualizarRascunho({ banco });
+                                    previous();
+                                }}
+                            />
+                        ))}
+                        {isFetchingNextPage &&
+                            Array.from({ length: 2 }).map((_, index) => (
+                                <CardBancoSkeleton key={`mais-${index}`} />
+                            ))}
+                        <div ref={fimDaListaRef} className="h-px shrink-0" />
+                    </>
                 )}
             </div>
         </div>
