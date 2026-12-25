@@ -8,20 +8,13 @@ type ListaCategoriasProps = {
     categorias: CategoriaTotalMov[];
 };
 export function ListaCategorias({ categorias }: ListaCategoriasProps) {
-    const { categoriaSelecionada, setCategoriaSelecionada } =
-        useContext(GastosContext);
+    const { categoriaSelecionada, tocarCategoria } = useContext(GastosContext);
 
     return (
         <div className="grid w-full grid-cols-4 gap-2">
             {categorias.map((categoria) => (
                 <CardCategoria
-                    onClick={() => {
-                        if (categoriaSelecionada?.sigla === categoria.sigla) {
-                            setCategoriaSelecionada();
-                        } else {
-                            setCategoriaSelecionada(categoria);
-                        }
-                    }}
+                    onClick={() => tocarCategoria(categoria)}
                     key={categoria.sigla}
                     categoria={categoria}
                     selecionado={

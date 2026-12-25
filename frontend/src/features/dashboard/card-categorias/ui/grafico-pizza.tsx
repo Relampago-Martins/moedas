@@ -1,7 +1,7 @@
 'use client';
 import { CategoriaTotalMov } from '@/types/models/categoria';
 import { motion } from 'motion/react';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Cell, Pie, PieChart } from 'recharts';
 import { GastosContext } from '../lib/context';
 import './style.scss';
@@ -13,7 +13,7 @@ export type GraficoPizzaProps = {
 };
 
 export function GraficoPizza({ categorias }: GraficoPizzaProps) {
-    const { categoriaSelecionada, setCategoriaSelecionada } =
+    const { categoriaSelecionada, setCategoriaSelecionada, tocarCategoria } =
         useContext(GastosContext);
     const [activeIndex, setActiveIndex] = useState(-1);
     const activeIndexList = [activeIndex];
@@ -28,25 +28,12 @@ export function GraficoPizza({ categorias }: GraficoPizzaProps) {
         });
     }, [categoriaSelecionada]);
 
-    const onPieClick = useCallback(
-        (newIndex: number, oldIndex: number) => {
-            if (oldIndex === newIndex) {
-                setActiveIndex(-1);
-                setCategoriaSelecionada();
-                return;
-            }
-            setActiveIndex(newIndex);
-            setCategoriaSelecionada(categorias[newIndex]);
-        },
-        [activeIndex],
-    );
-
     useEffect(() => {
         setCategoriaSelecionada();
     }, [categorias]);
 
     return (
-        <div className="relative ml-1 flex">
+        <div className="relative ml-1 flex touch-manipulation">
             <PieChart
                 width={140}
                 height={140}
@@ -68,9 +55,7 @@ export function GraficoPizza({ categorias }: GraficoPizzaProps) {
                     animationBegin={0}
                     animationDuration={800}
                     animationEasing="ease-out"
-                    onClick={(data, index) => {
-                        onPieClick(index, activeIndex);
-                    }}
+                    onClick={(_, index) => tocarCategoria(categorias[index])}
                 >
                     {categorias.map((entry, index) => (
                         <Cell

@@ -1,4 +1,5 @@
 'use client';
+import { useTelaPequena } from '@/shared/lib/use-tela';
 import { numberToCurrency } from '@/shared/lib/utils';
 import { useTheme } from 'next-themes';
 import { useContext } from 'react';
@@ -9,6 +10,8 @@ type CategoriaValueProps = {
 };
 export function CategoriaValue({ gastosTotais }: CategoriaValueProps) {
     const { categoriaSelecionada } = useContext(GastosContext);
+    // no computador a dica fica no `title` do botão da categoria
+    const toque = useTelaPequena('(pointer: coarse)');
     const isDarkTheme = useTheme().theme === 'dark';
     const corTexo = isDarkTheme
         ? categoriaSelecionada?.cor.fundo
@@ -37,6 +40,12 @@ export function CategoriaValue({ gastosTotais }: CategoriaValueProps) {
                     {valorTotalSelecionado}
                 </div>
             </div>
+            {categoriaSelecionada && toque && (
+                <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                    <i className="ph ph-hand-tap text-sm" />
+                    Toque 2x para ver as movimentações
+                </span>
+            )}
         </div>
     );
 }

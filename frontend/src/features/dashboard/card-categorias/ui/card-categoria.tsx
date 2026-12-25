@@ -19,7 +19,8 @@ export function CardCategoria({
     return (
         <button
             onClick={onClick}
-            className="h-12 rounded shadow-sm transition-transform hover:scale-105 selecionado:scale-110"
+            title={`${categoria.nome}: clique duas vezes para ver as movimentações`}
+            className="h-12 touch-manipulation rounded shadow-sm transition-transform hover:scale-105 selecionado:scale-110"
             data-selecionado={selecionado}
             style={{
                 backgroundColor:

@@ -1,10 +1,10 @@
 'use client';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
-import { mesParaPeriodo } from '@/shared/lib/mes';
 import { Skeleton } from '@/shared/ui/skeleton';
 import Link from 'next/link';
 import { useDespesasPorCategoria, useMesPainel } from '../../lib/use-painel';
 import { ErroCard } from '../../ui/erro-card';
+import { linkMovimentacoes } from '../lib/link-movimentacoes';
 import { CategoriaValue } from './categoria-value';
 import { GraficoPizza } from './grafico-pizza';
 import { ListaCategorias } from './lista-categorias';
@@ -65,12 +65,6 @@ export function CardCategorias({ className }: CardGastosProps) {
             </CardContent>
         </Card>
     );
-}
-
-/** Movimentações com as despesas do mês do painel. */
-function linkMovimentacoes(mes: string) {
-    const params = new URLSearchParams({ ...mesParaPeriodo(mes), tipo: 'D' });
-    return `/movimentacoes?${params.toString()}`;
 }
 
 function CategoriasSkeleton() {
