@@ -1,3 +1,4 @@
+'use client';
 import {
     COR_SITUACAO,
     LABEL_SITUACAO,
@@ -5,21 +6,22 @@ import {
     restam,
 } from '@/entities/orcamento/lib/situacao';
 import { BarraSituacao } from '@/entities/orcamento/ui/barra-situacao';
-import { getCarteira } from '@/shared/api/endpoints';
 import { cn, numberToCurrency } from '@/shared/lib/utils';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
-import { TFiltroPeriodo } from '@/types/filters';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { ErroCard } from '../../ui/erro-card';
+import { useCarteira } from '../../lib/use-painel';
 import { Orcamento } from '@/types/models/orcamento';
 import Link from 'next/link';
 
 type CardOrcamentoProps = {
     className?: string;
-    params: TFiltroPeriodo;
 };
 
 /** Orçamento do mês atual em R$; a carteira não cria o Orçamento se ele não existir. */
-export async function CardOrcamento({ className, params }: CardOrcamentoProps) {
-    const { orcamento } = await getCarteira(params);
+export function CardOrcamento({ className }: CardOrcamentoProps) {
+    const { data: carteira, isPending, isError } = useCarteira();
+    const orcamento = carteira?.orcamento;
     return (
         <Card className={`${className} flex flex-col`}>
             <CardHeader className="flex h-8 shrink-0 flex-row items-center gap-1.5 border-b px-4 py-0 text-muted-foreground">
@@ -31,7 +33,11 @@ export async function CardOrcamento({ className, params }: CardOrcamentoProps) {
                 </Link>
             </CardHeader>
             <CardContent className="flex h-full flex-col justify-center gap-3">
-                {orcamento ? (
+                {isPending ? (
+                    <OrcamentoSkeleton />
+                ) : isError ? (
+                    <ErroCard />
+                ) : orcamento ? (
                     <ResumoCompacto orcamento={orcamento} />
                 ) : (
                     <div className="flex flex-col items-center gap-2 text-muted-foreground">
@@ -96,5 +102,31 @@ function ResumoCompacto({ orcamento }: { orcamento: Orcamento }) {
                 </div>
             </div>
         </>
+    );
+}
+
+function OrcamentoSkeleton() {
+    return (
+        <div aria-busy className="flex flex-col gap-3">
+            <span className="sr-only">Carregando orçamento do mês</span>
+            <div className="flex items-end justify-between">
+                <div className="flex flex-col gap-1">
+                    <Skeleton className="h-4 w-16" />
+                    <Skeleton className="h-7 w-28" />
+                </div>
+                <Skeleton className="h-4 w-20" />
+            </div>
+            <Skeleton className="h-2.5 w-full rounded-full" />
+            <div className="flex justify-between">
+                <div className="flex flex-col gap-1">
+                    <Skeleton className="h-4 w-20" />
+                    <Skeleton className="h-4 w-24" />
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-20" />
+                </div>
+            </div>
+        </div>
     );
 }

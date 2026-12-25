@@ -1,6 +1,6 @@
 import typing
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.utils.timezone import datetime
 from django_filters import rest_framework as filters
 
@@ -124,3 +124,10 @@ class BancoFilter(filters.FilterSet):
             "nome": ["icontains"],
             "abreviacao": ["icontains"],
         }
+
+    busca = filters.CharFilter(method="filter_busca", label="Busca no nome e na abreviação")
+
+    def filter_busca(self, queryset: QuerySet, name: str, value: str) -> QuerySet:  # noqa: ARG002
+        """Busca no nome e na abreviação sem diferenciar maiúsculas nem acentos."""
+        termo = value.strip()
+        return queryset.filter(Q(nome__tcontains=termo) | Q(abreviacao__tcontains=termo))

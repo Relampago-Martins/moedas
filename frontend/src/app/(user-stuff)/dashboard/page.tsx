@@ -4,15 +4,15 @@ import { CardOrcamento } from '@/features/dashboard/card-orcamento/ui';
 import { CardSaldo } from '@/features/dashboard/card-saldo/ui';
 import { FiltroPeriodo } from '@/features/dashboard/card-saldo/ui/filtro-periodo';
 import { Saudacao } from '@/features/month-picker/ui/Saudacao';
-import { TFiltroPeriodo } from '@/types/filters';
 import { Suspense } from 'react';
 import { DashboardSkeleton } from './skeleton';
 import './ui.scss';
 
-export default async function Dashboard(props: {
-    searchParams: Promise<TFiltroPeriodo>;
-}) {
-    const searchParams = await props.searchParams;
+/**
+ * O mês fica na URL e é lido no cliente: trocar de mês não renderiza a página de
+ * novo no servidor, só os cards buscam o mês novo (React Query, com skeleton).
+ */
+export default function Dashboard() {
     return (
         <Suspense fallback={<DashboardSkeleton />}>
             <div className="grid grid-cols-12 gap-4 px-6 py-6 pt-4 md:px-8 lg:grid-cols-10 xl:grid-cols-12">
@@ -24,22 +24,13 @@ export default async function Dashboard(props: {
                     <FiltroPeriodo />
                 </div>
 
-                <CardSaldo
-                    params={searchParams}
-                    className="col-span-12 row-span-1 gap-2 lg:col-span-5 lg:row-start-3 xl:col-span-4 xl:col-start-2"
-                />
+                <CardSaldo className="col-span-12 row-span-1 gap-2 lg:col-span-5 lg:row-start-3 xl:col-span-4 xl:col-start-2" />
 
-                <CardEconomia
-                    params={searchParams}
-                    className="col-span-12 lg:col-span-5 lg:row-start-4 xl:col-span-4 xl:col-start-2"
-                />
+                <CardEconomia className="col-span-12 lg:col-span-5 lg:row-start-4 xl:col-span-4 xl:col-start-2" />
 
-                <CardCategorias
-                    params={searchParams}
-                    className="col-span-12 lg:col-span-5 lg:row-span-2 lg:row-start-3 xl:col-span-3"
-                />
+                <CardCategorias className="col-span-12 lg:col-span-5 lg:row-span-2 lg:row-start-3 xl:col-span-3" />
                 <div className="col-span-12 row-span-2 lg:col-span-5 xl:col-span-3">
-                    <CardOrcamento params={searchParams} />
+                    <CardOrcamento />
                 </div>
             </div>
         </Suspense>

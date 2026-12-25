@@ -1,5 +1,6 @@
 'use client';
 import { useStepper } from '@/entities/stepper/ui/stepper';
+import { useRascunhoContaBancaria } from '@/features/conta-bancaria/lib/rascunho-conta-bancaria-store';
 import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
 import { numberToCurrency } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -10,6 +11,7 @@ export function ListaContaBancariaCol({
     contasBancarias,
 }: ListaContaBancariaColProps) {
     const { goToStep, events } = useStepper();
+    const limparRascunho = useRascunhoContaBancaria((s) => s.limpar);
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 px-2">
@@ -50,6 +52,7 @@ export function ListaContaBancariaCol({
                 className="flex w-full items-center gap-2 hover:no-underline [&>span]:hover:underline"
                 variant={`link`}
                 onClick={() => {
+                    limparRascunho();
                     goToStep({ name: 'cadastro-conta-bancaria', level: 1 });
                     events.submit('onSelectContaBancaria', null);
                 }}

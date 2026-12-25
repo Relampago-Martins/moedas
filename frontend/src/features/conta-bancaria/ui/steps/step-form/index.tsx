@@ -23,12 +23,10 @@ export function StepFormContaBancaria({ step }: StepFormContaBancariaProps) {
     const { events } = useStepper();
     const [contaBancaria, setContaBancaria] =
         useState<ContaBancariaPreview | null>(null);
-    const [banco, setBanco] = useState<ContaBancariaPreview['banco']>();
 
     const isCreate = useMemo(() => !contaBancaria, [contaBancaria]);
 
     useEffect(() => {
-        events.subscribe('onSelectBanco', setBanco);
         events.subscribe('onSelectContaBancaria', setContaBancaria);
     }, []);
 
@@ -45,10 +43,7 @@ export function StepFormContaBancaria({ step }: StepFormContaBancariaProps) {
                 </h2>
             </div>
             {isCreate ? (
-                <CriarContaBancaria
-                    banco={banco}
-                    contaBancaria={contaBancaria}
-                />
+                <CriarContaBancaria contaBancaria={contaBancaria} />
             ) : (
                 <></>
             )}

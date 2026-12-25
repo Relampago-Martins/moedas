@@ -1,6 +1,7 @@
 'use server';
 
 import { obj2SearchParams } from '@/shared/lib/utils';
+import { Paginated } from '@/types/http';
 import { Banco } from '@/types/models/banco';
 import {
     ContaBancaria,
@@ -70,11 +71,13 @@ export async function updateContaBancaria(
     return resp;
 }
 
-export async function getBancos(search?: string) {
+/** Uma página de bancos, buscando no nome e na abreviação (ex.: "nubank"). */
+export async function getBancos(search: string | undefined, page: number) {
     const params = obj2SearchParams({
-        nome__icontains: search,
+        busca: search?.trim() || undefined,
+        page: String(page),
     });
-    const resp = await ApiClient.getInstance().get<Banco[]>(
+    const resp = await ApiClient.getInstance().get<Paginated<Banco>>(
         `/bancos/?${params.toString()}`,
         {
             next: {
@@ -84,7 +87,7 @@ export async function getBancos(search?: string) {
         },
     );
 
-    return resp;
+    return resp.data;
 }
 
 export async function deleteContaBancaria(id: number) {

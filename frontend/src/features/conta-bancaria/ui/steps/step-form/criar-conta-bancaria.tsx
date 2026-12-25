@@ -18,6 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { useRascunhoContaBancaria } from '../../../lib/rascunho-conta-bancaria-store';
 import { SelectBancos } from '../../../../dashboard/card-saldo/ui/modal/select-bancos';
 import {
     criarContaBancariaSchema,
@@ -25,31 +26,36 @@ import {
 } from '../../../lib/conta-bancaria.schema';
 
 type Props = {
-    banco?: ContaBancariaPreview['banco'];
     contaBancaria?: ContaBancariaPreview | null;
 };
 
-export function CriarContaBancaria({ banco, contaBancaria }: Props) {
+export function CriarContaBancaria({ contaBancaria }: Props) {
     const firstIputRef = useRef<HTMLInputElement>(null);
     const { goToStep, events } = useStepper();
+    // Este passo sai da tela enquanto a lista de bancos está aberta: o que foi
+    // preenchido e o banco escolhido lá voltam do rascunho.
+    const rascunho = useRascunhoContaBancaria();
     const form = useForm<CriarContaBancariaSchema>({
         resolver: zodResolver(criarContaBancariaSchema),
         defaultValues: {
             id: undefined,
-            banco: undefined,
-            saldo: 0,
-            apelido: '',
+            banco: rascunho.banco
+                ? { ...rascunho.banco, foto: rascunho.banco.foto || '' }
+                : undefined,
+            saldo: rascunho.saldo,
+            apelido: rascunho.apelido,
         },
     });
 
     useEffect(() => {
-        if (banco) {
-            form.setValue('banco', {
-                ...banco,
-                foto: banco.foto || '',
+        const { unsubscribe } = form.watch(({ saldo, apelido }) => {
+            useRascunhoContaBancaria.getState().atualizar({
+                saldo: saldo ?? 0,
+                apelido: apelido ?? '',
             });
-        }
-    }, [banco]);
+        });
+        return unsubscribe;
+    }, [form]);
 
     useEffect(() => {
         if (contaBancaria) {
@@ -79,6 +85,7 @@ export function CriarContaBancaria({ banco, contaBancaria }: Props) {
         })
             .then((resp) => {
                 if ([200, 201].includes(resp.status)) {
+                    rascunho.limpar();
                     goToStep({
                         name: 'detalhe-conta-bancaria',
                         level: 1,
@@ -150,12 +157,7 @@ export function CriarContaBancaria({ banco, contaBancaria }: Props) {
                         <FormItem>
                             <FormLabel>Banco</FormLabel>
                             <FormControl>
-                                <SelectBancos
-                                    value={field.value}
-                                    onClick={() => {
-                                        console.log('Select banco clicked');
-                                    }}
-                                />
+                                <SelectBancos value={field.value} />
                             </FormControl>
                             <FormMessage />
                         </FormItem>

@@ -5,6 +5,7 @@ from rest_framework import viewsets
 from moedas import serializers as moedas_serializers
 from moedas.filters import BancoFilter
 from moedas.models import Banco, ContaBancaria
+from moedas.pagination import BancoPagination
 
 
 class ContaBancariaViewSet(viewsets.ModelViewSet):
@@ -28,6 +29,8 @@ class ContaBancariaViewSet(viewsets.ModelViewSet):
 class BancoViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet para Bancos."""
 
-    queryset = Banco.objects.all()
+    # Ordem fixa para as páginas não repetirem nem pularem bancos.
+    queryset = Banco.objects.order_by("abreviacao", "id")
     serializer_class = moedas_serializers.BancoSerializer
     filterset_class = BancoFilter
+    pagination_class = BancoPagination

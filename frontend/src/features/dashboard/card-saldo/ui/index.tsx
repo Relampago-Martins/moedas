@@ -1,11 +1,8 @@
 import { Stepper, StepperContent } from '@/entities/stepper/ui/stepper';
 import { StepDetalheContaBancaria } from '@/features/conta-bancaria/ui/steps/step-detalhe';
 import { StepAlterarContaBancaria } from '@/features/conta-bancaria/ui/steps/step-form/alterar-conta-bancaria';
-import { getCarteira } from '@/shared/api/endpoints';
 import { getContasBancarias } from '@/shared/api/endpoints/conta-bancaria-cli';
-import { numberToCurrency } from '@/shared/lib/utils';
 import { CardContent } from '@/shared/ui/card';
-import { TFiltroPeriodo } from '@/types/filters';
 import { StepExcluirContaBancaria } from '../../../conta-bancaria/ui/steps/step-excluir';
 import { StepFormContaBancaria } from '../../../conta-bancaria/ui/steps/step-form';
 import { CardSaldoDialog } from './card-saldo-dialog';
@@ -13,17 +10,15 @@ import { DiferencaSaldoBadge } from './diferenca-saldo-badge';
 import { ListaContaBancariaRow } from './lista-conta-bancaria-row';
 import { ListaBancos } from './modal/lista-bancos';
 import { ListaContaBancariaCol } from './modal/lista-contabancaria-col';
-import { Saldo } from './Saldo';
+import { SaldoDoMes, SaldoTotalModal } from './saldo-do-mes';
 import './ui.scss';
 
 type CardSaldoProps = {
     className?: string;
-    params: TFiltroPeriodo;
 };
 
-export async function CardSaldo({ className, params }: CardSaldoProps) {
-    const { saldo, diff_percentual } = await getCarteira(params);
-
+/** Contas vêm do servidor (não mudam com o mês); o saldo do mês vem do React Query. */
+export async function CardSaldo({ className }: CardSaldoProps) {
     const { data: contasBancarias } = await getContasBancarias();
 
     return (
@@ -31,7 +26,7 @@ export async function CardSaldo({ className, params }: CardSaldoProps) {
             className={className}
             trigger={
                 <CardContent className="flex h-full flex-col justify-center gap-3">
-                    <Saldo valor={saldo} diffPercentual={diff_percentual} />
+                    <SaldoDoMes />
                     <ListaContaBancariaRow contasBancarias={contasBancarias} />
                 </CardContent>
             }
@@ -47,22 +42,7 @@ export async function CardSaldo({ className, params }: CardSaldoProps) {
                     level={0}
                     className="flex flex-col gap-5"
                 >
-                    <div className="flex flex-col items-center gap-1">
-                        <span className="text-muted-foreground">
-                            Saldo Total
-                        </span>
-                        <div className="text-3xl font-bold">
-                            {numberToCurrency(saldo)}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <DiferencaSaldoBadge
-                                diffPercentual={diff_percentual}
-                            />
-                            <span className="text-sm text-muted-foreground">
-                                este mês
-                            </span>
-                        </div>
-                    </div>
+                    <SaldoTotalModal />
                     <ListaContaBancariaCol contasBancarias={contasBancarias} />
                 </StepperContent>
                 <StepFormContaBancaria
