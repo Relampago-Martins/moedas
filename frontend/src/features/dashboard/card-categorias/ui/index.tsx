@@ -1,9 +1,11 @@
 'use client';
 import { Card, CardContent, CardHeader } from '@/shared/ui/card';
 import { Skeleton } from '@/shared/ui/skeleton';
-import { useDespesasPorCategoria } from '../../lib/use-painel';
+import Link from 'next/link';
+import { useDespesasPorCategoria, useMesPainel } from '../../lib/use-painel';
 import { ErroCard } from '../../ui/erro-card';
-import { CategoriaValue } from './categoria-value';
+import { linkMovimentacoes } from '../lib/link-movimentacoes';
+import { CategoriaValue, LinkMovimentacoesCategoria } from './categoria-value';
 import { GraficoPizza } from './grafico-pizza';
 import { ListaCategorias } from './lista-categorias';
 import { GastosContext } from './utils/GastosContext';
@@ -18,6 +20,7 @@ export function CardCategorias({ className }: CardGastosProps) {
         isPending,
         isError,
     } = useDespesasPorCategoria();
+    const mes = useMesPainel();
     const gastosTotais = categorias.reduce(
         (acc, categoria) => acc + categoria.total_movimentacoes,
         0,
@@ -27,7 +30,14 @@ export function CardCategorias({ className }: CardGastosProps) {
             <CardHeader className="flex h-8 shrink-0 flex-row items-center gap-1.5 border-b px-4 py-0 text-muted-foreground">
                 <i className="ph ph-chart-donut flex text-lg text-muted-foreground" />
 
-                <span className="text-sm">Categorias</span>
+                <span className="text-sm">Gastos</span>
+                <Link
+                    className="ml-auto"
+                    href={linkMovimentacoes(mes)}
+                    aria-label="Ver despesas do mês em Movimentações"
+                >
+                    <i className="ph ph-arrow-right flex text-lg text-muted-foreground" />
+                </Link>
             </CardHeader>
             <CardContent className="flex h-full flex-col items-center gap-2 px-4">
                 {isPending ? (
@@ -42,6 +52,7 @@ export function CardCategorias({ className }: CardGastosProps) {
                             />
                             <CategoriaValue gastosTotais={gastosTotais} />
                         </div>
+                        <LinkMovimentacoesCategoria />
                         <ListaCategorias categorias={categorias} />
                     </GastosContext>
                 ) : (
