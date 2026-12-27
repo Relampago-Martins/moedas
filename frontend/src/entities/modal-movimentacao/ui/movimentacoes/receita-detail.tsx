@@ -49,6 +49,19 @@ export function StepReceitaDetail({ receita }: ReceitaDetailContext) {
                             </span>
                         </div>
                     </div>
+                    {receita.observacao && (
+                        <div className="flex items-start gap-2">
+                            <i className="ph ph-note text-2xl" />
+                            <div className="flex min-w-0 flex-col">
+                                <div className="text-xs text-muted-foreground">
+                                    Descrição
+                                </div>
+                                <p className="text-base break-words whitespace-pre-line">
+                                    {receita.observacao}
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="mt-2 flex items-center gap-2">
                         <Button
                             className="flex-1"

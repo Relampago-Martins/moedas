@@ -20,9 +20,12 @@ import { useMemo } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getNomeReceitaAleatoria } from '../../../features/modal-novo/lib/utils';
+import { CampoObservacao } from './fields/campo-observacao';
+import { OpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
 import { SelectDate } from './fields/select-date';
+import { resumoOpcoesAvancadas } from './lib/opcoes-avancadas';
 
 type FormReceitaProps = {
     formState: UseFormReturn<ReceitaSchema>;
@@ -33,6 +36,7 @@ export function FormReceita({ formState: form, onSucess }: FormReceitaProps) {
     const randomName = useMemo(() => getNomeReceitaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
+    const observacao = form.watch('observacao');
 
     const onSubmit = async (data: ReceitaSchema) => {
         const resp = formId
@@ -129,6 +133,9 @@ export function FormReceita({ formState: form, onSucess }: FormReceitaProps) {
                         )}
                     />
                 </div>
+                <OpcoesAvancadas resumo={resumoOpcoesAvancadas({ observacao })}>
+                    <CampoObservacao control={form.control} />
+                </OpcoesAvancadas>
                 <Button type="submit">Salvar</Button>
             </form>
         </Form>

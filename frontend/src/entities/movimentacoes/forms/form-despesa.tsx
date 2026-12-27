@@ -20,10 +20,14 @@ import { useMemo } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getNomeDespesaAleatoria } from '../../../features/modal-novo/lib/utils';
+import { CampoObservacao } from './fields/campo-observacao';
+import { CampoPago } from './fields/campo-pago';
+import { OpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
 import { SelectDate } from './fields/select-date';
 import { SelectFormaPagamento } from './fields/select-forma-pagamento';
+import { resumoOpcoesAvancadas } from './lib/opcoes-avancadas';
 
 type FormDespesaProps = {
     onSucess?: () => void;
@@ -34,6 +38,7 @@ export function FormDespesa({ onSucess, formState: form }: FormDespesaProps) {
     const randomName = useMemo(() => getNomeDespesaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
+    const [observacao, pago] = form.watch(['observacao', 'pago']);
 
     const onSubmit = async (data: DespesaSchema) => {
         const resp = formId
@@ -147,6 +152,13 @@ export function FormDespesa({ onSucess, formState: form }: FormDespesaProps) {
                         </FormItem>
                     )}
                 />
+                <OpcoesAvancadas
+                    className="col-span-2"
+                    resumo={resumoOpcoesAvancadas({ observacao, pago })}
+                >
+                    <CampoPago control={form.control} />
+                    <CampoObservacao control={form.control} />
+                </OpcoesAvancadas>
                 <Button type="submit" className="col-span-2">
                     Salvar
                 </Button>

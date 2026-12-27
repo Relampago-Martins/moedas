@@ -40,7 +40,7 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                         <CategoriaBadge categoria={despesa.categoria} />
                     </div>
 
-                    <div className="col-span-1 flex items-center gap-2">
+                    <div className="col-span-3 flex items-center gap-2">
                         {despesa.pago ? (
                             <div className="flex items-center gap-2 rounded-md bg-success px-2 py-1 text-success-foreground">
                                 <i className="ph-bold ph-check text-lg"></i>
@@ -106,6 +106,19 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                             </span>
                         </div>
                     </div>
+                    {despesa.observacao && (
+                        <div className="col-span-3 flex items-start gap-4">
+                            <i className="ph ph-note text-2xl" />
+                            <div className="flex min-w-0 flex-col">
+                                <div className="text-sm text-muted-foreground">
+                                    Descrição
+                                </div>
+                                <p className="text-base break-words whitespace-pre-line">
+                                    {despesa.observacao}
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="col-span-3 flex gap-2">
                         <Button
                             className="flex-1"

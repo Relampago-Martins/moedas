@@ -17,6 +17,12 @@ class Movimentacao(models.Model):
         related_name="movimentacoes",
     )
     descricao = models.CharField(max_length=250)
+    observacao = models.TextField(
+        max_length=1000,
+        blank=True,
+        default="",
+        help_text="Descrição livre, opcional, além do nome",
+    )
     valor = models.DecimalField(max_digits=10, decimal_places=2)
     categoria = models.ForeignKey(
         Categoria,
