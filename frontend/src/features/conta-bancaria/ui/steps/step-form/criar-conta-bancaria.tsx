@@ -20,6 +20,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
 import { useQueryClient } from '@tanstack/react-query';
+import { useContaSelecionada } from '../../../lib/conta-selecionada-store';
 import { useRascunhoContaBancaria } from '../../../lib/rascunho-conta-bancaria-store';
 import { SelectBancos } from '../../../../dashboard/card-saldo/ui/modal/select-bancos';
 import {
@@ -38,6 +39,7 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
     // Este passo sai da tela enquanto a lista de bancos está aberta: o que foi
     // preenchido e o banco escolhido lá voltam do rascunho.
     const rascunho = useRascunhoContaBancaria();
+    const selecionarConta = useContaSelecionada((s) => s.selecionar);
     const form = useForm<CriarContaBancariaSchema>({
         resolver: zodResolver(criarContaBancariaSchema),
         defaultValues: {
@@ -93,6 +95,7 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
                     queryClient.invalidateQueries({
                         queryKey: CONTAS_BANCARIAS_QUERY_KEY,
                     });
+                    selecionarConta((resp.data as ContaBancariaPreview).id);
                     goToStep({
                         name: 'detalhe-conta-bancaria',
                         level: 1,
