@@ -156,7 +156,9 @@ export class ApiClient {
             return { status: res.status, data: data };
         }
         if (res.status === 401) {
-            redirect('/login');
+            // O login mandaria de volta ao dashboard, porque a sessão do
+            // navegador ainda existe. A tela de sessão expirada oferece sair.
+            redirect('/sessao-expirada');
         }
 
         throw new Error(`Requisição retornou ${res.status} - ${res.statusText}`);
