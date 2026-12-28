@@ -126,7 +126,9 @@ function NavBarItem({
 }: ItemProps) {
     const toogle = useSidebarStore((state) => state.toggle);
     const path = usePathname();
-    const isActive = path === activeName;
+    const isActive =
+        !!activeName &&
+        (path === activeName || path.startsWith(`${activeName}/`));
     return (
         <MenuItem
             active={isActive}

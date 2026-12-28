@@ -1,4 +1,5 @@
 'use client';
+import { CampoEvento } from '@/entities/movimentacoes/forms/fields/campo-evento';
 import { CampoFormaPagamento } from '@/entities/movimentacoes/forms/fields/campo-forma-pagamento';
 import { CampoObservacao } from '@/entities/movimentacoes/forms/fields/campo-observacao';
 import { CampoPago } from '@/entities/movimentacoes/forms/fields/campo-pago';
@@ -130,6 +131,7 @@ export function StepFormDespesa({
                     <CampoFormaPagamento control={form.control} />
                     <CampoPago control={form.control} />
                     <CampoObservacao control={form.control} />
+                    <CampoEvento control={form.control} />
                 </Form>
             </StepOpcoesAvancadas>
         </>
