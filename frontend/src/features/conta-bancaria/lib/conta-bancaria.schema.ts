@@ -3,9 +3,15 @@ import { bancoSchema } from './banco.schema';
 
 export const criarContaBancariaSchema = z.object({
     id: z.number().optional(),
-    apelido: z.string().min(1, { message: 'Apelido é obrigatório' }),
+    /** Opcional: vazio, a API usa o nome do banco ("Nubank", "Nubank 2"). */
+    apelido: z
+        .string()
+        .trim()
+        .max(50, { message: 'Use até 50 letras' }),
     banco: bancoSchema,
-    saldo: z.number().min(0, { message: 'Saldo não pode ser negativo' }),
+    /** Quanto tem na conta hoje. Pode ser negativo (cheque especial). */
+    saldo: z.number(),
+    principal: z.boolean(),
 });
 
 export type CriarContaBancariaSchema = z.infer<typeof criarContaBancariaSchema>;
@@ -13,6 +19,7 @@ export type CriarContaBancariaSchema = z.infer<typeof criarContaBancariaSchema>;
 export const alterarContaBancariaSchema = criarContaBancariaSchema.omit({
     saldo: true,
     banco: true,
+    principal: true,
 });
 
 export type AlterarContaBancariaSchema = z.infer<
