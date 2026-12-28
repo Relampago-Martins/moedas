@@ -59,7 +59,7 @@ _Avoid_: plano financeiro, divisão
 Um agrupador de **Despesas** que fazem sentido juntas, como as de uma viagem à praia. Não tem
 período: pode juntar despesas de um fim de semana ou de dois meses. Não muda nada no **Gasto** do
 mês nem no **Orçamento**: as despesas continuam contando normalmente lá. Uma **Despesa** está em
-no máximo um **Evento**. Fica **Em andamento** ou **Encerrado**; encerrado, some do cadastro de
+no máximo um **Evento**. Fica **Acontecendo agora** ou **Encerrado**; encerrado, some do cadastro de
 despesas mas continua na aba Eventos. Receitas não entram (ficarão para as futuras Metas).
 _Avoid_: grupo, pasta, viagem, projeto
 

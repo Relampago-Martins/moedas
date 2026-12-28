@@ -1,6 +1,6 @@
 import { Categoria } from './categoria';
 
-export type StatusEvento = 'em_andamento' | 'encerrado';
+export type StatusEvento = 'acontecendo' | 'encerrado';
 
 /** O Evento como aparece dentro de uma despesa. */
 export type EventoResumo = {

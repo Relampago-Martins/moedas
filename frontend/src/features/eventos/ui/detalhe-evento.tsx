@@ -111,7 +111,7 @@ function Cabecalho({ evento }: { evento: Evento }) {
     const encerrado = evento.status === 'encerrado';
 
     const alternarStatus = async () => {
-        const status = encerrado ? 'em_andamento' : 'encerrado';
+        const status = encerrado ? 'acontecendo' : 'encerrado';
         const resultado = await atualizarEvento(evento.id, { status });
         if (!resultado.ok) {
             toast.error(resultado.error);
@@ -143,7 +143,7 @@ function Cabecalho({ evento }: { evento: Evento }) {
                             : 'w-fit rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary'
                     }
                 >
-                    {encerrado ? 'Encerrado' : 'Em andamento'}
+                    {encerrado ? 'Encerrado' : 'Acontecendo agora'}
                 </span>
             </div>
             <DropdownMenu>

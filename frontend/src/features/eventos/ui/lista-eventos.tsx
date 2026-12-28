@@ -63,8 +63,8 @@ function Secao({ titulo, eventos }: { titulo: string; eventos: Evento[] }) {
 export function ListaEventos() {
     const { data: eventos, isLoading } = useEventos();
     const [criando, setCriando] = useState(false);
-    const emAndamento =
-        eventos?.filter((e) => e.status === 'em_andamento') ?? [];
+    const acontecendo =
+        eventos?.filter((e) => e.status === 'acontecendo') ?? [];
     const encerrados = eventos?.filter((e) => e.status === 'encerrado') ?? [];
 
     return (
@@ -113,7 +113,7 @@ export function ListaEventos() {
                 </div>
             )}
 
-            <Secao titulo="Em andamento" eventos={emAndamento} />
+            <Secao titulo="Acontecendo agora" eventos={acontecendo} />
             <Secao titulo="Encerrados" eventos={encerrados} />
 
             <ModalNomeEvento open={criando} onOpenChange={setCriando} />

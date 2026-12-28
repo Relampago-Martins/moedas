@@ -5,9 +5,9 @@ QUANTIDADE_AVATARES = 6
 
 
 class StatusEvento(models.TextChoices):
-    """Um Evento em andamento aparece no cadastro de despesas; encerrado, só na aba Eventos."""
+    """Um Evento acontecendo agora aparece no cadastro de despesas; encerrado, só na aba Eventos."""
 
-    EM_ANDAMENTO = "em_andamento", "Em andamento"
+    ACONTECENDO = "acontecendo", "Acontecendo agora"
     ENCERRADO = "encerrado", "Encerrado"
 
 
@@ -24,9 +24,9 @@ class Evento(models.Model):
     )
     nome = models.CharField(max_length=80)
     status = models.CharField(
-        max_length=12,
+        max_length=11,
         choices=StatusEvento.choices,
-        default=StatusEvento.EM_ANDAMENTO,
+        default=StatusEvento.ACONTECENDO,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
 

@@ -18,7 +18,7 @@ type CampoEventoProps = {
 };
 
 /**
- * Evento em que a despesa fica agrupada. Lista os Eventos em andamento e,
+ * Evento em que a despesa fica agrupada. Lista os Eventos acontecendo agora e,
  * ao editar, também o encerrado em que a despesa já está.
  */
 export function CampoEvento({ control }: CampoEventoProps) {
@@ -30,7 +30,7 @@ export function CampoEvento({ control }: CampoEventoProps) {
             control={control}
             render={({ field }) => {
                 const opcoes = eventos.filter(
-                    (e) => e.status === 'em_andamento' || e.id === field.value,
+                    (e) => e.status === 'acontecendo' || e.id === field.value,
                 );
                 return (
                     <FormItem>

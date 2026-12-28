@@ -42,10 +42,10 @@ class EventosTests(APITestCase):
         self.assertEqual(resp.status_code, 201, resp.data)
         return resp.data
 
-    def test_evento_nasce_em_andamento_e_vazio(self) -> None:
-        """Um Evento novo começa em andamento, sem despesas nem integrantes."""
+    def test_evento_nasce_acontecendo_e_vazio(self) -> None:
+        """Um Evento novo começa acontecendo agora, sem despesas nem integrantes."""
         evento = self.criar_evento()
-        self.assertEqual(evento["status"], "em_andamento")
+        self.assertEqual(evento["status"], "acontecendo")
         self.assertEqual(evento["total"], 0)
         self.assertEqual(evento["integrantes"], [])
 
@@ -107,13 +107,13 @@ class EventosTests(APITestCase):
             [{"id": resp.data["id"], "nome": "Bia", "avatar": 3}],
         )
 
-    def test_encerrado_sai_do_filtro_em_andamento(self) -> None:
-        """?status=em_andamento é a lista do formulário de despesa."""
+    def test_encerrado_sai_do_filtro_acontecendo(self) -> None:
+        """?status=acontecendo é a lista do formulário de despesa."""
         evento = self.criar_evento()
         self.criar_evento("Serra")
         url = reverse("eventos-detail", args=[evento["id"]])
         self.client.patch(url, {"status": "encerrado"}, format="json")
-        abertos = self.client.get(reverse("eventos-list"), {"status": "em_andamento"}).data
+        abertos = self.client.get(reverse("eventos-list"), {"status": "acontecendo"}).data
         self.assertEqual([e["nome"] for e in abertos], ["Serra"])
 
     def test_apagar_evento_mantem_as_despesas(self) -> None:
