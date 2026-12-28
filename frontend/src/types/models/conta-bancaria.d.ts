@@ -6,6 +6,7 @@ export interface ContaBancariaPreview {
     banco: Banco;
     saldo: string;
     ativo: boolean;
+    principal: boolean;
     criado_em: string;
 }
 export interface ContaBancaria extends ContaBancariaPreview {

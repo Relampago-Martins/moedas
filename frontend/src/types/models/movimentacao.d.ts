@@ -6,6 +6,8 @@ export type Movimentacao = {
     categoria: Categoria;
     tipo: 'R' | 'D';
     descricao: string;
+    /** Descrição livre, opcional, das Opções avançadas. */
+    observacao?: string;
     valor: string;
     data: string;
     user: number;

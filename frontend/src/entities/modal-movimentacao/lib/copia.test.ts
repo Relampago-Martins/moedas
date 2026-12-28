@@ -16,6 +16,7 @@ const conta = {
     banco: { id: 1, nome: 'Nubank', foto: null },
     saldo: '100.00',
     ativo: true,
+    principal: false,
     criado_em: '2026-01-01',
 };
 
@@ -29,6 +30,7 @@ const despesa = {
     conta_bancaria: conta,
     forma_pagamento: { sigla: 'pix', nome: 'Pix' },
     pago: false,
+    observacao: 'Dividido com a Bia',
 } as unknown as Despesa;
 
 describe('copia', () => {
@@ -48,6 +50,7 @@ describe('copia', () => {
             valor: 153.9,
             categoria,
             forma_pagamento: 'pix',
+            observacao: 'Dividido com a Bia',
             data: '2026-12-24',
         });
         expect(copia.contaBancaria).toMatchObject({ id: 3, saldo: 100 });

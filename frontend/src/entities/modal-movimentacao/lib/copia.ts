@@ -16,6 +16,7 @@ export function toDespesaCopia(despesa: Despesa): DespesaSchema {
         valor: Number(despesa.valor),
         categoria: despesa.categoria,
         forma_pagamento: despesa.forma_pagamento.sigla,
+        observacao: despesa.observacao,
         contaBancaria: toContaBancariaForm(despesa.conta_bancaria),
         data: toISODate(new Date()),
     } as DespesaSchema;
@@ -26,6 +27,7 @@ export function toReceitaCopia(receita: Receita): ReceitaSchema {
         descricao: receita.descricao,
         valor: Number(receita.valor),
         categoria: receita.categoria,
+        observacao: receita.observacao,
         contaBancaria: toContaBancariaForm(receita.conta_bancaria),
         data: toISODate(new Date()),
     } as ReceitaSchema;

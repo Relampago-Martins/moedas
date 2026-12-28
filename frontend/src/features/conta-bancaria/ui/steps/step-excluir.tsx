@@ -4,6 +4,8 @@ import { deleteContaBancaria } from '@/shared/api/endpoints/conta-bancaria-cli';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { toast } from 'sonner';
+import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { PreviousBtn } from '@/features/conta-bancaria/ui/shared/previous-btn';
 import { ContaBancariaPreview } from '@/types/models/conta-bancaria';
@@ -21,6 +23,7 @@ export function StepExcluirContaBancaria({
         useState<ContaBancariaPreview | null>();
     const [podeExcluir, setPodeExcluir] = useState(false);
     const { events, goToStep } = useStepper();
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         events.subscribe('onExcluirContaBancaria', (data) => {
@@ -31,6 +34,10 @@ export function StepExcluirContaBancaria({
     const onDelete = async () => {
         if (contaBancaria?.id) {
             await deleteContaBancaria(contaBancaria.id);
+            // se era a principal, outra conta assume no lugar dela
+            queryClient.invalidateQueries({
+                queryKey: CONTAS_BANCARIAS_QUERY_KEY,
+            });
             goToStep({ name: 'saldo-e-contas', level: 0 });
             toast.success('Conta bancária excluída com sucesso!', {
                 duration: 4000,

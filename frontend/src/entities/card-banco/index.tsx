@@ -28,7 +28,7 @@ export function CardBanco({ banco, onClick }: CardBancoProps) {
 export function CardBancoSkeleton() {
     return (
         <div className="flex w-full items-center gap-4 rounded-xl border bg-muted px-4 py-2">
-            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-8 w-8 rounded-[28%]" />
             <div className="flex w-full flex-col gap-2">
                 <Skeleton className="h-4 w-20" />
                 <Skeleton className="h-4 w-80" />

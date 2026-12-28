@@ -56,6 +56,12 @@ export const categoria = z.object({
     tipo: z.string(),
 });
 
+/** Descrição livre das Opções avançadas, além do nome. */
+const observacao = z
+    .string()
+    .max(1000, { message: 'Descrição deve ter até 1000 caracteres' })
+    .optional();
+
 export const despesa = z.object({
     id: z.number().optional(),
     data: z.string().optional(),
@@ -67,6 +73,8 @@ export const despesa = z.object({
     categoria: categoria,
     forma_pagamento: z.string().min(1, { message: 'Categoria é obrigatória' }),
     contaBancaria: criarContaBancariaSchema,
+    observacao: observacao,
+    pago: z.boolean().optional(),
 });
 
 export const receita = z.object({
@@ -79,4 +87,5 @@ export const receita = z.object({
     valor: z.number().min(0.01, { message: 'Valor deve ser maior que 0' }),
     categoria: categoria,
     contaBancaria: criarContaBancariaSchema,
+    observacao: observacao,
 });
