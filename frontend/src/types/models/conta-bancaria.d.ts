@@ -17,4 +17,5 @@ export interface ContaBancariaForm {
     apelido: string;
     banco: number; // ID do banco
     saldo: string;
+    principal?: boolean;
 }

@@ -5,6 +5,8 @@ type Rascunho = {
     saldo: number;
     apelido: string;
     banco?: Banco;
+    /** `undefined`: ainda não mexeu no switch, vale o padrão. */
+    principal?: boolean;
 };
 
 type RascunhoContaBancariaStore = Rascunho & {
@@ -12,7 +14,12 @@ type RascunhoContaBancariaStore = Rascunho & {
     limpar: () => void;
 };
 
-const VAZIO: Rascunho = { saldo: 0, apelido: '', banco: undefined };
+const VAZIO: Rascunho = {
+    saldo: 0,
+    apelido: '',
+    banco: undefined,
+    principal: undefined,
+};
 
 /**
  * O que já foi preenchido no cadastro de conta bancária.

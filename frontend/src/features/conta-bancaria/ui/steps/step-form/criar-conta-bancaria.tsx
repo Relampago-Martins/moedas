@@ -7,18 +7,23 @@ import { CurrencyInput } from '@/shared/ui/currency';
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
     FormMessage,
 } from '@/shared/ui/form';
 import { Input } from '@/shared/ui/input';
+import { Switch } from '@/shared/ui/switch';
 import { ContaBancariaPreview } from '@/types/models/conta-bancaria';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
+import {
+    CONTAS_BANCARIAS_QUERY_KEY,
+    useContasBancarias,
+} from '@/features/conta-bancaria/lib/use-contas-bancarias';
 import { useQueryClient } from '@tanstack/react-query';
 import { useContaSelecionada } from '../../../lib/conta-selecionada-store';
 import { useRascunhoContaBancaria } from '../../../lib/rascunho-conta-bancaria-store';
@@ -40,6 +45,10 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
     // preenchido e o banco escolhido lá voltam do rascunho.
     const rascunho = useRascunhoContaBancaria();
     const selecionarConta = useContaSelecionada((s) => s.selecionar);
+    const { data: contas } = useContasBancarias();
+    // A primeira conta é sempre a principal (a API garante): o switch fica
+    // ligado e travado. Nas outras, começa desligado.
+    const primeiraConta = (contas?.length ?? 0) === 0;
     const form = useForm<CriarContaBancariaSchema>({
         resolver: zodResolver(criarContaBancariaSchema),
         defaultValues: {
@@ -49,14 +58,16 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
                 : undefined,
             saldo: rascunho.saldo,
             apelido: rascunho.apelido,
+            principal: rascunho.principal ?? false,
         },
     });
 
     useEffect(() => {
-        const { unsubscribe } = form.watch(({ saldo, apelido }) => {
+        const { unsubscribe } = form.watch(({ saldo, apelido, principal }) => {
             useRascunhoContaBancaria.getState().atualizar({
                 saldo: saldo ?? 0,
                 apelido: apelido ?? '',
+                principal,
             });
         });
         return unsubscribe;
@@ -72,6 +83,7 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
                 },
                 saldo: parseFloat(contaBancaria.saldo),
                 apelido: contaBancaria.apelido,
+                principal: contaBancaria.principal,
             });
         }
     }, [contaBancaria]);
@@ -87,6 +99,8 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
             banco: data.banco.id,
             saldo: data.saldo.toString(),
             apelido: data.apelido,
+            // Se outra conta era a principal, a API tira a marca dela.
+            principal: primeiraConta || data.principal,
         })
             .then((resp) => {
                 if ([200, 201].includes(resp.status)) {
@@ -121,45 +135,14 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
                 alert(`Erro ao criar conta bancária: ${error.message}`); // Exibir mensagem de erro
             });
     };
+    const bancoEscolhido = form.watch('banco');
+
     return (
         <Form {...form}>
             <form
                 className="flex flex-col gap-4"
                 onSubmit={form.handleSubmit(onSubmit, console.error)}
             >
-                <FormField
-                    control={form.control}
-                    name="saldo"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Saldo inicial</FormLabel>
-                            <FormControl>
-                                <CurrencyInput
-                                    {...field}
-                                    ref={firstIputRef}
-                                    placeholder="R$ 0,00"
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="apelido"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Apelido</FormLabel>
-                            <FormControl>
-                                <Input
-                                    placeholder="Apelido da conta"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
                 <FormField
                     control={form.control}
                     name="banco"
@@ -170,6 +153,79 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
                                 <SelectBancos value={field.value} />
                             </FormControl>
                             <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="saldo"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Saldo de hoje</FormLabel>
+                            <FormControl>
+                                <CurrencyInput
+                                    {...field}
+                                    ref={firstIputRef}
+                                    placeholder="R$ 0,00"
+                                    permitirNegativo
+                                />
+                            </FormControl>
+                            <FormDescription>
+                                Quanto tem na conta agora. No cheque especial,
+                                toque em ± para deixar negativo.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="apelido"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>
+                                Apelido{' '}
+                                <span className="font-normal text-muted-foreground">
+                                    (opcional)
+                                </span>
+                            </FormLabel>
+                            <FormControl>
+                                <Input
+                                    placeholder={
+                                        bancoEscolhido?.abreviacao ??
+                                        'Ex.: Salário, Reserva'
+                                    }
+                                    {...field}
+                                />
+                            </FormControl>
+                            <FormDescription>
+                                Sem apelido, a conta fica com o nome do banco.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="principal"
+                    render={({ field }) => (
+                        <FormItem className="flex-row items-center justify-between gap-4 rounded-md border border-input px-3 py-2">
+                            <div className="flex flex-col gap-0.5">
+                                <FormLabel>Conta principal</FormLabel>
+                                <span className="text-xs text-muted-foreground">
+                                    {primeiraConta
+                                        ? 'A primeira conta já é a principal'
+                                        : 'Já vem escolhida nas novas despesas e receitas'}
+                                </span>
+                            </div>
+                            <FormControl>
+                                <Switch
+                                    checked={primeiraConta || field.value}
+                                    onCheckedChange={field.onChange}
+                                    disabled={primeiraConta}
+                                    className="data-[state=checked]:bg-primary"
+                                />
+                            </FormControl>
                         </FormItem>
                     )}
                 />

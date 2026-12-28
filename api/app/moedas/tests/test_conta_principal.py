@@ -85,3 +85,63 @@ class ContaPrincipalTests(APITestCase):
         resp = self.client.get(reverse("contas-bancarias-list"))
         self.assertEqual(resp.data[0]["apelido"], "Corrente")
         self.assertTrue(resp.data[0]["principal"])
+
+    def test_criar_ja_como_principal_tira_a_marca_da_anterior(self) -> None:
+        """O switch "Conta principal" do cadastro troca a principal sem perguntar."""
+        self.criar("Corrente")
+        resp = self.client.post(
+            reverse("contas-bancarias-list"),
+            {"banco": self.banco.id, "apelido": "Poupança", "principal": True},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 201, resp.data)
+        self.assertEqual(self.principais(), ["Poupança"])
+
+    def test_criar_sem_marcar_principal_mantem_a_anterior(self) -> None:
+        """Com o switch desligado, a principal continua a mesma."""
+        self.criar("Corrente")
+        resp = self.client.post(
+            reverse("contas-bancarias-list"),
+            {"banco": self.banco.id, "apelido": "Poupança", "principal": False},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 201, resp.data)
+        self.assertEqual(self.principais(), ["Corrente"])
+
+
+class ApelidoPadraoTests(APITestCase):
+    """Apelido é opcional: vazio vira o nome do banco."""
+
+    def setUp(self) -> None:
+        """Loga um usuário e cria um banco."""
+        self.user = User.objects.create_user("ana")
+        self.client.force_authenticate(self.user)
+        self.banco = Banco.objects.create(nome="Nu Pagamentos S.A.", abreviacao="Nubank", ispb="1")
+
+    def criar(self, **dados: object) -> dict:
+        """Cria uma conta pela API e devolve a resposta."""
+        resp = self.client.post(
+            reverse("contas-bancarias-list"),
+            {"banco": self.banco.id, **dados},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, 201, resp.data)
+        return resp.data
+
+    def test_sem_apelido_usa_o_nome_do_banco(self) -> None:
+        """Nem precisa mandar o campo."""
+        self.assertEqual(self.criar()["apelido"], "Nubank")
+
+    def test_segunda_conta_no_mesmo_banco_ganha_numero(self) -> None:
+        """Duas contas sem apelido no mesmo banco não ficam com o mesmo nome."""
+        self.criar(apelido="")
+        self.assertEqual(self.criar(apelido="  ")["apelido"], "Nubank 2")
+        self.assertEqual(self.criar()["apelido"], "Nubank 3")
+
+    def test_apelido_informado_e_mantido(self) -> None:
+        """Quem escreve um apelido fica com ele."""
+        self.assertEqual(self.criar(apelido="Salário")["apelido"], "Salário")
+
+    def test_saldo_pode_ser_negativo(self) -> None:
+        """Conta no cheque especial começa negativa."""
+        self.assertEqual(self.criar(saldo="-150.00")["saldo"], "-150.00")

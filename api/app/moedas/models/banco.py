@@ -46,7 +46,11 @@ class ContaBancaria(models.Model):
     """
 
     user = models.ForeignKey("auth.User", on_delete=models.CASCADE)
-    apelido = models.CharField(max_length=50)
+    apelido = models.CharField(
+        max_length=50,
+        blank=True,
+        help_text='Vazio vira o nome do banco ("Nubank", "Nubank 2"...) ao salvar',
+    )
     nome = models.CharField(
         max_length=100,
         choices=BANCOS_CHOICES,
@@ -92,11 +96,25 @@ class ContaBancaria(models.Model):
         """
         with transaction.atomic():
             outras = ContaBancaria.objects.filter(user_id=self.user_id).exclude(pk=self.pk)
+            if not self.apelido.strip():
+                self.apelido = self._apelido_padrao(outras)
             if not self.principal and not outras.filter(principal=True).exists():
                 self.principal = True
             if self.principal:
                 outras.filter(principal=True).update(principal=False)
             super().save(*args, **kwargs)
+
+    def _apelido_padrao(self, outras: models.QuerySet["ContaBancaria"]) -> str:
+        """Nome do banco, com um número se o usuário já tem conta com esse nome."""
+        base = (self.banco.abreviacao or self.banco.nome) if self.banco else "Conta"
+        base = base.strip()[:46]
+        usados = set(outras.values_list("apelido", flat=True))
+        if base not in usados:
+            return base
+        numero = 2
+        while f"{base} {numero}" in usados:
+            numero += 1
+        return f"{base} {numero}"
 
     def delete(self, *args: object, **kwargs: object) -> tuple[int, dict[str, int]]:
         """Ao excluir a conta principal, a conta mais antiga que sobrar assume."""

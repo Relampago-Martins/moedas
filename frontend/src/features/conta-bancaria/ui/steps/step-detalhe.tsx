@@ -132,10 +132,16 @@ export function StepDetalheContaBancaria({
                                         <p className="text-base text-muted-foreground">
                                             {contaBancaria.banco.abreviacao}
                                         </p>
-                                        <span className="mx-1 h-5 w-px bg-border"></span>
-                                        <p className="text-base text-muted-foreground">
-                                            {contaBancaria.apelido}
-                                        </p>
+                                        {/* Sem apelido, a conta fica com o nome do banco: não repete. */}
+                                        {contaBancaria.apelido !==
+                                            contaBancaria.banco.abreviacao && (
+                                            <>
+                                                <span className="mx-1 h-5 w-px bg-border"></span>
+                                                <p className="text-base text-muted-foreground">
+                                                    {contaBancaria.apelido}
+                                                </p>
+                                            </>
+                                        )}
                                         {contaBancaria.principal && (
                                             <BadgePrincipal />
                                         )}
