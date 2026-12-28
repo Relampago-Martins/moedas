@@ -1,4 +1,6 @@
 'use client';
+import { CampoObservacao } from '@/entities/movimentacoes/forms/fields/campo-observacao';
+import { CampoPago } from '@/entities/movimentacoes/forms/fields/campo-pago';
 import { FormDespesa } from '@/entities/movimentacoes/forms/form-despesa';
 import { StepObject } from '@/entities/stepper/lib/types';
 import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
@@ -14,6 +16,8 @@ import {
 } from '../../../../entities/stepper/ui/stepper';
 import { HeaderTipoMovimentacao } from '../header-tipo-movimentacao';
 import { DialogOrDrawerHeader } from '../step-header';
+import { StepOpcoesAvancadas } from './step-opcoes-avancadas';
+import { Form } from '@/shared/ui/form';
 
 type StepFormDespesaProps = {
     step: StepObject<string>;
@@ -26,7 +30,9 @@ export function StepFormDespesa({
     formValues,
     onSucess,
 }: StepFormDespesaProps) {
-    const { previous, events, hasPrevious } = useStepper();
+    const { previous, goToStep, events, hasPrevious } = useStepper();
+    // um nome por formulário: editar e copiar convivem no mesmo Stepper
+    const stepOpcoes = { name: `${step.name}-opcoes`, level: step.level + 1 };
     const form = useForm<DespesaSchema>({
         resolver: zodResolver(despesa),
         defaultValues: formValues,
@@ -58,33 +64,42 @@ export function StepFormDespesa({
     }, [formValues]);
 
     return (
-        <StepperContent value={step.name} level={step.level}>
-            <HeaderTipoMovimentacao tipo="despesa">
-                <DialogOrDrawerHeader
-                    titleClassName="mb-0 text-current"
-                    withBackButton={hasPrevious}
-                    title={
-                        <span className="flex items-center gap-2 text-xl">
-                            <i className="ph-bold ph-trend-down" />
+        <>
+            <StepperContent value={step.name} level={step.level}>
+                <HeaderTipoMovimentacao tipo="despesa">
+                    <DialogOrDrawerHeader
+                        titleClassName="mb-0 text-current"
+                        withBackButton={hasPrevious}
+                        title={
+                            <span className="flex items-center gap-2 text-xl">
+                                <i className="ph-bold ph-trend-down" />
 
-                            {formValues?.id
-                                ? 'Editar Despesa'
-                                : 'Criar Despesa'}
-                        </span>
-                    }
-                    onBack={() => {
-                        form.reset(formValues ?? emptyForm);
-                        previous();
+                                {formValues?.id
+                                    ? 'Editar Despesa'
+                                    : 'Criar Despesa'}
+                            </span>
+                        }
+                        onBack={() => {
+                            form.reset(formValues ?? emptyForm);
+                            previous();
+                        }}
+                    />
+                </HeaderTipoMovimentacao>
+                <FormDespesa
+                    formState={form}
+                    onOpcoesAvancadas={() => goToStep(stepOpcoes)}
+                    onSucess={() => {
+                        onSucess?.();
+                        setTimeout(() => previous(), 100);
                     }}
                 />
-            </HeaderTipoMovimentacao>
-            <FormDespesa
-                formState={form}
-                onSucess={() => {
-                    onSucess?.();
-                    setTimeout(() => previous(), 100);
-                }}
-            />
-        </StepperContent>
+            </StepperContent>
+            <StepOpcoesAvancadas step={stepOpcoes}>
+                <Form {...form}>
+                    <CampoPago control={form.control} />
+                    <CampoObservacao control={form.control} />
+                </Form>
+            </StepOpcoesAvancadas>
+        </>
     );
 }

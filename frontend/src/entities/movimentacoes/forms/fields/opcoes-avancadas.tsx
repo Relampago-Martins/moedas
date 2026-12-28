@@ -1,56 +1,39 @@
 'use client';
 import { cn } from '@/shared/lib/utils';
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/shared/ui/collapsible';
-import { ReactNode, useState } from 'react';
 
-type OpcoesAvancadasProps = {
-    children: ReactNode;
-    /** O que está preenchido aqui dentro, mostrado com a seção fechada. */
+type BotaoOpcoesAvancadasProps = {
+    onClick: () => void;
+    /** O que está preenchido nas opções, mostrado abaixo do título. */
     resumo?: string[];
     className?: string;
 };
 
 /**
- * Campos opcionais do cadastro, escondidos por padrão para o formulário
- * (e a drawer no celular) não crescer.
+ * Abre o passo de Opções avançadas, com os campos opcionais do cadastro,
+ * para o formulário (e a drawer no celular) não crescer.
  */
-export function OpcoesAvancadas({
-    children,
+export function BotaoOpcoesAvancadas({
+    onClick,
     resumo = [],
     className,
-}: OpcoesAvancadasProps) {
-    const [open, setOpen] = useState(false);
-
+}: BotaoOpcoesAvancadasProps) {
     return (
-        <Collapsible
-            open={open}
-            onOpenChange={setOpen}
-            className={cn('flex flex-col gap-4', className)}
+        <button
+            type="button"
+            onClick={onClick}
+            className={cn(
+                'flex w-full items-center gap-3 rounded-md border border-dashed border-input px-3 py-2 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden',
+                className,
+            )}
         >
-            <CollapsibleTrigger
-                type="button"
-                className="-mx-1 flex items-center gap-2 rounded-md px-1 py-1 text-left text-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
-            >
-                <i
-                    className={cn(
-                        'ph-bold ph-caret-right transition-transform',
-                        open && 'rotate-90',
-                    )}
-                />
-                <span className="font-medium">Opções avançadas</span>
-                {!open && resumo.length > 0 && (
-                    <span className="truncate text-xs">
-                        · {resumo.join(' · ')}
-                    </span>
-                )}
-            </CollapsibleTrigger>
-            <CollapsibleContent className="flex flex-col gap-5">
-                {children}
-            </CollapsibleContent>
-        </Collapsible>
+            <i className="ph ph-sliders-horizontal text-xl text-muted-foreground" />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-medium">Opções avançadas</span>
+                <span className="truncate text-xs text-muted-foreground">
+                    {resumo.length > 0 ? resumo.join(' · ') : 'Opcional'}
+                </span>
+            </div>
+            <i className="ph ph-caret-right text-muted-foreground" />
+        </button>
     );
 }

@@ -20,9 +20,7 @@ import { useMemo } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getNomeDespesaAleatoria } from '../../../features/modal-novo/lib/utils';
-import { CampoObservacao } from './fields/campo-observacao';
-import { CampoPago } from './fields/campo-pago';
-import { OpcoesAvancadas } from './fields/opcoes-avancadas';
+import { BotaoOpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
 import { SelectDate } from './fields/select-date';
@@ -31,10 +29,16 @@ import { resumoOpcoesAvancadas } from './lib/opcoes-avancadas';
 
 type FormDespesaProps = {
     onSucess?: () => void;
+    /** Abre o passo de Opções avançadas (pago, descrição). */
+    onOpcoesAvancadas: () => void;
     formState: UseFormReturn<DespesaSchema>;
 };
 
-export function FormDespesa({ onSucess, formState: form }: FormDespesaProps) {
+export function FormDespesa({
+    onSucess,
+    onOpcoesAvancadas,
+    formState: form,
+}: FormDespesaProps) {
     const randomName = useMemo(() => getNomeDespesaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
@@ -152,13 +156,11 @@ export function FormDespesa({ onSucess, formState: form }: FormDespesaProps) {
                         </FormItem>
                     )}
                 />
-                <OpcoesAvancadas
+                <BotaoOpcoesAvancadas
                     className="col-span-2"
                     resumo={resumoOpcoesAvancadas({ observacao, pago })}
-                >
-                    <CampoPago control={form.control} />
-                    <CampoObservacao control={form.control} />
-                </OpcoesAvancadas>
+                    onClick={onOpcoesAvancadas}
+                />
                 <Button type="submit" className="col-span-2">
                     Salvar
                 </Button>
