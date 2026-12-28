@@ -1,3 +1,4 @@
+import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
 import { CategoriaBadge } from '@/entities/movimentacoes/item-movimentacao/ui/categoria-badge';
 import { StepperContent, useStepper } from '@/entities/stepper/ui/stepper';
 import { numberToCurrency, toLocalDate } from '@/shared/lib/utils';
@@ -5,7 +6,6 @@ import { Button } from '@/shared/ui/button';
 import { TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Despesa } from '@/types/models/despesa';
 import { motion } from 'motion/react';
-import Image from 'next/image';
 import { MenuOpcoesMovimentacao } from '../menu-opcoes-movimentacao';
 import { DespesaSkeleton } from '../skeletons/despesa';
 
@@ -55,15 +55,11 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                     </div>
                     {despesa.conta_bancaria ? (
                         <div className="col-span-3 flex items-center gap-2">
-                            {despesa.conta_bancaria?.banco?.foto && (
-                                <Image
-                                    src={despesa.conta_bancaria.banco.foto}
-                                    alt={despesa.conta_bancaria.banco.nome}
-                                    width={40}
-                                    height={40}
-                                    className="h-7 w-7 rounded-full object-cover"
-                                />
-                            )}
+                            <AvatarBanco
+                                banco={despesa.conta_bancaria.banco}
+                                width={28}
+                                height={28}
+                            />
                             <div className="flex flex-col">
                                 <div className="text-sm text-muted-foreground">
                                     Conta bancária
