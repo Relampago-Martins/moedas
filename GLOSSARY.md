@@ -52,3 +52,12 @@ _Avoid_: desempenho, econômico, gastou muito
 A divisão da renda do usuário em percentuais (gastos, investimentos, reserva...). É separada do
 **Orçamento**: no máximo sugere o valor inicial do **Limite de gastos**.
 _Avoid_: plano financeiro, divisão
+
+## Eventos
+
+**Evento**:
+Um agrupador de **Movimentações** que fazem sentido juntas, como as despesas de uma viagem à
+praia. Não tem período: pode juntar despesas de um fim de semana ou de dois meses. Não muda nada
+no **Gasto** do mês nem no **Orçamento**: as despesas continuam contando normalmente lá. Uma
+**Movimentação** está em no máximo um **Evento**.
+_Avoid_: grupo, pasta, viagem, projeto
