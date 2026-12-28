@@ -8,14 +8,25 @@ import { PopoverTrigger } from '@radix-ui/react-popover';
 import { useState } from 'react';
 
 export type ConfigEventName =
-    'onEditarApelido' | 'onCorrigirSaldo' | 'onDesativar' | 'onExcluir';
+    | 'onEditarApelido'
+    | 'onCorrigirSaldo'
+    | 'onTornarPrincipal'
+    | 'onDesativar'
+    | 'onExcluir';
 
 type Props = {
     children?: React.ReactNode;
     className?: string;
+    /** A conta já é a principal: a opção de torná-la principal some. */
+    principal?: boolean;
     onEvent: (eventName: ConfigEventName) => void;
 };
-export function ConfigContaBancaria({ children, className, onEvent }: Props) {
+export function ConfigContaBancaria({
+    children,
+    className,
+    principal,
+    onEvent,
+}: Props) {
     const [popoverOpen, setPopoverOpen] = useState(false);
 
     const handleClick = (eventName: ConfigEventName) => {
@@ -48,6 +59,19 @@ export function ConfigContaBancaria({ children, className, onEvent }: Props) {
                             <i className="ph ph-currency-dollar flex text-base" />
                             Corrigir saldo
                         </CommandItem>
+
+                        {!principal && (
+                            <CommandItem
+                                className="gap-2"
+                                onSelect={handleClick.bind(
+                                    null,
+                                    'onTornarPrincipal',
+                                )}
+                            >
+                                <i className="ph ph-star flex text-base" />
+                                Tornar principal
+                            </CommandItem>
+                        )}
                         <DropdownMenuSeparator />
 
                         <CommandItem

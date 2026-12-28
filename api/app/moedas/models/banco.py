@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.db import models
+from django.db import models, transaction
 
 BANCOS_CHOICES = [
     ("001", "Banco do Brasil"),
@@ -63,8 +63,49 @@ class ContaBancaria(models.Model):
     saldo = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
 
     ativo = models.BooleanField(default=True)
+    principal = models.BooleanField(
+        default=False,
+        help_text="Conta que já vem escolhida nos formulários de movimentação",
+    )
     criado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """Meta informações do modelo."""
+
+        constraints = (
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(principal=True),
+                name="uma_conta_principal_por_usuario",
+            ),
+        )
 
     def __str__(self) -> str:
         """Retorna uma representação legível da conta bancária."""
         return f"{self.apelido} - {self.nome}"
+
+    def save(self, *args: object, **kwargs: object) -> None:
+        """Garante uma, e só uma, conta principal por usuário.
+
+        A primeira conta do usuário já nasce principal. Marcar outra como
+        principal tira a marca da anterior.
+        """
+        with transaction.atomic():
+            outras = ContaBancaria.objects.filter(user_id=self.user_id).exclude(pk=self.pk)
+            if not self.principal and not outras.filter(principal=True).exists():
+                self.principal = True
+            if self.principal:
+                outras.filter(principal=True).update(principal=False)
+            super().save(*args, **kwargs)
+
+    def delete(self, *args: object, **kwargs: object) -> tuple[int, dict[str, int]]:
+        """Ao excluir a conta principal, a conta mais antiga que sobrar assume."""
+        with transaction.atomic():
+            era_principal = self.principal
+            resultado = super().delete(*args, **kwargs)
+            if era_principal:
+                proxima = ContaBancaria.objects.filter(user_id=self.user_id).order_by("id").first()
+                if proxima:
+                    proxima.principal = True
+                    proxima.save(update_fields=["principal"])
+            return resultado

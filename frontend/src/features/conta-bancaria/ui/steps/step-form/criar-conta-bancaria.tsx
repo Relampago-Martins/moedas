@@ -18,6 +18,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRascunhoContaBancaria } from '../../../lib/rascunho-conta-bancaria-store';
 import { SelectBancos } from '../../../../dashboard/card-saldo/ui/modal/select-bancos';
 import {
@@ -32,6 +34,7 @@ type Props = {
 export function CriarContaBancaria({ contaBancaria }: Props) {
     const firstIputRef = useRef<HTMLInputElement>(null);
     const { goToStep, events } = useStepper();
+    const queryClient = useQueryClient();
     // Este passo sai da tela enquanto a lista de bancos está aberta: o que foi
     // preenchido e o banco escolhido lá voltam do rascunho.
     const rascunho = useRascunhoContaBancaria();
@@ -86,6 +89,10 @@ export function CriarContaBancaria({ contaBancaria }: Props) {
             .then((resp) => {
                 if ([200, 201].includes(resp.status)) {
                     rascunho.limpar();
+                    // a primeira conta já nasce principal
+                    queryClient.invalidateQueries({
+                        queryKey: CONTAS_BANCARIAS_QUERY_KEY,
+                    });
                     goToStep({
                         name: 'detalhe-conta-bancaria',
                         level: 1,

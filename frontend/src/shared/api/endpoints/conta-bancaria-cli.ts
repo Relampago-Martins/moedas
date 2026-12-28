@@ -60,7 +60,12 @@ export async function createContaBancaria(contaBancaria: ContaBancariaForm) {
 
 export async function updateContaBancaria(
     id: number,
-    contaBancaria: { apelido?: string; saldo?: string; banco?: number },
+    contaBancaria: {
+        apelido?: string;
+        saldo?: string;
+        banco?: number;
+        principal?: boolean;
+    },
 ) {
     const resp = await ApiClient.getInstance().patch<ContaBancariaPreview>(
         `/contas-bancarias/${id}/`,
