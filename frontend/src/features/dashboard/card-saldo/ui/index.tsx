@@ -1,4 +1,4 @@
-import { Stepper, StepperContent } from '@/entities/stepper/ui/stepper';
+import { StepperContent } from '@/entities/stepper/ui/stepper';
 import { StepDetalheContaBancaria } from '@/features/conta-bancaria/ui/steps/step-detalhe';
 import { StepAlterarContaBancaria } from '@/features/conta-bancaria/ui/steps/step-form/alterar-conta-bancaria';
 import { getContasBancarias } from '@/shared/api/endpoints/conta-bancaria-cli';
@@ -11,6 +11,7 @@ import { ListaContaBancariaRow } from './lista-conta-bancaria-row';
 import { ListaBancos } from './modal/lista-bancos';
 import { ListaContaBancariaCol } from './modal/lista-contabancaria-col';
 import { SaldoDoMes, SaldoTotalModal } from './saldo-do-mes';
+import { StepperContas } from './stepper-contas';
 import './ui.scss';
 
 type CardSaldoProps = {
@@ -31,12 +32,7 @@ export async function CardSaldo({ className }: CardSaldoProps) {
                 </CardContent>
             }
         >
-            <Stepper
-                defaultValue={{
-                    name: 'saldo-e-contas',
-                    level: 0,
-                }}
-            >
+            <StepperContas>
                 <StepperContent
                     value="saldo-e-contas"
                     level={0}
@@ -61,7 +57,7 @@ export async function CardSaldo({ className }: CardSaldoProps) {
                 <StepperContent value="lista-bancos" level={3}>
                     <ListaBancos />
                 </StepperContent>
-            </Stepper>
+            </StepperContas>
         </CardSaldoDialog>
     );
 }

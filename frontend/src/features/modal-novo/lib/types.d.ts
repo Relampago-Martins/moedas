@@ -1,4 +1,5 @@
 import { StepObject } from "@/entities/stepper/lib/types";
+import { ValoresIniciaisNovo } from "./fluxo-nova-movimentacao";
 
 export type ModalNovoStore = {
     isOpen: boolean;
@@ -14,7 +15,13 @@ export type ModalNovoStore = {
      * Abre o modal, opcionalmente já em um passo. Com `origemId` ele sai do
      * botão (expandable); com `null` entra simples, em escala e opacidade.
      */
-    abrir: (origemId: string | null, defaultStep?: StepObject) => void;
+    abrir: (
+        origemId: string | null,
+        defaultStep?: StepObject,
+        valoresIniciais?: ValoresIniciaisNovo,
+    ) => void;
+    /** Valores que o formulário já abre preenchidos (ex.: a conta de origem). */
+    valoresIniciais?: ValoresIniciaisNovo;
 };
 
 
