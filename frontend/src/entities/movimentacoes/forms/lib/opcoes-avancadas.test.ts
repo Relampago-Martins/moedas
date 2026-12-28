@@ -13,6 +13,13 @@ describe('resumoOpcoesAvancadas', () => {
         expect(resumoOpcoesAvancadas({ observacao: '   ' })).toEqual([]);
     });
 
+    it('mostra a forma de pagamento só quando não é débito', () => {
+        expect(resumoOpcoesAvancadas({ formaPagamento: 'deb' })).toEqual([]);
+        expect(
+            resumoOpcoesAvancadas({ formaPagamento: 'pix', pago: false }),
+        ).toEqual(['Pix', 'Não pago']);
+    });
+
     it('mostra não pago e descrição', () => {
         expect(
             resumoOpcoesAvancadas({ pago: false, observacao: 'Dividido' }),

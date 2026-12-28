@@ -24,7 +24,6 @@ import { BotaoOpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
 import { SelectDate } from './fields/select-date';
-import { SelectFormaPagamento } from './fields/select-forma-pagamento';
 import { resumoOpcoesAvancadas } from './lib/opcoes-avancadas';
 
 type FormDespesaProps = {
@@ -42,7 +41,11 @@ export function FormDespesa({
     const randomName = useMemo(() => getNomeDespesaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
-    const [observacao, pago] = form.watch(['observacao', 'pago']);
+    const [formaPagamento, observacao, pago] = form.watch([
+        'forma_pagamento',
+        'observacao',
+        'pago',
+    ]);
 
     const onSubmit = async (data: DespesaSchema) => {
         const resp = formId
@@ -143,22 +146,13 @@ export function FormDespesa({
                     )}
                 />
 
-                <FormField
-                    name="forma_pagamento"
-                    control={form.control}
-                    render={({ field }) => (
-                        <FormItem className="col-span-2">
-                            <FormLabel>Forma de Pagamento</FormLabel>
-                            <FormControl>
-                                <SelectFormaPagamento {...field} />
-                            </FormControl>
-                            <FormMessage></FormMessage>
-                        </FormItem>
-                    )}
-                />
                 <BotaoOpcoesAvancadas
                     className="col-span-2"
-                    resumo={resumoOpcoesAvancadas({ observacao, pago })}
+                    resumo={resumoOpcoesAvancadas({
+                        formaPagamento,
+                        observacao,
+                        pago,
+                    })}
                     onClick={onOpcoesAvancadas}
                 />
                 <Button type="submit" className="col-span-2">

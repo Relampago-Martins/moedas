@@ -1,6 +1,8 @@
 'use client';
+import { CampoFormaPagamento } from '@/entities/movimentacoes/forms/fields/campo-forma-pagamento';
 import { CampoObservacao } from '@/entities/movimentacoes/forms/fields/campo-observacao';
 import { CampoPago } from '@/entities/movimentacoes/forms/fields/campo-pago';
+import { FORMA_PAGAMENTO_PADRAO } from '@/entities/movimentacoes/forms/fields/formas-pag';
 import { FormDespesa } from '@/entities/movimentacoes/forms/form-despesa';
 import { StepObject } from '@/entities/stepper/lib/types';
 import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
@@ -19,6 +21,15 @@ import { DialogOrDrawerHeader } from '../step-header';
 import { StepOpcoesAvancadas } from './step-opcoes-avancadas';
 import { Form } from '@/shared/ui/form';
 
+/** Despesa nova nasce paga e no débito; os dois mudam nas Opções avançadas. */
+function comPadroes(values?: DespesaSchema) {
+    return {
+        ...values,
+        forma_pagamento: values?.forma_pagamento || FORMA_PAGAMENTO_PADRAO,
+        pago: values?.pago ?? true,
+    } as DespesaSchema;
+}
+
 type StepFormDespesaProps = {
     step: StepObject<string>;
     formValues?: DespesaSchema;
@@ -35,12 +46,13 @@ export function StepFormDespesa({
     const stepOpcoes = { name: `${step.name}-opcoes`, level: step.level + 1 };
     const form = useForm<DespesaSchema>({
         resolver: zodResolver(despesa),
-        defaultValues: formValues,
+        defaultValues: comPadroes(formValues),
     });
     const emptyForm = {
         descricao: '',
         valor: 0,
-        forma_pagamento: '',
+        forma_pagamento: FORMA_PAGAMENTO_PADRAO,
+        pago: true,
     };
 
     useEffect(() => {
@@ -59,7 +71,7 @@ export function StepFormDespesa({
     useEffect(() => {
         // usado para resetar o form quando o usuário volta para o passo anterior
         if (form.getValues('id') === undefined) {
-            form.reset(formValues);
+            form.reset(comPadroes(formValues));
         }
     }, [formValues]);
 
@@ -80,7 +92,9 @@ export function StepFormDespesa({
                             </span>
                         }
                         onBack={() => {
-                            form.reset(formValues ?? emptyForm);
+                            form.reset(
+                                formValues ? comPadroes(formValues) : emptyForm,
+                            );
                             previous();
                         }}
                     />
@@ -96,6 +110,7 @@ export function StepFormDespesa({
             </StepperContent>
             <StepOpcoesAvancadas step={stepOpcoes}>
                 <Form {...form}>
+                    <CampoFormaPagamento control={form.control} />
                     <CampoPago control={form.control} />
                     <CampoObservacao control={form.control} />
                 </Form>
