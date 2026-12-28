@@ -6,6 +6,7 @@ import { useContaSelecionada } from '@/features/conta-bancaria/lib/conta-selecio
 import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
 import { PreviousBtn } from '@/features/conta-bancaria/ui/shared/previous-btn';
 import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
+import { novaMovimentacaoDaConta } from '@/features/conta-bancaria/lib/nova-movimentacao-da-conta';
 import { BadgePrincipal } from '@/features/conta-bancaria/ui/shared/badge-principal';
 import {
     getContaBancariaById,
@@ -154,6 +155,9 @@ export function StepDetalheContaBancaria({
                                     <div className="flex w-full justify-center text-3xl font-bold">
                                         {numberToCurrency(contaBancaria.saldo)}
                                     </div>
+                                    <AcoesNovaMovimentacao
+                                        conta={contaBancaria}
+                                    />
                                 </div>
 
                                 <div className="flex flex-col gap-2">
@@ -166,6 +170,12 @@ export function StepDetalheContaBancaria({
                                             <Button
                                                 variant={'link'}
                                                 className="h-auto gap-2"
+                                                onClick={() =>
+                                                    novaMovimentacaoDaConta(
+                                                        'gasto',
+                                                        contaBancaria,
+                                                    )
+                                                }
                                             >
                                                 <i className="ph ph-plus flex"></i>
                                                 Cadastrar
@@ -200,6 +210,32 @@ export function StepDetalheContaBancaria({
                 </EstadosConsulta>
             )}
         </StepperContent>
+    );
+}
+
+/** Criar despesa ou receita já nesta conta; o detalhe volta depois. */
+function AcoesNovaMovimentacao({ conta }: { conta: ContaBancaria }) {
+    return (
+        <div className="flex w-full justify-center gap-2">
+            <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => novaMovimentacaoDaConta('gasto', conta)}
+            >
+                <i className="ph-bold ph-trend-down flex text-destructive-foreground" />
+                Nova despesa
+            </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => novaMovimentacaoDaConta('receita', conta)}
+            >
+                <i className="ph-bold ph-trend-up flex text-success-foreground" />
+                Nova receita
+            </Button>
+        </div>
     );
 }
 

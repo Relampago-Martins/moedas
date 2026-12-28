@@ -13,10 +13,11 @@ export const useModalNovoStore = create<ModalNovoStore>((set) => ({
     },
     defaultStep: { name: 'menu', level: 0 },
     setDefaultStep: (defaultStep) => set({ defaultStep }),
-    abrir: (origemId, defaultStep) =>
+    abrir: (origemId, defaultStep, valoresIniciais) =>
         set((state) => ({
             isOpen: true,
             origemId: origemId ?? undefined,
             defaultStep: defaultStep ?? state.defaultStep,
+            valoresIniciais,
         })),
 }));

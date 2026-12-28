@@ -12,6 +12,13 @@ import {
     DrawerDescription,
     DrawerTitle,
 } from '@/shared/ui/drawer';
+import { useContaSelecionada } from '@/features/conta-bancaria/lib/conta-selecionada-store';
+import {
+    PASSO_DETALHE_CONTA,
+    PASSO_SALDO_E_CONTAS,
+    usePassoInicialContas,
+} from '@/features/conta-bancaria/lib/fluxo-conta-bancaria';
+import { useFluxo } from '@/shared/lib/fluxos';
 import { useTelaPequena } from '@/shared/lib/use-tela';
 import { DialogTitle } from '@radix-ui/react-dialog';
 import { useState } from 'react';
@@ -33,8 +40,30 @@ export function CardSaldoDialog({
     trigger,
     children,
 }: CardSaldoDialogProps) {
-    const [open, setOpen] = useState(false);
+    const [open, setOpenState] = useState(false);
     const isMobile = useTelaPequena();
+    const selecionarConta = useContaSelecionada((s) => s.selecionar);
+    const definirPassoInicial = usePassoInicialContas((s) => s.definir);
+
+    const setOpen = (aberto: boolean) => {
+        // Aberto pelo cartão, o modal começa sempre na lista de contas.
+        if (!aberto) definirPassoInicial(PASSO_SALDO_E_CONTAS);
+        setOpenState(aberto);
+    };
+
+    // Outros fluxos (ex.: a volta de uma despesa criada a partir da conta)
+    // reabrem este modal pelo nome, sem conhecer este componente.
+    useFluxo('conta-bancaria', {
+        aberto: open,
+        abrir: ({ contaId }) => {
+            if (contaId !== undefined) {
+                selecionarConta(contaId);
+                definirPassoInicial(PASSO_DETALHE_CONTA);
+            }
+            setOpenState(true);
+        },
+        fechar: () => setOpen(false),
+    });
 
     if (isMobile) {
         return (
