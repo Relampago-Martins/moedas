@@ -4,6 +4,8 @@ type CamposAvancados = {
     formaPagamento?: string;
     observacao?: string;
     pago?: boolean;
+    /** Nome do Evento escolhido, se houver. */
+    evento?: string;
 };
 
 /**
@@ -15,6 +17,7 @@ export function resumoOpcoesAvancadas({
     formaPagamento,
     observacao,
     pago,
+    evento,
 }: CamposAvancados): string[] {
     const resumo: string[] = [];
     if (formaPagamento && formaPagamento !== FORMA_PAGAMENTO_PADRAO) {
@@ -23,5 +26,6 @@ export function resumoOpcoesAvancadas({
     }
     if (pago === false) resumo.push('Não pago');
     if (observacao?.trim()) resumo.push('Com descrição');
+    if (evento) resumo.push(evento);
     return resumo;
 }

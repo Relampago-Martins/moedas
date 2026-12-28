@@ -1,5 +1,6 @@
 import { despesa } from "@/shared/lib/forms";
 import * as z from "zod";
+import { EventoResumo } from "./evento";
 import { Movimentacao } from "./movimentacao";
 
 export type DespesaSchema = z.infer<typeof despesa>;
@@ -9,6 +10,8 @@ export type Despesa = Omit<Movimentacao, 'tipo'> & {
         nome: string;
     };
     pago: boolean;
+    /** O Evento em que a despesa está agrupada, se estiver. */
+    evento?: EventoResumo | null;
 };
 export type DespesaPreview = Pick<Despesa, 'id' | 'descricao' | 'valor' | 'categoria'>;
 

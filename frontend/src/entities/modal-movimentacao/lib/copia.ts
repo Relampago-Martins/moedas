@@ -17,6 +17,9 @@ export function toDespesaCopia(despesa: Despesa): DespesaSchema {
         categoria: despesa.categoria,
         forma_pagamento: despesa.forma_pagamento.sigla,
         observacao: despesa.observacao,
+        // a cópia fica no mesmo Evento enquanto ele estiver acontecendo
+        evento:
+            despesa.evento?.status === 'acontecendo' ? despesa.evento.id : null,
         contaBancaria: toContaBancariaForm(despesa.conta_bancaria),
         data: toISODate(new Date()),
     } as DespesaSchema;

@@ -8,6 +8,7 @@ from moedas.models.banco import ContaBancaria
 from moedas.models.movimentacao import FORMAS_PAGAMENTO
 from moedas.serializers import ContaBancariaSerializer
 from moedas.serializers.categoria import CategoriaSerializer
+from moedas.serializers.evento import EventoDoUsuarioField
 from moedas.serializers.utils import MyPrimaryKeyRelatedField
 
 
@@ -63,6 +64,7 @@ class DespesaSerializer(MovimentacaoSerializer):
         read_only_fields: typing.ClassVar = ["user", "tipo", "conta_bancaria"]
 
     forma_pagamento = FormaPagSerializer(choices=FORMAS_PAGAMENTO)
+    evento = EventoDoUsuarioField(required=False, allow_null=True)
 
     def validate_categoria(self, value: Categoria) -> Categoria:
         """Valida se a categoria é do tipo Despesa."""

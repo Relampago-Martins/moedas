@@ -50,6 +50,7 @@ export function DespesaContent({ id }: DespesaContentProps) {
                             despesa?.conta_bancaria,
                         ),
                         forma_pagamento: despesa?.forma_pagamento.sigla,
+                        evento: despesa?.evento?.id ?? null,
                         valor: Number(despesa?.valor.toString()),
                     } as DespesaSchema
                 }

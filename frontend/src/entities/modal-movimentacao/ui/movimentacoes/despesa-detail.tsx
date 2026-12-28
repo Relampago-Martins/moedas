@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Despesa } from '@/types/models/despesa';
 import { motion } from 'motion/react';
+import Link from 'next/link';
 import { MenuOpcoesMovimentacao } from '../menu-opcoes-movimentacao';
 import { DespesaSkeleton } from '../skeletons/despesa';
 
@@ -102,6 +103,22 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                             </span>
                         </div>
                     </div>
+                    {despesa.evento && (
+                        <Link
+                            href={`/eventos/${despesa.evento.id}`}
+                            className="col-span-3 flex items-center gap-4 rounded-md hover:text-primary"
+                        >
+                            <i className="ph ph-confetti text-2xl" />
+                            <div className="flex min-w-0 flex-col">
+                                <div className="text-sm text-muted-foreground">
+                                    Evento
+                                </div>
+                                <span className="truncate text-base">
+                                    {despesa.evento.nome}
+                                </span>
+                            </div>
+                        </Link>
+                    )}
                     {despesa.observacao && (
                         <div className="col-span-3 flex items-start gap-4">
                             <i className="ph ph-note text-2xl" />

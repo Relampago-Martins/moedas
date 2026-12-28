@@ -75,6 +75,8 @@ export const despesa = z.object({
     contaBancaria: criarContaBancariaSchema,
     observacao: observacao,
     pago: z.boolean().optional(),
+    /** Id do Evento em que a despesa fica agrupada; `null` tira do Evento. */
+    evento: z.number().nullable().optional(),
 });
 
 export const receita = z.object({

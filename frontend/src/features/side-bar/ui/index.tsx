@@ -57,6 +57,13 @@ export function SideBar() {
                         Orçamento
                     </NavBarItem>
                     <NavBarItem
+                        icon={<i className="ph ph-confetti ml-1 flex text-xl" />}
+                        component={<Link href="/eventos" />}
+                        activeName="/eventos"
+                    >
+                        Eventos
+                    </NavBarItem>
+                    <NavBarItem
                         icon={
                             <i className="ph ph-hand-coins ml-1 flex text-xl" />
                         }

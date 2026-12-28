@@ -20,6 +20,7 @@ import { useMemo } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getNomeDespesaAleatoria } from '../../../features/modal-novo/lib/utils';
+import { useEventos } from '@/entities/evento/lib/use-eventos';
 import { BotaoOpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
@@ -41,11 +42,14 @@ export function FormDespesa({
     const randomName = useMemo(() => getNomeDespesaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
-    const [formaPagamento, observacao, pago] = form.watch([
+    const [formaPagamento, observacao, pago, eventoId] = form.watch([
         'forma_pagamento',
         'observacao',
         'pago',
+        'evento',
     ]);
+    const { data: eventos } = useEventos();
+    const evento = eventos?.find((e) => e.id === eventoId)?.nome;
 
     const onSubmit = async (data: DespesaSchema) => {
         const resp = formId
@@ -152,6 +156,7 @@ export function FormDespesa({
                         formaPagamento,
                         observacao,
                         pago,
+                        evento,
                     })}
                     onClick={onOpcoesAvancadas}
                 />
