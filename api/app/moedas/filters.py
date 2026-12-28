@@ -22,6 +22,8 @@ class DespesaFilter(filters.FilterSet):
         field_name="categoria",
         queryset=moedas_models.Categoria.objects.filter(tipo="D"),
     )
+    evento = filters.NumberFilter(field_name="evento")
+    sem_evento = filters.BooleanFilter(field_name="evento", lookup_expr="isnull")
 
     def filter_pesquisa(self, queryset, name, value):
         return queryset.filter(descricao__icontains=value)

@@ -64,6 +64,13 @@ class Despesa(Movimentacao):
     )
     forma_pagamento = models.CharField(max_length=4, choices=FORMAS_PAGAMENTO)
     pago = models.BooleanField(default=True)
+    evento = models.ForeignKey(
+        "moedas.Evento",
+        on_delete=models.SET_NULL,
+        related_name="despesas",
+        null=True,
+        blank=True,
+    )
 
     def __str__(self):
         return self.descricao

@@ -11,6 +11,8 @@ router.register(r"categorias", views.CategoriaViewSet, basename="categorias")
 router.register(r"movimentacoes", views.MovimentacaoViewSet, basename="movimentacoes")
 router.register(r"orcamentos", views.OrcamentoViewSet, basename="orcamentos")
 router.register(r"contas-bancarias", views.ContaBancariaViewSet, basename="contas-bancarias")
+router.register(r"eventos", views.EventoViewSet, basename="eventos")
+router.register(r"integrantes", views.IntegranteViewSet, basename="integrantes")
 router.register(r"bancos", views.BancoViewSet, basename="bancos")
 
 urlpatterns = [
