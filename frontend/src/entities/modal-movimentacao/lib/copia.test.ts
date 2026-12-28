@@ -16,6 +16,7 @@ const conta = {
     banco: { id: 1, nome: 'Nubank', foto: null },
     saldo: '100.00',
     ativo: true,
+    principal: false,
     criado_em: '2026-01-01',
 };
 

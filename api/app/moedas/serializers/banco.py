@@ -53,6 +53,7 @@ class ContaBancariaSerializer(serializers.ModelSerializer):
             "saldo",
             "banco",
             "ativo",
+            "principal",
             "criado_em",
         ]
 

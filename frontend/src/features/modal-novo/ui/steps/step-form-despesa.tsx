@@ -6,8 +6,11 @@ import { FORMA_PAGAMENTO_PADRAO } from '@/entities/movimentacoes/forms/fields/fo
 import { FormDespesa } from '@/entities/movimentacoes/forms/form-despesa';
 import { StepObject } from '@/entities/stepper/lib/types';
 import { toContaBancariaForm } from '@/features/conta-bancaria/lib/to-conta-bancaria-form';
+import { contaPadrao } from '@/features/conta-bancaria/lib/conta-padrao';
+import { useContaPrincipal } from '@/features/conta-bancaria/lib/use-contas-bancarias';
 import { despesa } from '@/shared/lib/forms';
 import { toISODate } from '@/shared/lib/utils';
+import { ContaBancariaPreview } from '@/types/models/conta-bancaria';
 import { DespesaSchema } from '@/types/models/despesa';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
@@ -21,12 +24,19 @@ import { DialogOrDrawerHeader } from '../step-header';
 import { StepOpcoesAvancadas } from './step-opcoes-avancadas';
 import { Form } from '@/shared/ui/form';
 
-/** Despesa nova nasce paga e no débito; os dois mudam nas Opções avançadas. */
-function comPadroes(values?: DespesaSchema) {
+/**
+ * Despesa nova nasce paga, no débito e na conta principal. Pago e forma de
+ * pagamento mudam nas Opções avançadas; a conta, no próprio formulário.
+ */
+function comPadroes(
+    values: Partial<DespesaSchema> | undefined,
+    contaPrincipal: ContaBancariaPreview | undefined,
+) {
     return {
         ...values,
         forma_pagamento: values?.forma_pagamento || FORMA_PAGAMENTO_PADRAO,
         pago: values?.pago ?? true,
+        contaBancaria: contaPadrao(values, contaPrincipal),
     } as DespesaSchema;
 }
 
@@ -44,16 +54,12 @@ export function StepFormDespesa({
     const { previous, goToStep, events, hasPrevious } = useStepper();
     // um nome por formulário: editar e copiar convivem no mesmo Stepper
     const stepOpcoes = { name: `${step.name}-opcoes`, level: step.level + 1 };
+    const contaPrincipal = useContaPrincipal();
     const form = useForm<DespesaSchema>({
         resolver: zodResolver(despesa),
-        defaultValues: comPadroes(formValues),
+        defaultValues: comPadroes(formValues, contaPrincipal),
     });
-    const emptyForm = {
-        descricao: '',
-        valor: 0,
-        forma_pagamento: FORMA_PAGAMENTO_PADRAO,
-        pago: true,
-    };
+    const emptyForm = { descricao: '', valor: 0 };
 
     useEffect(() => {
         events.subscribe('onSelectCategoria', (categoria) => {
@@ -71,9 +77,17 @@ export function StepFormDespesa({
     useEffect(() => {
         // usado para resetar o form quando o usuário volta para o passo anterior
         if (form.getValues('id') === undefined) {
-            form.reset(comPadroes(formValues));
+            form.reset(comPadroes(formValues, contaPrincipal));
         }
     }, [formValues]);
+
+    useEffect(() => {
+        // as contas podem chegar depois do formulário abrir
+        const conta = contaPadrao(form.getValues(), contaPrincipal);
+        if (conta && !form.getValues('contaBancaria')) {
+            form.setValue('contaBancaria', conta);
+        }
+    }, [contaPrincipal?.id]);
 
     return (
         <>
@@ -93,7 +107,10 @@ export function StepFormDespesa({
                         }
                         onBack={() => {
                             form.reset(
-                                formValues ? comPadroes(formValues) : emptyForm,
+                                comPadroes(
+                                    formValues ?? emptyForm,
+                                    contaPrincipal,
+                                ),
                             );
                             previous();
                         }}

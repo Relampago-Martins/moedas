@@ -41,6 +41,7 @@ const conta = (abreviacao: string) => ({
     apelido: abreviacao,
     saldo: '0',
     ativo: true,
+    principal: false,
     criado_em: '2026-01-01',
     banco: { id: 1, ispb: '0', nome: abreviacao, abreviacao },
 });

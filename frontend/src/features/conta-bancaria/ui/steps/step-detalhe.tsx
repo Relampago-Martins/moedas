@@ -3,12 +3,18 @@ import { ItemMovimentacao } from '@/entities/movimentacoes/item-movimentacao/ui'
 import { StepperContent, useStepper } from '@/entities/stepper/ui/stepper';
 import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
 import { PreviousBtn } from '@/features/conta-bancaria/ui/shared/previous-btn';
-import { getContaBancariaById } from '@/shared/api/endpoints/conta-bancaria-cli';
+import { CONTAS_BANCARIAS_QUERY_KEY } from '@/features/conta-bancaria/lib/use-contas-bancarias';
+import { BadgePrincipal } from '@/features/conta-bancaria/ui/shared/badge-principal';
+import {
+    getContaBancariaById,
+    updateContaBancaria,
+} from '@/shared/api/endpoints/conta-bancaria-cli';
 import { numberToCurrency } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { ContaBancaria } from '@/types/models/conta-bancaria';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import {
     ConfigContaBancaria,
     ConfigEventName,
@@ -37,6 +43,22 @@ export function StepDetalheContaBancaria({
         },
     });
     const { events, goToStep } = useStepper();
+    const queryClient = useQueryClient();
+
+    const tornarPrincipal = async (conta: ContaBancaria) => {
+        const resp = await updateContaBancaria(conta.id!, { principal: true });
+        if (resp.status !== 200) {
+            toast.error('Não deu para tornar a conta principal, tente de novo');
+            return;
+        }
+        queryClient.invalidateQueries({ queryKey: CONTAS_BANCARIAS_QUERY_KEY });
+        queryClient.invalidateQueries({
+            queryKey: [`contaBancaria-${conta.id}`],
+        });
+        toast.success(
+            `${conta.apelido} agora vem escolhida nas novas despesas e receitas`,
+        );
+    };
 
     useEffect(() => {
         events.subscribe('onSelectContaBancaria', (conta) => {
@@ -51,6 +73,9 @@ export function StepDetalheContaBancaria({
                     name: 'edit-conta-bancaria',
                     level: 2,
                 });
+                break;
+            case 'onTornarPrincipal':
+                tornarPrincipal(contaBancaria!);
                 break;
             case 'onExcluir':
                 events.submit('onExcluirContaBancaria', contaBancaria!);
@@ -74,7 +99,10 @@ export function StepDetalheContaBancaria({
                 <>
                     <div className="flex items-center justify-between">
                         <PreviousBtn />
-                        <ConfigContaBancaria onEvent={handdleConfigEvent}>
+                        <ConfigContaBancaria
+                            principal={contaBancaria.principal}
+                            onEvent={handdleConfigEvent}
+                        >
                             <i className="ph ph-gear flex text-lg text-muted-foreground" />
                         </ConfigContaBancaria>
                     </div>
@@ -94,6 +122,7 @@ export function StepDetalheContaBancaria({
                                 <p className="text-base text-muted-foreground">
                                     {contaBancaria.apelido}
                                 </p>
+                                {contaBancaria.principal && <BadgePrincipal />}
                                 {contaBancaria.ativo ? (
                                     <i className="ph ph-checks text-base text-success-foreground" />
                                 ) : (

@@ -1,19 +1,12 @@
 'use client';
 import { StepperContent, useStepper } from '@/entities/stepper/ui/stepper';
 import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
-import { getContasBancarias } from '@/shared/api/endpoints/conta-bancaria-cli';
-import { useQuery } from '@tanstack/react-query';
+import { BadgePrincipal } from '@/features/conta-bancaria/ui/shared/badge-principal';
+import { useContasBancarias } from '@/features/conta-bancaria/lib/use-contas-bancarias';
 import { DialogOrDrawerHeader } from '../step-header';
 
 export function StepSelectContaBancaria() {
-    const { data: contas = [] } = useQuery({
-        queryKey: ['contas-bancarias'],
-        queryFn: async () => {
-            const response = await getContasBancarias();
-            return response.data || [];
-        },
-        refetchOnWindowFocus: false,
-    });
+    const { data: contas = [] } = useContasBancarias();
     const { previous, events } = useStepper();
 
     return (
@@ -43,7 +36,10 @@ export function StepSelectContaBancaria() {
                                 height={32}
                             />
                             <div className="flex w-[85%] flex-col items-start justify-start">
-                                <span className="">{conta.apelido}</span>
+                                <span className="flex items-center gap-2">
+                                    {conta.apelido}
+                                    {conta.principal && <BadgePrincipal />}
+                                </span>
                                 <span className="w-full truncate text-start text-muted-foreground">
                                     {conta.banco.abreviacao}
                                 </span>
