@@ -20,19 +20,28 @@ import { useMemo } from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getNomeReceitaAleatoria } from '../../../features/modal-novo/lib/utils';
+import { BotaoOpcoesAvancadas } from './fields/opcoes-avancadas';
 import { SelectCategoria } from './fields/select-categoria';
 import { SelectContaBancaria } from './fields/select-conta-bancaria';
 import { SelectDate } from './fields/select-date';
+import { resumoOpcoesAvancadas } from './lib/opcoes-avancadas';
 
 type FormReceitaProps = {
     formState: UseFormReturn<ReceitaSchema>;
     onSucess: () => void;
+    /** Abre o passo de Opções avançadas (descrição). */
+    onOpcoesAvancadas: () => void;
 };
 
-export function FormReceita({ formState: form, onSucess }: FormReceitaProps) {
+export function FormReceita({
+    formState: form,
+    onSucess,
+    onOpcoesAvancadas,
+}: FormReceitaProps) {
     const randomName = useMemo(() => getNomeReceitaAleatoria(), []);
     const queryClient = useQueryClient();
     const formId = useMemo(() => form.getValues('id'), [form]);
+    const observacao = form.watch('observacao');
 
     const onSubmit = async (data: ReceitaSchema) => {
         const resp = formId
@@ -129,6 +138,10 @@ export function FormReceita({ formState: form, onSucess }: FormReceitaProps) {
                         )}
                     />
                 </div>
+                <BotaoOpcoesAvancadas
+                    resumo={resumoOpcoesAvancadas({ observacao })}
+                    onClick={onOpcoesAvancadas}
+                />
                 <Button type="submit">Salvar</Button>
             </form>
         </Form>

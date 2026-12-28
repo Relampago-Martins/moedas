@@ -1,3 +1,6 @@
+/** Forma de pagamento de uma despesa nova, trocada nas Opções avançadas. */
+export const FORMA_PAGAMENTO_PADRAO = 'deb';
+
 export const formasPagamento = [
     {
         value: 'deb',

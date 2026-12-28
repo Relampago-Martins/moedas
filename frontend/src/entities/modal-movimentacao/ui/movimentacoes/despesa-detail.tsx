@@ -1,3 +1,4 @@
+import { AvatarBanco } from '@/features/conta-bancaria/ui/shared/avatar-banco';
 import { CategoriaBadge } from '@/entities/movimentacoes/item-movimentacao/ui/categoria-badge';
 import { StepperContent, useStepper } from '@/entities/stepper/ui/stepper';
 import { numberToCurrency, toLocalDate } from '@/shared/lib/utils';
@@ -5,7 +6,6 @@ import { Button } from '@/shared/ui/button';
 import { TradeDownIcon } from '@/shared/ui/huge-icons/gasto';
 import { Despesa } from '@/types/models/despesa';
 import { motion } from 'motion/react';
-import Image from 'next/image';
 import { MenuOpcoesMovimentacao } from '../menu-opcoes-movimentacao';
 import { DespesaSkeleton } from '../skeletons/despesa';
 
@@ -40,7 +40,7 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                         <CategoriaBadge categoria={despesa.categoria} />
                     </div>
 
-                    <div className="col-span-1 flex items-center gap-2">
+                    <div className="col-span-3 flex items-center gap-2">
                         {despesa.pago ? (
                             <div className="flex items-center gap-2 rounded-md bg-success px-2 py-1 text-success-foreground">
                                 <i className="ph-bold ph-check text-lg"></i>
@@ -55,15 +55,11 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                     </div>
                     {despesa.conta_bancaria ? (
                         <div className="col-span-3 flex items-center gap-2">
-                            {despesa.conta_bancaria?.banco?.foto && (
-                                <Image
-                                    src={despesa.conta_bancaria.banco.foto}
-                                    alt={despesa.conta_bancaria.banco.nome}
-                                    width={40}
-                                    height={40}
-                                    className="h-7 w-7 rounded-full object-cover"
-                                />
-                            )}
+                            <AvatarBanco
+                                banco={despesa.conta_bancaria.banco}
+                                width={28}
+                                height={28}
+                            />
                             <div className="flex flex-col">
                                 <div className="text-sm text-muted-foreground">
                                     Conta bancária
@@ -106,6 +102,19 @@ export function DespesaDetail({ despesa }: DespesaDetailContext) {
                             </span>
                         </div>
                     </div>
+                    {despesa.observacao && (
+                        <div className="col-span-3 flex items-start gap-4">
+                            <i className="ph ph-note text-2xl" />
+                            <div className="flex min-w-0 flex-col">
+                                <div className="text-sm text-muted-foreground">
+                                    Descrição
+                                </div>
+                                <p className="text-base break-words whitespace-pre-line">
+                                    {despesa.observacao}
+                                </p>
+                            </div>
+                        </div>
+                    )}
                     <div className="col-span-3 flex gap-2">
                         <Button
                             className="flex-1"
